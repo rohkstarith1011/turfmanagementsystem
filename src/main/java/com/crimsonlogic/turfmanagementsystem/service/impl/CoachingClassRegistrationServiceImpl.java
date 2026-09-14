@@ -16,6 +16,10 @@ import com.crimsonlogic.turfmanagementsystem.service.interfaces.ICoachingClassRe
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import com.crimsonlogic.turfmanagementsystem.security.CustomUserDetails;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -29,19 +33,25 @@ public class CoachingClassRegistrationServiceImpl
     private final PlayerRepository playerRepository;
     private final UserRoleRepository userRoleRepository;
     private final RoleRepository roleRepository;
+    private final com.crimsonlogic.turfmanagementsystem.repository.AuditLogRepository auditLogRepository;
+    private final com.crimsonlogic.turfmanagementsystem.service.interfaces.INotificationService notificationService;
 
     public CoachingClassRegistrationServiceImpl(
             CoachingClassRegistrationRepository registrationRepository,
             CoachingClassRepository coachingClassRepository,
             PlayerRepository playerRepository,
             UserRoleRepository userRoleRepository,
-            RoleRepository roleRepository) {
+            RoleRepository roleRepository,
+            com.crimsonlogic.turfmanagementsystem.repository.AuditLogRepository auditLogRepository,
+            com.crimsonlogic.turfmanagementsystem.service.interfaces.INotificationService notificationService) {
 
         this.registrationRepository = registrationRepository;
         this.coachingClassRepository = coachingClassRepository;
         this.playerRepository = playerRepository;
         this.userRoleRepository = userRoleRepository;
         this.roleRepository = roleRepository;
+        this.auditLogRepository = auditLogRepository;
+        this.notificationService = notificationService;
     }
 
     // =========================
@@ -53,8 +63,10 @@ public class CoachingClassRegistrationServiceImpl
     public CoachingClassRegistrationResponseDTO createRegistration(
             CoachingClassRegistrationRequestDTO requestDTO) {
 
+        verifyRegistrationCreateAccess(requestDTO.getPlayerId());
+
         CoachingClass coachingClass = coachingClassRepository
-                .findById(requestDTO.getCoachingClassId())
+                .findByIdForUpdate(requestDTO.getCoachingClassId())
                 .orElseThrow(() ->
                         new IllegalArgumentException(
                                 "Coaching class not found"));
@@ -79,44 +91,73 @@ public class CoachingClassRegistrationServiceImpl
                     "Player does not have an ACTIVE PLAYER role");
         }
 
-        boolean alreadyRegistered =
+        java.util.Optional<CoachingClassRegistration> existingOpt =
                 registrationRepository
-                        .existsByCoachingClassCoachingClassIdAndPlayerPlayerId(
+                        .findByCoachingClassCoachingClassIdAndPlayerPlayerId(
                                 coachingClass.getCoachingClassId(),
                                 player.getPlayerId());
 
-        if (alreadyRegistered) {
-            throw new IllegalArgumentException(
-                    "Player is already registered for this coaching class");
+        CoachingClassRegistration registrationToSave;
+        boolean isReactivation = false;
+
+        if (existingOpt.isPresent()) {
+            CoachingClassRegistration existing = existingOpt.get();
+            if ("ACTIVE".equalsIgnoreCase(existing.getStatus())) {
+                throw new IllegalArgumentException(
+                        "Player is already registered for this coaching class");
+            }
+
+            long activeRegistrations =
+                    registrationRepository.countActiveByCoachingClassId(
+                            coachingClass.getCoachingClassId());
+
+            if (activeRegistrations >= coachingClass.getRegistrationLimit()) {
+                throw new IllegalArgumentException(
+                        "Coaching class registration limit is full");
+            }
+
+            existing.setStatus("ACTIVE");
+            existing.setRegistrationDate(LocalDateTime.now());
+            registrationToSave = existing;
+            isReactivation = true;
+        } else {
+            long activeRegistrations =
+                    registrationRepository.countActiveByCoachingClassId(
+                            coachingClass.getCoachingClassId());
+
+            if (activeRegistrations >= coachingClass.getRegistrationLimit()) {
+                throw new IllegalArgumentException(
+                        "Coaching class registration limit is full");
+            }
+
+            CoachingClassRegistration registration =
+                    new CoachingClassRegistration();
+
+            registration.setCoachingClass(coachingClass);
+            registration.setPlayer(player);
+            registration.setRegistrationDate(LocalDateTime.now());
+            registration.setStatus("ACTIVE");
+            registrationToSave = registration;
         }
 
-        long activeRegistrations =
-                registrationRepository
-                        .findByCoachingClassCoachingClassId(
-                                coachingClass.getCoachingClassId())
-                        .stream()
-                        .filter(registration ->
-                                "ACTIVE".equalsIgnoreCase(
-                                        registration.getStatus()))
-                        .count();
-
-        if (activeRegistrations >=
-                coachingClass.getRegistrationLimit()) {
-
+        CoachingClassRegistration savedRegistration;
+        try {
+            savedRegistration = registrationRepository.saveAndFlush(registrationToSave);
+        } catch (org.springframework.dao.DataIntegrityViolationException dive) {
             throw new IllegalArgumentException(
-                    "Coaching class registration limit is full");
+                    "Duplicate registration detected or registration constraint violated");
         }
 
-        CoachingClassRegistration registration =
-                new CoachingClassRegistration();
-
-        registration.setCoachingClass(coachingClass);
-        registration.setPlayer(player);
-        registration.setRegistrationDate(LocalDateTime.now());
-        registration.setStatus("ACTIVE");
-
-        CoachingClassRegistration savedRegistration =
-                registrationRepository.save(registration);
+        logAudit("COACHING_REGISTRATION", savedRegistration.getCoachingClassRegistrationId(),
+                isReactivation ? "REACTIVATE" : "CREATE",
+                isReactivation ? "INACTIVE" : null,
+                "ACTIVE");
+        com.crimsonlogic.turfmanagementsystem.dto.requestdtos.NotificationRequestDTO notif = new com.crimsonlogic.turfmanagementsystem.dto.requestdtos.NotificationRequestDTO();
+        notif.setUserId(player.getUser().getUserId());
+        notif.setTitle("Coaching Class Registration");
+        notif.setMessage("You have successfully registered for " + coachingClass.getName());
+        notif.setType("COACHING_REGISTRATION");
+        notificationService.createNotification(notif);
 
         return mapToResponseDTO(savedRegistration);
     }
@@ -136,6 +177,8 @@ public class CoachingClassRegistrationServiceImpl
                                 new IllegalArgumentException(
                                         "Registration not found"));
 
+        verifyRegistrationReadAccess(registration);
+
         return mapToResponseDTO(registration);
     }
 
@@ -147,6 +190,8 @@ public class CoachingClassRegistrationServiceImpl
     @Transactional(readOnly = true)
     public List<CoachingClassRegistrationResponseDTO>
     getAllRegistrations() {
+
+        verifyAdminAccess();
 
         return registrationRepository.findAll()
                 .stream()
@@ -162,6 +207,8 @@ public class CoachingClassRegistrationServiceImpl
     @Transactional(readOnly = true)
     public List<CoachingClassRegistrationResponseDTO>
     getRegistrationsByCoachingClass(String coachingClassId) {
+
+        verifyCoachOrAdmin(coachingClassId);
 
         return registrationRepository
                 .findByCoachingClassCoachingClassId(coachingClassId)
@@ -179,6 +226,8 @@ public class CoachingClassRegistrationServiceImpl
     public List<CoachingClassRegistrationResponseDTO>
     getRegistrationsByPlayer(String playerId) {
 
+        verifyPlayerOrAdmin(playerId);
+
         return registrationRepository
                 .findByPlayerPlayerId(playerId)
                 .stream()
@@ -195,6 +244,8 @@ public class CoachingClassRegistrationServiceImpl
     public List<CoachingClassRegistrationResponseDTO>
     searchRegistrationsByCoachingClassName(String name) {
 
+        verifyAdminAccess();
+
         return registrationRepository
                 .findByCoachingClassNameContainingIgnoreCase(name)
                 .stream()
@@ -210,6 +261,8 @@ public class CoachingClassRegistrationServiceImpl
     @Transactional(readOnly = true)
     public List<CoachingClassRegistrationResponseDTO>
     searchRegistrationsByPlayerName(String name) {
+
+        verifyAdminAccess();
 
         return registrationRepository
                 .findByPlayerNameContainingIgnoreCase(name)
@@ -234,6 +287,8 @@ public class CoachingClassRegistrationServiceImpl
                                 new IllegalArgumentException(
                                         "Registration not found"));
 
+        verifyRegistrationReadAccess(registration);
+
         // Registration cannot be moved to another class
         if (!registration.getCoachingClass()
                 .getCoachingClassId()
@@ -253,7 +308,8 @@ public class CoachingClassRegistrationServiceImpl
         }
 
         CoachingClass coachingClass =
-                registration.getCoachingClass();
+                coachingClassRepository.findByIdForUpdate(registration.getCoachingClass().getCoachingClassId())
+                        .orElseThrow(() -> new IllegalArgumentException("Coaching class not found"));
 
         Player player =
                 registration.getPlayer();
@@ -281,14 +337,8 @@ public class CoachingClassRegistrationServiceImpl
                 registration.getStatus())) {
 
             long activeRegistrations =
-                    registrationRepository
-                            .findByCoachingClassCoachingClassId(
-                                    coachingClass.getCoachingClassId())
-                            .stream()
-                            .filter(existing ->
-                                    "ACTIVE".equalsIgnoreCase(
-                                            existing.getStatus()))
-                            .count();
+                    registrationRepository.countActiveByCoachingClassId(
+                            coachingClass.getCoachingClassId());
 
             if (activeRegistrations >=
                     coachingClass.getRegistrationLimit()) {
@@ -301,7 +351,9 @@ public class CoachingClassRegistrationServiceImpl
         }
 
         CoachingClassRegistration updatedRegistration =
-                registrationRepository.save(registration);
+                registrationRepository.saveAndFlush(registration);
+
+        logAudit("COACHING_REGISTRATION", updatedRegistration.getCoachingClassRegistrationId(), "UPDATE", null, updatedRegistration.getStatus());
 
         return mapToResponseDTO(updatedRegistration);
     }
@@ -321,6 +373,8 @@ public class CoachingClassRegistrationServiceImpl
                                 new IllegalArgumentException(
                                         "Registration not found"));
 
+        verifyRegistrationReadAccess(registration);
+
         if ("INACTIVE".equalsIgnoreCase(
                 registration.getStatus())) {
 
@@ -331,6 +385,30 @@ public class CoachingClassRegistrationServiceImpl
         registration.setStatus("INACTIVE");
 
         registrationRepository.save(registration);
+        logAudit("COACHING_REGISTRATION", registration.getCoachingClassRegistrationId(), "DEACTIVATE", "ACTIVE", "INACTIVE");
+    }
+
+    private void logAudit(String entityType, String entityId, String action, String details) {
+        logAudit(entityType, entityId, action, null, details);
+    }
+
+    private void logAudit(String entityType, String entityId, String action, String oldValue, String newValue) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        com.crimsonlogic.turfmanagementsystem.entity.User actor = null;
+        if (auth != null && auth.getPrincipal() instanceof CustomUserDetails) {
+            actor = ((CustomUserDetails) auth.getPrincipal()).getUser();
+        }
+        com.crimsonlogic.turfmanagementsystem.entity.AuditLog log = new com.crimsonlogic.turfmanagementsystem.entity.AuditLog();
+        log.setEntityType(entityType);
+        log.setEntityId(entityId);
+        log.setAction(action);
+        log.setOldValue(oldValue);
+        log.setNewValue(newValue);
+        if (actor != null) {
+            log.setPerformedBy(actor);
+        }
+        log.setTimestamp(LocalDateTime.now());
+        auditLogRepository.save(log);
     }
 
     // =========================
@@ -353,6 +431,85 @@ public class CoachingClassRegistrationServiceImpl
                         userRole.getRole().getRoleId()
                                 .equals(playerRole.getRoleId())
                         && userRole.getStatus() == UserStatus.ACTIVE);
+    }
+
+    private CustomUserDetails getAuthenticatedUserDetails() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated() || "anonymousUser".equals(auth.getPrincipal())) {
+            throw new AccessDeniedException("Access denied. Please authenticate.");
+        }
+        if (!(auth.getPrincipal() instanceof CustomUserDetails)) {
+            throw new AccessDeniedException("Access denied. Invalid authentication.");
+        }
+        return (CustomUserDetails) auth.getPrincipal();
+    }
+
+    private void verifyAdminAccess() {
+        CustomUserDetails userDetails = getAuthenticatedUserDetails();
+        boolean isAdmin = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        if (!isAdmin) {
+            throw new AccessDeniedException("Only administrators can access this resource.");
+        }
+    }
+
+    private void verifyRegistrationReadAccess(CoachingClassRegistration registration) {
+        CustomUserDetails userDetails = getAuthenticatedUserDetails();
+        boolean isAdmin = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        if (isAdmin) {
+            return;
+        }
+        String authenticatedUserId = userDetails.getUser().getUserId();
+        
+        if (registration.getPlayer().getUser().getUserId().equals(authenticatedUserId)) {
+            return;
+        }
+        
+        if (registration.getCoachingClass().getCoach().getUser().getUserId().equals(authenticatedUserId)) {
+            return;
+        }
+        throw new AccessDeniedException("Access denied. You can only access your own registrations or registrations for your classes.");
+    }
+
+    private void verifyRegistrationCreateAccess(String playerId) {
+        CustomUserDetails userDetails = getAuthenticatedUserDetails();
+        boolean isAdmin = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        if (isAdmin) {
+            return;
+        }
+        Player player = playerRepository.findById(playerId).orElseThrow(() -> new IllegalArgumentException("Player not found"));
+        if (!player.getUser().getUserId().equals(userDetails.getUser().getUserId())) {
+            throw new AccessDeniedException("Access denied. You can only register for yourself.");
+        }
+    }
+
+    private void verifyCoachOrAdmin(String coachingClassId) {
+        CustomUserDetails userDetails = getAuthenticatedUserDetails();
+        boolean isAdmin = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        if (isAdmin) {
+            return;
+        }
+        CoachingClass coachingClass = coachingClassRepository.findById(coachingClassId)
+                .orElseThrow(() -> new IllegalArgumentException("Coaching class not found"));
+        if (!coachingClass.getCoach().getUser().getUserId().equals(userDetails.getUser().getUserId())) {
+            throw new AccessDeniedException("Access denied. You can only access registrations for your own classes.");
+        }
+    }
+
+    private void verifyPlayerOrAdmin(String playerId) {
+        CustomUserDetails userDetails = getAuthenticatedUserDetails();
+        boolean isAdmin = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        if (isAdmin) {
+            return;
+        }
+        Player player = playerRepository.findById(playerId).orElseThrow(() -> new IllegalArgumentException("Player not found"));
+        if (!player.getUser().getUserId().equals(userDetails.getUser().getUserId())) {
+            throw new AccessDeniedException("Access denied. You can only access your own registrations.");
+        }
     }
 
     // =========================

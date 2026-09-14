@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Facility } from '../../../services/facility';
 import { FacilityResponseDTO } from '../../../models/facility.model';
+import { extractErrorMessage } from '../../../models/error.model';
 
 @Component({
   selector: 'app-facility-images',
@@ -73,7 +74,7 @@ export class FacilityImages implements OnInit {
         this.loadFacility(); // Reload images
       },
       error: (err) => {
-        this.uploadError = err.error?.message || 'Failed to upload image.';
+        this.uploadError = extractErrorMessage(err);
         this.uploading = false;
       }
     });

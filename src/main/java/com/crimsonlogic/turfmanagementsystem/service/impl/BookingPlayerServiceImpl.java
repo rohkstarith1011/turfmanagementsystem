@@ -4,6 +4,11 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+
+import com.crimsonlogic.turfmanagementsystem.security.CustomUserDetails;
 
 import com.crimsonlogic.turfmanagementsystem.dto.requestdtos.BookingPlayerRequestDTO;
 import com.crimsonlogic.turfmanagementsystem.dto.responsedtos.BookingPlayerResponseDTO;
@@ -54,14 +59,18 @@ public class BookingPlayerServiceImpl
             BookingPlayerRequestDTO requestDTO) {
 
         Booking booking = bookingRepository
-                .findById(requestDTO.getBookingId())
+                .findByBookingIdForUpdate(requestDTO.getBookingId())
                 .orElseThrow(() ->
                         new IllegalArgumentException(
                                 "Booking not found"));
 
-        if (booking.getStatus() == BookingStatus.CANCELLED) {
+        verifyBookingOwnerOrAdmin(booking);
+
+        if (booking.getStatus() == BookingStatus.CANCELLED ||
+            booking.getStatus() == BookingStatus.COMPLETED ||
+            booking.getStatus() == BookingStatus.NO_SHOW) {
             throw new IllegalArgumentException(
-                    "Cannot add player to a cancelled booking");
+                    "Cannot add player to a booking in terminal state: " + booking.getStatus());
         }
 
         Player player = playerRepository
@@ -141,6 +150,8 @@ public class BookingPlayerServiceImpl
                                 new IllegalArgumentException(
                                         "Booking player not found"));
 
+        verifyBookingPlayerReadAccess(bookingPlayer.getBooking());
+
         return mapToResponseDTO(bookingPlayer);
     }
 
@@ -151,6 +162,14 @@ public class BookingPlayerServiceImpl
     @Override
     @Transactional(readOnly = true)
     public List<BookingPlayerResponseDTO> getAllBookingPlayers() {
+
+        CustomUserDetails userDetails = getAuthenticatedUserDetails();
+        boolean isAdmin = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        
+        if (!isAdmin) {
+            throw new AccessDeniedException("Only administrators can access all booking players globally.");
+        }
 
         return bookingPlayerRepository.findAll()
                 .stream()
@@ -167,6 +186,11 @@ public class BookingPlayerServiceImpl
     public List<BookingPlayerResponseDTO>
     getBookingPlayersByBooking(String bookingId) {
 
+        Booking booking = bookingRepository.findById(bookingId)
+                .orElseThrow(() -> new IllegalArgumentException("Booking not found"));
+
+        verifyBookingPlayerReadAccess(booking);
+
         return bookingPlayerRepository
                 .findByBookingBookingId(bookingId)
                 .stream()
@@ -182,6 +206,8 @@ public class BookingPlayerServiceImpl
     @Transactional(readOnly = true)
     public List<BookingPlayerResponseDTO>
     getBookingPlayersByPlayer(String playerId) {
+
+        verifyPlayerAccess(playerId);
 
         return bookingPlayerRepository
                 .findByPlayerPlayerId(playerId)
@@ -207,6 +233,8 @@ public class BookingPlayerServiceImpl
                                 new IllegalArgumentException(
                                         "Booking player not found"));
 
+        verifyBookingOwnerOrAdmin(bookingPlayer.getBooking());
+
         // Booking cannot be changed
         if (!bookingPlayer.getBooking()
                 .getBookingId()
@@ -225,12 +253,17 @@ public class BookingPlayerServiceImpl
                     "Player cannot be changed");
         }
 
-        Booking booking =
-                bookingPlayer.getBooking();
+        Booking booking = bookingRepository
+                .findByBookingIdForUpdate(bookingPlayer.getBooking().getBookingId())
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Booking not found"));
 
-        if (booking.getStatus() == BookingStatus.CANCELLED) {
+        if (booking.getStatus() == BookingStatus.CANCELLED ||
+            booking.getStatus() == BookingStatus.COMPLETED ||
+            booking.getStatus() == BookingStatus.NO_SHOW) {
             throw new IllegalArgumentException(
-                    "Cannot update player for a cancelled booking");
+                    "Cannot update player for a booking in terminal state: " + booking.getStatus());
         }
 
         Player player =
@@ -294,6 +327,21 @@ public class BookingPlayerServiceImpl
                         .orElseThrow(() ->
                                 new IllegalArgumentException(
                                         "Booking player not found"));
+
+        verifyBookingOwnerOrAdmin(bookingPlayer.getBooking());
+
+        Booking booking = bookingRepository
+                .findByBookingIdForUpdate(bookingPlayer.getBooking().getBookingId())
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Booking not found"));
+
+        if (booking.getStatus() == BookingStatus.CANCELLED ||
+            booking.getStatus() == BookingStatus.COMPLETED ||
+            booking.getStatus() == BookingStatus.NO_SHOW) {
+            throw new IllegalArgumentException(
+                    "Cannot deactivate player for a booking in terminal state: " + booking.getStatus());
+        }
 
         if ("INACTIVE".equalsIgnoreCase(
                 bookingPlayer.getStatus())) {
@@ -361,5 +409,78 @@ public class BookingPlayerServiceImpl
                 bookingPlayer.getStatus());
 
         return response;
+    }
+
+    private CustomUserDetails getAuthenticatedUserDetails() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !(auth.getPrincipal() instanceof CustomUserDetails)) {
+            throw new AccessDeniedException("Unable to verify user identity.");
+        }
+        return (CustomUserDetails) auth.getPrincipal();
+    }
+
+    private void verifyBookingOwnerOrAdmin(Booking booking) {
+        CustomUserDetails userDetails = getAuthenticatedUserDetails();
+        boolean isAdmin = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        if (isAdmin) {
+            return;
+        }
+
+        String currentUserId = userDetails.getUser().getUserId();
+        if (!booking.getPlayer().getUser().getUserId().equals(currentUserId)) {
+            throw new AccessDeniedException("Only the primary booking owner can manage booking players.");
+        }
+    }
+
+    private void verifyBookingPlayerReadAccess(Booking booking) {
+        CustomUserDetails userDetails = getAuthenticatedUserDetails();
+        boolean isAdmin = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        if (isAdmin) return;
+
+        String currentUserId = userDetails.getUser().getUserId();
+
+        boolean isPlayer = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_PLAYER"));
+        if (isPlayer) {
+            if (booking.getPlayer().getUser().getUserId().equals(currentUserId)) {
+                return;
+            }
+        }
+
+        boolean isOwner = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_OWNER"));
+        if (isOwner) {
+            if (booking.getSlot().getPlayingArea().getFacility().getOwner() != null &&
+                booking.getSlot().getPlayingArea().getFacility().getOwner().getUser().getUserId().equals(currentUserId)) {
+                return;
+            }
+        }
+
+        boolean isManager = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_MANAGER"));
+        if (isManager) {
+            if (booking.getSlot().getPlayingArea().getFacility().getManager() != null &&
+                booking.getSlot().getPlayingArea().getFacility().getManager().getUser().getUserId().equals(currentUserId)) {
+                return;
+            }
+        }
+
+        throw new AccessDeniedException("You do not have permission to view players for this booking.");
+    }
+
+    private void verifyPlayerAccess(String playerId) {
+        CustomUserDetails userDetails = getAuthenticatedUserDetails();
+        boolean isAdmin = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        if (isAdmin) return;
+
+        Player player = playerRepository.findById(playerId)
+            .orElseThrow(() -> new IllegalArgumentException("Player not found"));
+            
+        if (!player.getUser().getUserId().equals(userDetails.getUser().getUserId())) {
+            throw new AccessDeniedException("You do not have permission to view this player's data.");
+        }
     }
 }

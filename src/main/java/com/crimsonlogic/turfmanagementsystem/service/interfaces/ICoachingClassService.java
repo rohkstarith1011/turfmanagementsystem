@@ -27,6 +27,9 @@ public interface ICoachingClassService {
 
     void deactivateCoachingClass(
             String coachingClassId);
+
+    void activateCoachingClass(
+            String coachingClassId);
     
     List<CoachingClassResponseDTO> searchCoachingClassesByName(String name);
 

@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { Auth } from '../../services/auth';
 import { UserRequestDTO } from '../../models/user.model';
+import { extractErrorMessage } from '../../models/error.model';
 
 @Component({
   selector: 'app-register',
@@ -36,7 +37,7 @@ export class Register implements OnInit {
         this.router.navigate(['/login'], { queryParams: { registered: true } });
       },
       error: (error) => {
-        this.error = error.error?.message || 'Registration failed. Please try again.';
+        this.error = extractErrorMessage(error);
         this.loading = false;
       }
     });

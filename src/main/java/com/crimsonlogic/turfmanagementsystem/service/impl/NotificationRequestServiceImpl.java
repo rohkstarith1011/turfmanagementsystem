@@ -5,6 +5,10 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import com.crimsonlogic.turfmanagementsystem.security.CustomUserDetails;
 
 import com.crimsonlogic.turfmanagementsystem.dto.requestdtos.NotificationRequestRequestDTO;
 import com.crimsonlogic.turfmanagementsystem.dto.responsedtos.NotificationRequestResponseDTO;
@@ -29,6 +33,7 @@ import com.crimsonlogic.turfmanagementsystem.repository.PlayerRepository;
 import com.crimsonlogic.turfmanagementsystem.repository.TeamPlayerRepository;
 import com.crimsonlogic.turfmanagementsystem.repository.TeamRepository;
 import com.crimsonlogic.turfmanagementsystem.repository.UserRepository;
+import com.crimsonlogic.turfmanagementsystem.repository.AuditLogRepository;
 import com.crimsonlogic.turfmanagementsystem.service.interfaces.INotificationRequestService;
 
 @Service
@@ -45,28 +50,34 @@ public class NotificationRequestServiceImpl
     private final CoachRepository coachRepository;
     private final PaymentRepository paymentRepository;
     private final NotificationRepository notificationRepository;
+    private final AuditLogRepository auditLogRepository;
+    private final com.crimsonlogic.turfmanagementsystem.service.interfaces.ICancellationService cancellationService;
 
     public NotificationRequestServiceImpl(
             NotificationRequestRepository notificationRequestRepository,
-            UserRepository userRepository,
+            NotificationRepository notificationRepository,
+            TeamPlayerRepository teamPlayerRepository,
             TeamRepository teamRepository,
             PlayerRepository playerRepository,
-            TeamPlayerRepository teamPlayerRepository,
+            UserRepository userRepository,
             BookingRepository bookingRepository,
             CoachRepository coachRepository,
             PaymentRepository paymentRepository,
-            NotificationRepository notificationRepository) {
+            com.crimsonlogic.turfmanagementsystem.repository.AuditLogRepository auditLogRepository,
+            @org.springframework.context.annotation.Lazy com.crimsonlogic.turfmanagementsystem.service.interfaces.ICancellationService cancellationService) {
 
         this.notificationRequestRepository =
                 notificationRequestRepository;
-        this.userRepository = userRepository;
+        this.notificationRepository = notificationRepository;
+        this.teamPlayerRepository = teamPlayerRepository;
         this.teamRepository = teamRepository;
         this.playerRepository = playerRepository;
-        this.teamPlayerRepository = teamPlayerRepository;
+        this.userRepository = userRepository;
         this.bookingRepository = bookingRepository;
         this.coachRepository = coachRepository;
         this.paymentRepository = paymentRepository;
-        this.notificationRepository = notificationRepository;
+        this.auditLogRepository = auditLogRepository;
+        this.cancellationService = cancellationService;
     }
 
     // ============================================================
@@ -98,11 +109,14 @@ public class NotificationRequestServiceImpl
                     "Booking ID must not be provided for player invitation");
         }
 
+        verifyAuthenticatedUser(requestDTO.getSenderUserId());
+
         User sender = getUser(requestDTO.getSenderUserId());
 
         User receiver = getUser(requestDTO.getReceiverUserId());
 
-        Team team = teamRepository.findById(requestDTO.getTeamId())
+        Team team = teamRepository.findByTeamIdForUpdate(requestDTO.getTeamId())
+                .or(() -> teamRepository.findById(requestDTO.getTeamId()))
                 .orElseThrow(() ->
                         new IllegalArgumentException(
                                 "Team not found"));
@@ -175,7 +189,6 @@ public class NotificationRequestServiceImpl
         /*
          * Prevent duplicate pending invitations.
          */
-        
         List<NotificationRequest> receiverRequests =
                 notificationRequestRepository
                         .findByReceiverUserIdAndStatus(
@@ -207,9 +220,18 @@ public class NotificationRequestServiceImpl
         request.setMessage(requestDTO.getMessage());
         request.setStatus("PENDING");
         request.setCreatedAt(LocalDateTime.now());
+        request.setPendingInvitationToken("INV:" + team.getTeamId() + ":" + receiver.getUserId());
 
-        NotificationRequest saved =
-                notificationRequestRepository.save(request);
+        NotificationRequest saved;
+        try {
+            saved = notificationRequestRepository.saveAndFlush(request);
+            if (saved == null) {
+                saved = notificationRequestRepository.save(request);
+            }
+        } catch (org.springframework.dao.DataIntegrityViolationException ex) {
+            throw new IllegalArgumentException(
+                    "A pending invitation already exists for this player and team", ex);
+        }
 
         /*
          * Also create an informational Notification.
@@ -219,6 +241,8 @@ public class NotificationRequestServiceImpl
                 "Team Invitation",
                 requestDTO.getMessage(),
                 "PLAYER_INVITATION");
+
+        logAudit("PLAYER_INVITATION", saved.getNotificationRequestId(), "CREATE", null, "PENDING");
 
         return mapToResponseDTO(saved);
     }
@@ -230,6 +254,13 @@ public class NotificationRequestServiceImpl
     @Override
     @Transactional(readOnly = true)
     public List<NotificationRequestResponseDTO> getAllRequests() {
+
+        CustomUserDetails userDetails = getAuthenticatedUserDetails();
+        boolean isAdmin = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        if (!isAdmin) {
+            throw new AccessDeniedException("Only administrators can retrieve all notification requests.");
+        }
 
         return notificationRequestRepository.findAll()
                 .stream()
@@ -253,6 +284,18 @@ public class NotificationRequestServiceImpl
                                 new IllegalArgumentException(
                                         "Notification request not found"));
 
+        CustomUserDetails userDetails = getAuthenticatedUserDetails();
+        boolean isAdmin = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        if (!isAdmin) {
+            String currentUserId = userDetails.getUser().getUserId();
+            boolean isSender = request.getSender() != null && request.getSender().getUserId().equals(currentUserId);
+            boolean isReceiver = request.getReceiver() != null && request.getReceiver().getUserId().equals(currentUserId);
+            if (!isSender && !isReceiver) {
+                throw new AccessDeniedException("You do not have permission to access this notification request.");
+            }
+        }
+
         return mapToResponseDTO(request);
     }
 
@@ -264,6 +307,8 @@ public class NotificationRequestServiceImpl
     @Transactional(readOnly = true)
     public List<NotificationRequestResponseDTO> getRequestsByUser(
             String userId) {
+
+        verifyAuthenticatedUser(userId);
 
         if (!userRepository.existsById(userId)) {
 
@@ -286,6 +331,8 @@ public class NotificationRequestServiceImpl
     @Transactional(readOnly = true)
     public List<NotificationRequestResponseDTO> getPendingRequestsByUser(
             String userId) {
+
+        verifyAuthenticatedUser(userId);
 
         if (!userRepository.existsById(userId)) {
 
@@ -310,6 +357,8 @@ public class NotificationRequestServiceImpl
     public NotificationRequestResponseDTO acceptPlayerInvitation(
             String notificationRequestId,
             String userId) {
+
+        verifyAuthenticatedUser(userId);
 
         NotificationRequest request =
                 getRequestForReceiver(
@@ -385,12 +434,20 @@ public class NotificationRequestServiceImpl
             membership.setStatus("ACTIVE");
         }
 
-        teamPlayerRepository.save(membership);
+        try {
+            teamPlayerRepository.saveAndFlush(membership);
+        } catch (org.springframework.dao.DataIntegrityViolationException ex) {
+            throw new IllegalArgumentException("Player is already a member of this Team", ex);
+        }
 
         request.setStatus("ACCEPTED");
+        request.setPendingInvitationToken(null);
 
         NotificationRequest saved =
-                notificationRequestRepository.save(request);
+                notificationRequestRepository.saveAndFlush(request);
+        if (saved == null) {
+            saved = notificationRequestRepository.save(request);
+        }
 
         /*
          * Inform Team creator.
@@ -403,6 +460,8 @@ public class NotificationRequestServiceImpl
                         + team.getName(),
                 "PLAYER_INVITATION_ACCEPTED");
 
+        logAudit("PLAYER_INVITATION", request.getNotificationRequestId(), "ACCEPTED", "PENDING", "ACCEPTED");
+
         return mapToResponseDTO(saved);
     }
 
@@ -414,6 +473,8 @@ public class NotificationRequestServiceImpl
     public NotificationRequestResponseDTO rejectPlayerInvitation(
             String notificationRequestId,
             String userId) {
+
+        verifyAuthenticatedUser(userId);
 
         NotificationRequest request =
                 getRequestForReceiver(
@@ -430,9 +491,13 @@ public class NotificationRequestServiceImpl
         validatePending(request);
 
         request.setStatus("REJECTED");
+        request.setPendingInvitationToken(null);
 
         NotificationRequest saved =
-                notificationRequestRepository.save(request);
+                notificationRequestRepository.saveAndFlush(request);
+        if (saved == null) {
+            saved = notificationRequestRepository.save(request);
+        }
 
         if (request.getTeam() != null) {
 
@@ -444,6 +509,8 @@ public class NotificationRequestServiceImpl
                             + request.getTeam().getName(),
                     "PLAYER_INVITATION_REJECTED");
         }
+
+        logAudit("PLAYER_INVITATION", request.getNotificationRequestId(), "REJECTED", "PENDING", "REJECTED");
 
         return mapToResponseDTO(saved);
     }
@@ -463,6 +530,8 @@ public class NotificationRequestServiceImpl
                                 new IllegalArgumentException(
                                         "Booking not found"));
 
+        verifyAuthenticatedUser(booking.getPlayer().getUser().getUserId());
+
         if (!Boolean.TRUE.equals(
                 booking.getNeedCoach())) {
 
@@ -476,12 +545,16 @@ public class NotificationRequestServiceImpl
                     "A coach is already assigned to this booking");
         }
 
-        Payment payment =
+        java.util.List<Payment> payments =
                 paymentRepository
-                        .findByBookingBookingId(bookingId)
-                        .orElseThrow(() ->
-                                new IllegalArgumentException(
-                                        "Payment not found for this booking"));
+                        .findByBookingBookingId(bookingId);
+                        
+        Payment payment = payments.stream()
+                .filter(p -> p.getStatus() == PaymentStatus.SUCCESS)
+                .findFirst()
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Payment not found for this booking"));
 
         if (payment.getStatus() != PaymentStatus.SUCCESS) {
 
@@ -565,14 +638,10 @@ public class NotificationRequestServiceImpl
             responses.add(
                     mapToResponseDTO(saved));
         }
-        if (responses.isEmpty()) {
-
-            processCoachUnavailable(booking);
-        }
         /*
          * ZERO ELIGIBLE COACHES:
          *
-         * We do NOT refund here yet.
+         * We do NOT refund here.
          *
          * Payment/booking lifecycle will be connected
          * separately so that we avoid a circular dependency
@@ -589,6 +658,8 @@ public class NotificationRequestServiceImpl
     public NotificationRequestResponseDTO acceptCoachRequest(
             String notificationRequestId,
             String coachUserId) {
+
+        verifyAuthenticatedUser(coachUserId);
 
         NotificationRequest request =
                 getRequestForReceiver(
@@ -691,6 +762,8 @@ public class NotificationRequestServiceImpl
                         + " has accepted your coach request.",
                 "COACH_ASSIGNED");
 
+        logAudit("COACH_REQUEST", request.getNotificationRequestId(), "ACCEPTED", "PENDING", "ACCEPTED");
+
         return mapToResponseDTO(saved);
     }
 
@@ -702,6 +775,8 @@ public class NotificationRequestServiceImpl
     public NotificationRequestResponseDTO rejectCoachRequest(
             String notificationRequestId,
             String coachUserId) {
+
+        verifyAuthenticatedUser(coachUserId);
 
         NotificationRequest request =
                 getRequestForReceiver(
@@ -722,7 +797,9 @@ public class NotificationRequestServiceImpl
         NotificationRequest saved =
                 notificationRequestRepository.save(request);
 
-        Booking booking = request.getBooking();
+        Booking booking = bookingRepository
+                .findByBookingIdForUpdate(request.getBooking().getBookingId())
+                .orElseThrow(() -> new IllegalArgumentException("Booking not found"));
 
         /*
          * Check whether another coach is still pending.
@@ -736,16 +813,37 @@ public class NotificationRequestServiceImpl
         /*
          * If nobody else is pending and nobody accepted,
          * the booking cannot receive a coach.
-         *
-         * IMPORTANT:
-         * Refund/cancellation will be connected in the
-         * workflow layer after this basic module compiles.
          */
+        if (booking.getStatus() == BookingStatus.CANCELLED) {
+            // Booking already cancelled, ignore
+            return mapToResponseDTO(saved);
+        }
+
         if (pendingRequests.isEmpty()
                 && booking.getCoach() == null) {
 
-            processCoachUnavailable(booking);
+            com.crimsonlogic.turfmanagementsystem.dto.requestdtos.CancellationRequestDTO cancelReq = 
+                new com.crimsonlogic.turfmanagementsystem.dto.requestdtos.CancellationRequestDTO();
+            cancelReq.setBookingId(booking.getBookingId());
+            cancelReq.setReason("Coach Unavailable");
+            cancellationService.cancelBooking(cancelReq);
+            
+            suppressFalseCoachUnavailableNotifications(booking);
+
+            createNotification(
+                    booking.getPlayer().getUser(),
+                    "Coach Unavailable",
+                    "Sorry, all coaches rejected your request. Your booking has been cancelled and refunded.",
+                    "COACH_UNAVAILABLE");
+        } else {
+            createNotification(
+                    booking.getPlayer().getUser(),
+                    "Coach Request Rejected",
+                    request.getReceiver().getName() + " has rejected your coach request.",
+                    "COACH_REQUEST_REJECTED");
         }
+
+        logAudit("COACH_REQUEST", request.getNotificationRequestId(), "REJECTED", "PENDING", "REJECTED");
 
         return mapToResponseDTO(saved);
     }
@@ -770,9 +868,14 @@ public class NotificationRequestServiceImpl
                 .findByNotificationRequestIdAndReceiverUserId(
                         requestId,
                         userId)
-                .orElseThrow(() ->
-                        new IllegalArgumentException(
-                                "Notification request not found for this user"));
+                .orElseGet(() -> {
+                    if (notificationRequestRepository.findById(requestId).isPresent()) {
+                        throw new AccessDeniedException(
+                                "Access denied. You cannot manipulate another user's request.");
+                    }
+                    throw new IllegalArgumentException(
+                            "Notification request not found for this user");
+                });
     }
 
     private void validatePending(
@@ -806,8 +909,12 @@ public class NotificationRequestServiceImpl
     }
     private void processCoachUnavailable(Booking booking) {
 
-        Payment payment = paymentRepository
-                .findByBookingBookingId(booking.getBookingId())
+        java.util.List<Payment> payments = paymentRepository
+                .findByBookingBookingId(booking.getBookingId());
+                
+        Payment payment = payments.stream()
+                .filter(p -> p.getStatus() == PaymentStatus.SUCCESS)
+                .findFirst()
                 .orElseThrow(() -> new IllegalArgumentException(
                         "Payment not found"));
 
@@ -824,6 +931,8 @@ public class NotificationRequestServiceImpl
 
         bookingRepository.save(booking);
 
+        suppressFalseCoachUnavailableNotifications(booking);
+
         // Player notification
         createNotification(
                 booking.getPlayer().getUser(),
@@ -832,6 +941,35 @@ public class NotificationRequestServiceImpl
                         + "Your booking has been cancelled and the full amount has been refunded.",
                 "COACH_UNAVAILABLE");
     }
+
+    private void suppressFalseCoachUnavailableNotifications(Booking booking) {
+        if (notificationRepository == null || booking == null || booking.getPlayer() == null || booking.getPlayer().getUser() == null) {
+            return;
+        }
+        String userId = booking.getPlayer().getUser().getUserId();
+        List<Notification> userNotifs = notificationRepository.findByUserUserId(userId);
+        List<Payment> payments = paymentRepository.findByBookingBookingId(booking.getBookingId());
+        java.util.Set<String> paymentIds = payments.stream()
+                .map(Payment::getPaymentId)
+                .collect(java.util.stream.Collectors.toSet());
+
+        List<Notification> toDelete = userNotifs.stream()
+                .filter(n -> {
+                    if ("BOOKING_CONFIRMED".equals(n.getType()) && n.getMessage() != null && n.getMessage().contains(booking.getBookingId())) {
+                        return true;
+                    }
+                    if ("PAYMENT_SUCCESS".equals(n.getType()) && n.getMessage() != null) {
+                        return paymentIds.stream().anyMatch(pid -> n.getMessage().contains(pid));
+                    }
+                    return false;
+                })
+                .toList();
+
+        if (!toDelete.isEmpty()) {
+            notificationRepository.deleteAll(toDelete);
+        }
+    }
+
     private NotificationRequestResponseDTO mapToResponseDTO(
             NotificationRequest request) {
 
@@ -871,12 +1009,53 @@ public class NotificationRequestServiceImpl
         response.setMessage(
                 request.getMessage());
 
-        response.setStatus(
-                request.getStatus());
-
-        response.setCreatedAt(
-                request.getCreatedAt());
+        response.setStatus(request.getStatus());
+        response.setCreatedAt(request.getCreatedAt());
 
         return response;
+    }
+
+    private CustomUserDetails getAuthenticatedUserDetails() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !(auth.getPrincipal() instanceof CustomUserDetails)) {
+            throw new AccessDeniedException("Unable to verify user identity.");
+        }
+        return (CustomUserDetails) auth.getPrincipal();
+    }
+
+    private void verifyAuthenticatedUser(String targetUserId) {
+        CustomUserDetails userDetails = getAuthenticatedUserDetails();
+        boolean isAdmin = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        if (isAdmin) {
+            return;
+        }
+
+        if (!userDetails.getUser().getUserId().equals(targetUserId)) {
+            throw new AccessDeniedException("You do not have permission to perform this action for this user.");
+        }
+    }
+
+    private void logAudit(String entityType, String entityId, String action, String details) {
+        logAudit(entityType, entityId, action, null, details);
+    }
+
+    private void logAudit(String entityType, String entityId, String action, String oldValue, String newValue) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        com.crimsonlogic.turfmanagementsystem.entity.User actor = null;
+        if (auth != null && auth.getPrincipal() instanceof CustomUserDetails) {
+            actor = ((CustomUserDetails) auth.getPrincipal()).getUser();
+        }
+        com.crimsonlogic.turfmanagementsystem.entity.AuditLog log = new com.crimsonlogic.turfmanagementsystem.entity.AuditLog();
+        log.setEntityType(entityType);
+        log.setEntityId(entityId);
+        log.setAction(action);
+        log.setOldValue(oldValue);
+        log.setNewValue(newValue);
+        if (actor != null) {
+            log.setPerformedBy(actor);
+        }
+        log.setTimestamp(LocalDateTime.now());
+        auditLogRepository.save(log);
     }
 }

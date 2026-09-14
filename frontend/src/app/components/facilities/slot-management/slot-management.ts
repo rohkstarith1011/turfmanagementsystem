@@ -2,6 +2,9 @@ import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { Slot } from '../../../services/slot';
 import { SlotRequestDTO, SlotResponseDTO } from '../../../models/slot.model';
+import { PlayingAreaService } from '../../../services/playing-area';
+import { PlayingAreaResponseDTO } from '../../../models/playing-area.model';
+import { extractErrorMessage } from '../../../models/error.model';
 
 @Component({
   selector: 'app-slot-management',
@@ -11,14 +14,13 @@ import { SlotRequestDTO, SlotResponseDTO } from '../../../models/slot.model';
 })
 export class SlotManagement implements OnInit {
   facilityId: string = '';
+  playingAreas: PlayingAreaResponseDTO[] = [];
   
   model: SlotRequestDTO = {
-    facilityId: '',
-    playingAreaId: '', // Assume a default or fetch from facility if required
+    playingAreaId: '',
     slotDate: '',
     startTime: '',
-    endTime: '',
-    price: 50
+    endTime: ''
   };
 
   viewDate: string = new Date().toISOString().split('T')[0];
@@ -31,20 +33,30 @@ export class SlotManagement implements OnInit {
 
   constructor(
     private route: ActivatedRoute,
-    private slotService: Slot
+    private slotService: Slot,
+    private playingAreaService: PlayingAreaService
   ) {}
 
   ngOnInit(): void {
     this.facilityId = this.route.snapshot.paramMap.get('id') || '';
-    this.model.facilityId = this.facilityId;
     this.model.slotDate = this.viewDate;
-    
-    // In a real app we would fetch the PlayingArea list for this facility, 
-    // for MVP we can hardcode a placeholder or expect backend to handle it if optional.
-    // For now we set it to a dummy UUID or let the backend fail validation gracefully
-    this.model.playingAreaId = '00000000-0000-0000-0000-000000000000'; // Needs real ID
 
-    this.loadSlots();
+    if (this.facilityId) {
+      this.loadPlayingAreas();
+      this.loadSlots();
+    }
+  }
+
+  loadPlayingAreas(): void {
+    this.playingAreaService.getPlayingAreasByFacilityId(this.facilityId).subscribe({
+      next: (areas) => {
+        this.playingAreas = areas || [];
+        if (this.playingAreas.length > 0 && !this.model.playingAreaId) {
+          this.model.playingAreaId = this.playingAreas[0].playingAreaId;
+        }
+      },
+      error: () => {}
+    });
   }
 
   loadSlots(): void {
@@ -64,13 +76,21 @@ export class SlotManagement implements OnInit {
   }
 
   onSubmit(): void {
+    if (!this.model.playingAreaId) {
+      this.error = 'A valid playing area is required to create a slot.';
+      return;
+    }
+
     this.loading = true;
     this.error = '';
     this.successMsg = '';
 
-    const submitModel = { ...this.model };
-    if (submitModel.startTime.length === 5) submitModel.startTime += ':00';
-    if (submitModel.endTime.length === 5) submitModel.endTime += ':00';
+    const submitModel: SlotRequestDTO = {
+      playingAreaId: this.model.playingAreaId,
+      slotDate: this.model.slotDate,
+      startTime: this.model.startTime.length === 5 ? `${this.model.startTime}:00` : this.model.startTime,
+      endTime: this.model.endTime.length === 5 ? `${this.model.endTime}:00` : this.model.endTime
+    };
 
     this.slotService.createSlot(submitModel).subscribe({
       next: () => {
@@ -81,7 +101,7 @@ export class SlotManagement implements OnInit {
         }
       },
       error: (err) => {
-        this.error = err.error?.message || 'Failed to create slot.';
+        this.error = extractErrorMessage(err);
         this.loading = false;
       }
     });

@@ -1,35 +1,172 @@
-<div class="container mt-5">
+<div class="container mt-4">
   <div class="row">
     <div class="col-12">
-      <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2>Owner Dashboard</h2>
-        <a class="btn btn-primary" routerLink="/facilities">Manage Facilities</a>
+      <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+          <h2>Turf Owner Dashboard</h2>
+          <p class="text-muted mb-0">Business performance, bookings overview, and facility operations</p>
+        </div>
+        <div class="d-flex gap-2">
+          <a class="btn btn-outline-secondary btn-sm" routerLink="/facilities">All Facilities</a>
+          <a class="btn btn-primary btn-sm" routerLink="/facilities/create">+ Register New Facility</a>
+        </div>
       </div>
-      <div class="row">
-        <div class="col-md-4">
-          <div class="card text-white bg-primary mb-3">
-            <div class="card-body">
-              <h5 class="card-title">My Facilities</h5>
-              <p class="card-text display-4">--</p>
+
+      <div *ngIf="errorMessage" class="alert alert-danger alert-dismissible fade show" role="alert">
+        {{ errorMessage }}
+        <button type="button" class="btn-close" (click)="errorMessage=''" aria-label="Close"></button>
+      </div>
+
+      <div *ngIf="loading" class="text-center my-4">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Loading owner metrics...</span>
+        </div>
+      </div>
+
+      <div *ngIf="!loading">
+        <!-- Facility-Specific Performance Notice -->
+        <div *ngIf="dashboardData" class="alert alert-light border mb-4 py-2 px-3 d-flex align-items-center justify-content-between flex-wrap gap-2 shadow-sm">
+          <span>
+            <strong>Facility-Specific Metrics:</strong> Showing performance metrics for <em>{{ dashboardData.facilityName || 'Active Facility' }}</em>
+          </span>
+          <span class="badge bg-secondary">Facility ID: {{ dashboardData.facilityId }}</span>
+        </div>
+
+        <!-- Key Metrics Cards -->
+        <div class="row g-3 mb-4">
+          <div class="col-sm-6 col-lg-3">
+            <div class="card border-0 shadow-sm bg-primary text-white h-100">
+              <div class="card-body">
+                <h6 class="card-subtitle mb-2 text-white-50">My Facilities</h6>
+                <p class="card-text display-6 fw-bold mb-0">{{ facilities.length }}</p>
+                <small class="text-white-50" *ngIf="owner">Owner ID: {{ owner.turfOwnerId }}</small>
+              </div>
+            </div>
+          </div>
+          <div class="col-sm-6 col-lg-3">
+            <div class="card border-0 shadow-sm bg-success text-white h-100">
+              <div class="card-body">
+                <h6 class="card-subtitle mb-2 text-white-50">Today's Bookings</h6>
+                <p class="card-text display-6 fw-bold mb-0" *ngIf="dashboardData">{{ dashboardData.todayBookings }}</p>
+                <p class="card-text display-6 fw-bold mb-0" *ngIf="!dashboardData">--</p>
+                <small class="text-white-50" *ngIf="dashboardData">Upcoming: {{ dashboardData.upcomingBookings }}</small>
+              </div>
+            </div>
+          </div>
+          <div class="col-sm-6 col-lg-3">
+            <div class="card border-0 shadow-sm bg-info text-white h-100">
+              <div class="card-body">
+                <h6 class="card-subtitle mb-2 text-white-50">Total Revenue</h6>
+                <p class="card-text display-6 fw-bold mb-0" *ngIf="dashboardData">{{ dashboardData.revenue | currency }}</p>
+                <p class="card-text display-6 fw-bold mb-0" *ngIf="!dashboardData">--</p>
+                <small class="text-white-50" *ngIf="dashboardData">Occupancy: {{ dashboardData.occupancyRate ? (dashboardData.occupancyRate + '%') : 'N/A' }}</small>
+              </div>
+            </div>
+          </div>
+          <div class="col-sm-6 col-lg-3">
+            <div class="card border-0 shadow-sm bg-secondary text-white h-100">
+              <div class="card-body">
+                <h6 class="card-subtitle mb-2 text-white-50">Customer Rating</h6>
+                <p class="card-text display-6 fw-bold mb-0" *ngIf="dashboardData && dashboardData.customerRating">
+                  {{ dashboardData.customerRating | number:'1.1-2' }} <small class="fs-6">/ 5</small>
+                </p>
+                <p class="card-text display-6 fw-bold mb-0" *ngIf="!dashboardData || !dashboardData.customerRating">--</p>
+                <small class="text-white-50" *ngIf="dashboardData">
+                  Cancellation: {{ dashboardData.cancellationRate ? (dashboardData.cancellationRate + '%') : '0%' }} | No-show: {{ dashboardData.noShowRate ? (dashboardData.noShowRate + '%') : '0%' }}
+                </small>
+              </div>
             </div>
           </div>
         </div>
-        <div class="col-md-4">
-          <div class="card text-white bg-success mb-3">
-            <div class="card-body">
-              <h5 class="card-title">Active Bookings</h5>
-              <p class="card-text display-4">--</p>
+
+        <!-- Sport & Peak Hour Trends -->
+        <div class="row g-3 mb-4" *ngIf="dashboardData">
+          <div class="col-md-6">
+            <div class="card shadow-sm h-100">
+              <div class="card-header bg-light">
+                <h6 class="mb-0 fw-bold">Popular Sports</h6>
+              </div>
+              <div class="card-body">
+                <div *ngIf="dashboardData.popularSports && dashboardData.popularSports.length > 0" class="d-flex flex-wrap gap-2">
+                  <span class="badge bg-primary px-2 py-1" *ngFor="let s of dashboardData.popularSports">{{ s }}</span>
+                </div>
+                <p class="text-muted small mb-0" *ngIf="!dashboardData.popularSports || dashboardData.popularSports.length === 0">
+                  No sports data recorded for this facility yet.
+                </p>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6">
+            <div class="card shadow-sm h-100">
+              <div class="card-header bg-light">
+                <h6 class="mb-0 fw-bold">Peak Booking Hours</h6>
+              </div>
+              <div class="card-body">
+                <div *ngIf="dashboardData.peakHours && dashboardData.peakHours.length > 0" class="d-flex flex-wrap gap-2">
+                  <span class="badge bg-info text-dark px-2 py-1" *ngFor="let hr of dashboardData.peakHours">{{ hr }}</span>
+                </div>
+                <p class="text-muted small mb-0" *ngIf="!dashboardData.peakHours || dashboardData.peakHours.length === 0">
+                  No peak hour patterns identified yet.
+                </p>
+              </div>
             </div>
           </div>
         </div>
-        <div class="col-md-4">
-          <div class="card text-white bg-info mb-3">
-            <div class="card-body">
-              <h5 class="card-title">My Revenue</h5>
-              <p class="card-text display-4">$0.00</p>
+
+        <!-- Quick Facility Overview -->
+        <div class="card shadow-sm mb-4">
+          <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">My Facilities Status</h5>
+            <span class="badge bg-primary">{{ facilities.length }} Facility{{ facilities.length === 1 ? '' : 'ies' }}</span>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive" *ngIf="facilities.length > 0">
+              <table class="table table-hover table-striped mb-0 align-middle">
+                <thead class="table-light">
+                  <tr>
+                    <th>Facility Name</th>
+                    <th>Location</th>
+                    <th>Base Price</th>
+                    <th>Status</th>
+                    <th class="text-end">Management Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let f of facilities">
+                    <td class="fw-semibold">{{ f.name }}</td>
+                    <td>{{ f.city }}, {{ f.state }}</td>
+                    <td>{{ f.basePrice | currency }}</td>
+                    <td>
+                      <span class="badge" [ngClass]="{
+                        'bg-success': f.status === 'ACTIVE',
+                        'bg-warning text-dark': f.status === 'PENDING_APPROVAL',
+                        'bg-danger': f.status === 'REJECTED' || f.status === 'INACTIVE'
+                      }">{{ f.status }}</span>
+                    </td>
+                    <td class="text-end">
+                      <a class="btn btn-outline-primary btn-sm me-2" [routerLink]="['/facilities', f.facilityId, 'slots']">
+                        Slots
+                      </a>
+                      <a class="btn btn-outline-secondary btn-sm me-2" [routerLink]="['/facilities', f.facilityId, 'images']">
+                        Photos
+                      </a>
+                      <a class="btn btn-outline-info btn-sm" routerLink="/ai/pricing-simulation">
+                        AI Pricing
+                      </a>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Empty facilities state -->
+            <div class="text-center py-5" *ngIf="facilities.length === 0">
+              <p class="text-muted mb-2">No facilities registered under your owner profile.</p>
+              <a routerLink="/facilities/create" class="btn btn-primary btn-sm">Register Your First Facility</a>
             </div>
           </div>
         </div>
+
       </div>
     </div>
   </div>

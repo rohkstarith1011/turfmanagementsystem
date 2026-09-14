@@ -15,8 +15,9 @@ public class BookingRequestDTO {
     @NotBlank(message = "Player ID is required")
     private String playerId;
 
-    @NotBlank(message = "Slot ID is required")
     private String slotId;
+
+    private String playingAreaId;
 
     @NotNull(message = "Booking date is required")
     private LocalDate bookingDate;
@@ -65,6 +66,14 @@ public class BookingRequestDTO {
 
     public void setSlotId(String slotId) {
         this.slotId = slotId;
+    }
+
+    public String getPlayingAreaId() {
+        return playingAreaId;
+    }
+
+    public void setPlayingAreaId(String playingAreaId) {
+        this.playingAreaId = playingAreaId;
     }
 
     public LocalDate getBookingDate() {

@@ -18,24 +18,23 @@
           <h6 class="text-primary mb-3">{{ facility?.name }}</h6>
           <form (ngSubmit)="getRecommendations()" #aiForm="ngForm">
             <div class="mb-3">
-              <label class="form-label">Preferred Date</label>
-              <input type="date" class="form-control" name="date" [(ngModel)]="request.preferredDate" required>
+              <label class="form-label">Target Date *</label>
+              <input type="date" class="form-control" name="date" [(ngModel)]="request.targetDate" required>
             </div>
             
             <div class="mb-3">
-              <label class="form-label">Preferred Time Window</label>
-              <select class="form-select" name="window" [(ngModel)]="request.preferredTimeWindow" required>
-                <option value="Morning">Morning</option>
-                <option value="Afternoon">Afternoon</option>
-                <option value="Evening">Evening</option>
-                <option value="Night">Night</option>
-                <option value="Any">Any Time</option>
+              <label class="form-label">Preferred Time of Day</label>
+              <select class="form-select" name="window" [(ngModel)]="request.preferredTimeOfDay">
+                <option value="Morning">Morning (06:00 - 12:00)</option>
+                <option value="Afternoon">Afternoon (12:00 - 17:00)</option>
+                <option value="Evening">Evening (17:00 - 21:00)</option>
+                <option value="Night">Night (21:00 - 00:00)</option>
               </select>
             </div>
 
             <div class="mb-4">
-              <label class="form-label">Max Budget per hour ($)</label>
-              <input type="number" class="form-control" name="budgetMax" [(ngModel)]="request.budgetMax" required min="1">
+              <label class="form-label">Duration (Hours)</label>
+              <input type="number" class="form-control" name="durationHours" [(ngModel)]="request.durationHours" min="1" max="6">
             </div>
 
             <button type="submit" class="btn btn-primary w-100" [disabled]="aiForm.invalid || isLoading">
@@ -68,7 +67,12 @@
         <div *ngIf="bookingError" class="alert alert-danger mb-3">{{ bookingError }}</div>
         <div *ngIf="bookingSuccess" class="alert alert-success mb-3">{{ bookingSuccess }}</div>
 
-        <h4 class="mb-3">Recommended Slots</h4>
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h4>Recommended Slots</h4>
+          <span *ngIf="isFallback" class="badge bg-warning text-dark">
+            Deterministic Fallback: {{ fallbackReason || 'Chronological Slots' }}
+          </span>
+        </div>
         
         <div *ngIf="recommendations.length === 0" class="alert alert-info">
           No slots are currently available matching your criteria.
@@ -80,21 +84,23 @@
               <div>
                 <h5 class="card-title" [class.text-primary]="i === 0">
                   <i *ngIf="i === 0" class="bi bi-star-fill text-warning me-2"></i>
-                  Slot: {{ rec.slotId }}
+                  {{ rec.playingAreaName || 'Playing Area' }}
                 </h5>
                 <p class="text-muted small mb-2">
-                  <i class="bi bi-currency-dollar me-1"></i> ${{ rec.price }} | 
-                  Demand: <strong>{{ rec.demandLevel }}</strong>
+                  <i class="bi bi-clock me-1"></i> {{ rec.startTime }} - {{ rec.endTime }} | 
+                  <i class="bi bi-calendar-date me-1"></i> {{ rec.slotDate }}
+                  <span *ngIf="rec.basePrice != null"> | <i class="bi bi-currency-dollar me-1"></i> ${{ rec.basePrice }}</span>
+                  <span *ngIf="rec.sportName"> | {{ rec.sportName }}</span>
                 </p>
               </div>
               <div class="text-end">
                 <span class="badge bg-success rounded-pill px-3 py-2" style="font-size: 1rem;">
-                  Score: {{ rec.score }}
+                  Score: {{ rec.matchScore }}
                 </span>
               </div>
             </div>
             
-            <div class="mt-3 bg-light p-3 rounded">
+            <div class="mt-3 bg-light p-3 rounded" *ngIf="rec.reasons && rec.reasons.length > 0">
               <h6 class="text-muted mb-2"><i class="bi bi-chat-right-quote text-primary me-2"></i>Why AI recommends this:</h6>
               <ul class="mb-0">
                 <li *ngFor="let reason of rec.reasons">{{ reason }}</li>
@@ -102,9 +108,8 @@
             </div>
             
             <div class="mt-3 text-end">
-              <button class="btn btn-success" (click)="bookSlot(rec.slotId)" [disabled]="bookingInProgress || rec.availability !== 'AVAILABLE'">
-                <span *ngIf="bookingInProgress" class="spinner-border spinner-border-sm me-2"></span>
-                Book This Slot
+              <button (click)="bookSlot(rec.slotId)" class="btn btn-primary" [disabled]="bookingInProgress">
+                Select & Book This Slot
               </button>
             </div>
           </div>

@@ -1,12 +1,10 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
-import { SlotRecommendationRequestDTO, SlotRecommendation } from '../../../models/ai.model';
+import { SlotRecommendationRequestDTO, RecommendedSlotDTO } from '../../../models/ai.model';
 import { AiService } from '../../../services/ai';
 import { Facility } from '../../../services/facility';
 import { FacilityResponseDTO } from '../../../models/facility.model';
-import { Auth } from '../../../services/auth';
-import { BookingRequestDTO } from '../../../models/booking.model';
-import { Booking } from '../../../services/booking';
+import { extractErrorMessage } from '../../../models/error.model';
 
 @Component({
   selector: 'app-ai-slot-recommendation',
@@ -21,15 +19,17 @@ export class AiSlotRecommendation implements OnInit {
   
   request: SlotRecommendationRequestDTO = {
     facilityId: '',
-    preferredDate: '',
-    budgetMax: 100,
-    preferredTimeWindow: 'Morning'
+    targetDate: '',
+    preferredTimeOfDay: 'Morning',
+    durationHours: 1
   };
 
-  recommendations: SlotRecommendation[] = [];
+  recommendations: RecommendedSlotDTO[] = [];
   isLoading = false;
   hasSearched = false;
   error = '';
+  isFallback = false;
+  fallbackReason = '';
   bookingInProgress = false;
   bookingSuccess = '';
   bookingError = '';
@@ -38,14 +38,12 @@ export class AiSlotRecommendation implements OnInit {
     private route: ActivatedRoute,
     private router: Router,
     private aiService: AiService,
-    private facilityService: Facility,
-    private bookingService: Booking,
-    private authService: Auth
+    private facilityService: Facility
   ) { }
 
   ngOnInit(): void {
     const today = new Date();
-    this.request.preferredDate = today.toISOString().split('T')[0];
+    this.request.targetDate = today.toISOString().split('T')[0];
 
     this.route.queryParams.subscribe(params => {
       if (params['facilityId']) {
@@ -64,7 +62,7 @@ export class AiSlotRecommendation implements OnInit {
         this.facility = res;
       },
       error: (err) => {
-        this.error = 'Failed to load facility details.';
+        this.error = 'Failed to load facility details: ' + extractErrorMessage(err);
       }
     });
   }
@@ -77,48 +75,32 @@ export class AiSlotRecommendation implements OnInit {
     this.error = '';
     this.bookingSuccess = '';
     this.bookingError = '';
+    this.isFallback = false;
+    this.fallbackReason = '';
     
     this.aiService.recommendSlots(this.request).subscribe({
       next: (res) => {
         this.recommendations = res.recommendations || [];
+        this.isFallback = !!res.isFallback;
+        this.fallbackReason = res.fallbackReason || '';
         this.isLoading = false;
       },
       error: (err) => {
-        this.error = 'Failed to get AI slot recommendations: ' + (err.error?.message || err.message);
+        this.error = 'Failed to get AI slot recommendations: ' + extractErrorMessage(err);
         this.isLoading = false;
       }
     });
   }
 
   bookSlot(slotId: string) {
-    this.bookingInProgress = true;
-    this.bookingError = '';
-    this.bookingSuccess = '';
-
-    const user = this.authService.currentUserValue;
-    if (!user || !user.userId) {
-      this.bookingError = 'You must be logged in to book.';
-      this.bookingInProgress = false;
+    if (!this.facilityId) {
+      this.bookingError = 'Facility ID is missing.';
       return;
     }
 
-    const bookingRequest: BookingRequestDTO = {
-      playerId: user.userId,
-      slotId: slotId
-    };
-
-    this.bookingService.createBooking(bookingRequest).subscribe({
-      next: (res) => {
-        this.bookingSuccess = 'Slot booked successfully! Booking ID: ' + res.bookingId;
-        this.bookingInProgress = false;
-        setTimeout(() => {
-          this.router.navigate(['/player/bookings']);
-        }, 2000);
-      },
-      error: (err) => {
-        this.bookingError = 'Booking failed: ' + (err.error?.message || err.message);
-        this.bookingInProgress = false;
-      }
+    // Direct user to authoritative facility booking view with selected slot
+    this.router.navigate(['/player/facilities', this.facilityId], {
+      queryParams: { slotId: slotId, date: this.request.targetDate }
     });
   }
 }

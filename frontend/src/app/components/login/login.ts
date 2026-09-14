@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { Router, ActivatedRoute } from '@angular/router';
 import { Auth } from '../../services/auth';
 import { AuthRequestDTO } from '../../models/auth.model';
+import { extractErrorMessage } from '../../models/error.model';
 
 @Component({
   selector: 'app-login',
@@ -13,6 +14,7 @@ export class Login implements OnInit {
   model: AuthRequestDTO = { email: '', password: '' };
   loading = false;
   error = '';
+  infoMessage = '';
   returnUrl = '/';
 
   constructor(
@@ -23,35 +25,47 @@ export class Login implements OnInit {
 
   ngOnInit(): void {
     if (this.authService.isAuthenticated) {
-      this.router.navigate(['/']);
+      const roles = this.authService.currentUserValue?.roles || [];
+      this.navigateToRoleDashboard(roles);
+      return;
     }
     this.returnUrl = this.route.snapshot.queryParams['returnUrl'] || '/';
+    if (this.route.snapshot.queryParams['error'] === 'session_expired') {
+      this.infoMessage = 'Your session has expired. Please log in again.';
+    }
   }
 
   onSubmit(): void {
     this.loading = true;
     this.error = '';
+    this.infoMessage = '';
     
     this.authService.login(this.model).subscribe({
       next: (response) => {
-        if (this.returnUrl !== '/') {
+        if (this.returnUrl && this.returnUrl !== '/') {
           this.router.navigate([this.returnUrl]);
         } else {
-          // Route based on role
-          const roles = response.roles || [];
-          if (roles.includes('ROLE_ADMIN')) {
-            this.router.navigate(['/admin-dashboard']);
-          } else if (roles.includes('ROLE_OWNER')) {
-            this.router.navigate(['/owner-dashboard']);
-          } else {
-            this.router.navigate(['/player-home']);
-          }
+          this.navigateToRoleDashboard(response.roles || []);
         }
       },
       error: (error) => {
-        this.error = error.error?.message || 'Login failed. Please check your credentials.';
+        this.error = extractErrorMessage(error);
         this.loading = false;
       }
     });
+  }
+
+  private navigateToRoleDashboard(roles: string[]): void {
+    if (roles.includes('ROLE_ADMIN') || roles.includes('ADMIN')) {
+      this.router.navigate(['/admin-dashboard']);
+    } else if (roles.includes('ROLE_OWNER') || roles.includes('OWNER')) {
+      this.router.navigate(['/owner-dashboard']);
+    } else if (roles.includes('ROLE_MANAGER') || roles.includes('MANAGER')) {
+      this.router.navigate(['/manager-dashboard']);
+    } else if (roles.includes('ROLE_COACH') || roles.includes('COACH')) {
+      this.router.navigate(['/coach-dashboard']);
+    } else {
+      this.router.navigate(['/player-home']);
+    }
   }
 }

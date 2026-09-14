@@ -1,0 +1,37 @@
+.btn-sport-lime {
+  background-color: #C7F000;
+  color: #0B132B;
+  border: none;
+}
+.btn-sport-lime:hover {
+  background-color: #b5db00;
+  color: #0B132B;
+}
+.bg-navy {
+  background-color: #123B5D !important;
+}
+.btn-navy {
+  background-color: #123B5D !important;
+  color: #FFFFFF !important;
+}
+.team-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  border-left: 4px solid #123B5D !important;
+}
+.team-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(11, 19, 43, 0.1) !important;
+}
+.receipt-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(11, 19, 43, 0.65);
+  z-index: 1050;
+}
+.receipt-dialog {
+  max-height: 90vh;
+  overflow-y: auto;
+}

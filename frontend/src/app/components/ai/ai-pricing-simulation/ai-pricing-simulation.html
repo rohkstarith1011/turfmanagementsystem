@@ -16,9 +16,24 @@
           <h6 class="text-muted mb-4">{{ facility?.name }}</h6>
           
           <form (ngSubmit)="simulatePricing()" #aiForm="ngForm">
+            <div class="mb-3">
+              <label class="form-label">Minimum Price Limit (₹)*</label>
+              <input type="number" min="0" class="form-control" name="minimumPrice" [(ngModel)]="request.minimumPrice" required>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Maximum Price Limit (₹)*</label>
+              <input type="number" min="0" class="form-control" name="maximumPrice" [(ngModel)]="request.maximumPrice" required>
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Target Date</label>
+              <input type="date" class="form-control" name="targetDate" [(ngModel)]="request.targetDate">
+            </div>
+
             <div class="mb-4">
-              <label class="form-label">Simulation Date</label>
-              <input type="date" class="form-control" name="date" [(ngModel)]="request.simulationDate" required>
+              <label class="form-label">Target Time</label>
+              <input type="time" class="form-control" name="targetTime" [(ngModel)]="request.targetTime">
             </div>
 
             <button type="submit" class="btn btn-warning w-100" [disabled]="aiForm.invalid || isLoading">
@@ -44,7 +59,7 @@
         <div class="spinner-grow text-warning" role="status" style="width: 3rem; height: 3rem;">
           <span class="visually-hidden">Loading...</span>
         </div>
-        <h5 class="text-warning mt-3">Ollama AI is calculating optimal pricing...</h5>
+        <h5 class="text-warning mt-3">Calculating optimal pricing simulation...</h5>
       </div>
 
       <div *ngIf="hasSearched && !isLoading && simulationResult">
@@ -56,7 +71,7 @@
             <div class="row text-center mb-4">
               <div class="col-4">
                 <p class="text-muted mb-1">Current Base Price</p>
-                <h4>${{ simulationResult.basePrice }}</h4>
+                <h4>₹{{ simulationResult.basePrice }}</h4>
               </div>
               <div class="col-4 border-start border-end">
                 <p class="text-muted mb-1">Expected Demand</p>
@@ -68,16 +83,24 @@
               </div>
               <div class="col-4">
                 <p class="text-muted mb-1">AI Recommended Price</p>
-                <h4 class="text-success">${{ simulationResult.recommendedPrice }}</h4>
+                <h4 class="text-success">₹{{ simulationResult.recommendedPrice }}</h4>
               </div>
             </div>
 
             <div class="alert alert-secondary small mb-4">
-              <i class="bi bi-info-circle me-1"></i> AI Recommendation strictly kept within your configured limits: 
-              <strong>Min: ${{ simulationResult.minimumPrice }}</strong> | <strong>Max: ${{ simulationResult.maximumPrice }}</strong>
+              <i class="bi bi-info-circle me-1"></i> AI Recommendation bounds: 
+              <strong>Min: ₹{{ request.minimumPrice }}</strong> | <strong>Max: ₹{{ request.maximumPrice }}</strong>
+              <span *ngIf="simulationResult.peakClassification" class="ms-3 badge bg-dark">
+                Classification: {{ simulationResult.peakClassification }}
+              </span>
             </div>
 
-            <div class="mb-4">
+            <div *ngIf="simulationResult.peakHours && simulationResult.peakHours.length > 0" class="mb-3">
+              <h6 class="text-muted">Peak Hours:</h6>
+              <span *ngFor="let hour of simulationResult.peakHours" class="badge bg-secondary me-1">{{ hour }}</span>
+            </div>
+
+            <div class="mb-4" *ngIf="simulationResult.factors && simulationResult.factors.length > 0">
               <h6 class="text-muted">AI Pricing Factors:</h6>
               <ul>
                 <li *ngFor="let factor of simulationResult.factors">{{ factor }}</li>
@@ -85,21 +108,21 @@
             </div>
 
             <div class="d-flex justify-content-between align-items-center p-3 rounded" 
-                 [ngClass]="{'bg-light': simulationResult.approvalStatus === 'PENDING', 
-                             'bg-success-subtle': simulationResult.approvalStatus === 'APPROVED',
-                             'bg-danger-subtle': simulationResult.approvalStatus === 'REJECTED'}">
+                 [ngClass]="{'bg-light': approvalStatus === 'PENDING', 
+                             'bg-success-subtle': approvalStatus === 'APPROVED',
+                             'bg-danger-subtle': approvalStatus === 'REJECTED'}">
               
-              <div *ngIf="simulationResult.approvalStatus === 'PENDING'">
-                <strong>Decision Required:</strong> Do you want to apply this new price to the facility?
+              <div *ngIf="approvalStatus === 'PENDING'">
+                <strong>Owner Approval Required:</strong> Do you want to apply this new base price to the facility?
               </div>
-              <div *ngIf="simulationResult.approvalStatus === 'APPROVED'" class="text-success fw-bold">
-                <i class="bi bi-check-circle me-1"></i> Recommendation Approved and Applied!
+              <div *ngIf="approvalStatus === 'APPROVED'" class="text-success fw-bold">
+                <i class="bi bi-check-circle me-1"></i> Recommendation Approved and Applied! Base price updated.
               </div>
-              <div *ngIf="simulationResult.approvalStatus === 'REJECTED'" class="text-danger fw-bold">
+              <div *ngIf="approvalStatus === 'REJECTED'" class="text-danger fw-bold">
                 <i class="bi bi-x-circle me-1"></i> Recommendation Rejected. Base price unchanged.
               </div>
 
-              <div *ngIf="simulationResult.approvalStatus === 'PENDING'">
+              <div *ngIf="approvalStatus === 'PENDING'">
                 <button class="btn btn-outline-danger me-2" (click)="rejectPrice()" [disabled]="isApproving">Reject</button>
                 <button class="btn btn-success" (click)="approvePrice()" [disabled]="isApproving">
                   <span *ngIf="isApproving" class="spinner-border spinner-border-sm me-2"></span>

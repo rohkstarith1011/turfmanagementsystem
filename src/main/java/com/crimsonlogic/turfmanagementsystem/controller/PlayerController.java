@@ -44,6 +44,13 @@ public class PlayerController {
         return ResponseEntity.ok(playerService.getPlayerById(playerId));
     }
 
+    @GetMapping("/user/{userId}")
+    public ResponseEntity<PlayerResponseDTO> getPlayerByUserId(
+            @PathVariable String userId) {
+
+        return ResponseEntity.ok(playerService.getPlayerByUserId(userId));
+    }
+
     @PutMapping("/{playerId}")
     public ResponseEntity<PlayerResponseDTO> updatePlayer(
             @PathVariable String playerId,

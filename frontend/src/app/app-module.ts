@@ -18,6 +18,7 @@ import { FacilitySearch } from './components/facilities/facility-search/facility
 import { FacilityView } from './components/facilities/facility-view/facility-view';
 import { SlotBooking } from './components/bookings/slot-booking/slot-booking';
 import { MyBookings } from './components/bookings/my-bookings/my-bookings';
+import { MockCheckoutModal } from './components/bookings/mock-checkout-modal/mock-checkout-modal';
 import { SlotManagement } from './components/facilities/slot-management/slot-management';
 import { FacilityImages } from './components/facilities/facility-images/facility-images';
 import { AiTurfRecommendation } from './components/ai/ai-turf-recommendation/ai-turf-recommendation';
@@ -31,6 +32,13 @@ import { TeamCreate } from './components/teams/team-create/team-create';
 import { ReviewSubmit } from './components/reviews/review-submit/review-submit';
 import { UserList } from './components/admin/user-list/user-list';
 import { AdminFacilityList } from './components/admin/admin-facility-list/admin-facility-list';
+import { AdminMasterData } from './components/admin/admin-master-data/admin-master-data';
+import { AdminPayments } from './components/admin/admin-payments/admin-payments';
+import { RoleLanding } from './components/dashboards/role-landing/role-landing';
+import { ManagerDashboard } from './components/dashboards/manager-dashboard/manager-dashboard';
+import { CoachDashboard } from './components/dashboards/coach-dashboard/coach-dashboard';
+import { PlayerProfile } from './components/player/player-profile/player-profile';
+import { Profile } from './components/profile/profile';
 
 @NgModule({
   declarations: [
@@ -38,15 +46,21 @@ import { AdminFacilityList } from './components/admin/admin-facility-list/admin-
     Header,
     Login,
     Register,
+    RoleLanding,
     AdminDashboard,
     OwnerDashboard,
+    ManagerDashboard,
     PlayerHome,
+    PlayerProfile,
+    Profile,
+    CoachDashboard,
     FacilityList,
     FacilityCreate,
     FacilitySearch,
     FacilityView,
     SlotBooking,
     MyBookings,
+    MockCheckoutModal,
     SlotManagement,
     FacilityImages,
     AiTurfRecommendation,
@@ -59,7 +73,9 @@ import { AdminFacilityList } from './components/admin/admin-facility-list/admin-
     TeamCreate,
     ReviewSubmit,
     UserList,
-    AdminFacilityList
+    AdminFacilityList,
+    AdminMasterData,
+    AdminPayments
   ],
   imports: [
     BrowserModule,

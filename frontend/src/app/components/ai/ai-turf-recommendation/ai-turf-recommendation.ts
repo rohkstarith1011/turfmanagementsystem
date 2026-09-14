@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
-import { TurfRecommendationRequestDTO, TurfRecommendation } from '../../../models/ai.model';
+import { TurfRecommendationRequestDTO, RecommendedTurfDTO } from '../../../models/ai.model';
 import { AiService } from '../../../services/ai';
+import { extractErrorMessage } from '../../../models/error.model';
 
 @Component({
   selector: 'app-ai-turf-recommendation',
@@ -11,20 +12,19 @@ import { AiService } from '../../../services/ai';
 export class AiTurfRecommendation implements OnInit {
 
   request: TurfRecommendationRequestDTO = {
-    latitude: 40.7128, // Defaulting to somewhere since GPS is not implemented
-    longitude: -74.0060,
-    maxDistanceKm: 20,
-    preferredSport: 'Football',
-    budgetMin: 0,
-    budgetMax: 100,
+    city: '',
+    maxBudget: 150,
+    groupSize: 10,
     preferredDate: '',
-    preferredTime: ''
+    preferredTime: 'Evening'
   };
 
-  recommendations: TurfRecommendation[] = [];
+  recommendations: RecommendedTurfDTO[] = [];
   isLoading = false;
   hasSearched = false;
   error = '';
+  isFallback = false;
+  fallbackReason = '';
 
   constructor(private aiService: AiService) { }
 
@@ -34,17 +34,26 @@ export class AiTurfRecommendation implements OnInit {
   }
 
   getRecommendations(): void {
+    if (!this.request.city || !this.request.city.trim()) {
+      this.error = 'City is required for turf recommendations.';
+      return;
+    }
+
     this.isLoading = true;
     this.hasSearched = true;
     this.error = '';
+    this.isFallback = false;
+    this.fallbackReason = '';
     
     this.aiService.recommendTurfs(this.request).subscribe({
       next: (res) => {
         this.recommendations = res.recommendations || [];
+        this.isFallback = !!res.isFallback;
+        this.fallbackReason = res.fallbackReason || '';
         this.isLoading = false;
       },
       error: (err) => {
-        this.error = 'Failed to get AI recommendations: ' + (err.error?.message || err.message);
+        this.error = 'Failed to get AI recommendations: ' + extractErrorMessage(err);
         this.isLoading = false;
       }
     });

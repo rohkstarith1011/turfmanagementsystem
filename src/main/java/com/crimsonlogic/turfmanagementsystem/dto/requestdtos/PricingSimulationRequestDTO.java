@@ -3,6 +3,8 @@ package com.crimsonlogic.turfmanagementsystem.dto.requestdtos;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import java.time.LocalDate;
+import java.time.LocalTime;
 import lombok.Data;
 
 @Data
@@ -18,4 +20,14 @@ public class PricingSimulationRequestDTO {
     @NotNull(message = "Maximum price limit is required")
     @Min(value = 0, message = "Maximum price cannot be negative")
     private Double maximumPrice;
+
+    /**
+     * Optional target date for simulation. Defaults to LocalDate.now() if null.
+     */
+    private LocalDate targetDate;
+
+    /**
+     * Optional target time for slot/time-specific peak/off-peak pricing simulation.
+     */
+    private LocalTime targetTime;
 }

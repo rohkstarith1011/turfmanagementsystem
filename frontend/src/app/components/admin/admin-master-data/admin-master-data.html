@@ -1,0 +1,107 @@
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+      <h2>Master Data Management</h2>
+      <p class="text-muted mb-0">System sports categories and facility amenities</p>
+    </div>
+    <div>
+      <a routerLink="/admin-dashboard" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left"></i> Back to Dashboard
+      </a>
+    </div>
+  </div>
+
+  <div class="row g-4">
+    <!-- Sports Column -->
+    <div class="col-lg-6">
+      <div class="card shadow-sm h-100">
+        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">Configured Sports</h5>
+          <span class="badge bg-primary" *ngIf="!loadingSports">{{ sports.length }} Sports</span>
+        </div>
+        <div class="card-body p-0">
+          <div *ngIf="loadingSports" class="text-center py-4">
+            <div class="spinner-border text-primary" role="status">
+              <span class="visually-hidden">Loading sports...</span>
+            </div>
+          </div>
+          <div *ngIf="!loadingSports && sportsError" class="alert alert-warning m-3 d-flex justify-content-between align-items-center">
+            <span>{{ sportsError }}</span>
+            <button class="btn btn-sm btn-outline-dark" (click)="loadSports()">Retry</button>
+          </div>
+          <div class="table-responsive" *ngIf="!loadingSports && !sportsError && sports.length > 0">
+            <table class="table table-hover table-striped mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Sport Name</th>
+                  <th>Description</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let sport of sports">
+                  <td class="fw-semibold">{{ sport.name }}</td>
+                  <td class="small text-muted">{{ sport.description }}</td>
+                  <td>
+                    <span class="badge" [ngClass]="sport.status === 'ACTIVE' ? 'bg-success' : 'bg-secondary'">
+                      {{ sport.status || 'N/A' }}
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="text-center py-4" *ngIf="!loadingSports && !sportsError && sports.length === 0">
+            <p class="text-muted mb-0">No active sports found in the system.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Amenities Column -->
+    <div class="col-lg-6">
+      <div class="card shadow-sm h-100">
+        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+          <h5 class="mb-0">Facility Amenities</h5>
+          <span class="badge bg-success" *ngIf="!loadingAmenities">{{ amenities.length }} Amenities</span>
+        </div>
+        <div class="card-body p-0">
+          <div *ngIf="loadingAmenities" class="text-center py-4">
+            <div class="spinner-border text-success" role="status">
+              <span class="visually-hidden">Loading amenities...</span>
+            </div>
+          </div>
+          <div *ngIf="!loadingAmenities && amenitiesError" class="alert alert-warning m-3 d-flex justify-content-between align-items-center">
+            <span>{{ amenitiesError }}</span>
+            <button class="btn btn-sm btn-outline-dark" (click)="loadAmenities()">Retry</button>
+          </div>
+          <div class="table-responsive" *ngIf="!loadingAmenities && !amenitiesError && amenities.length > 0">
+            <table class="table table-hover table-striped mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Amenity Name</th>
+                  <th>Description</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let amenity of amenities">
+                  <td class="fw-semibold">{{ amenity.name }}</td>
+                  <td class="small text-muted">{{ amenity.description }}</td>
+                  <td>
+                    <span class="badge" [ngClass]="amenity.status === 'ACTIVE' ? 'bg-success' : 'bg-secondary'">
+                      {{ amenity.status || 'N/A' }}
+                    </span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="text-center py-4" *ngIf="!loadingAmenities && !amenitiesError && amenities.length === 0">
+            <p class="text-muted mb-0">No active amenities found in the system.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

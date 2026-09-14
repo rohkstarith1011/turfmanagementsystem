@@ -1,7 +1,12 @@
 <div class="container mt-4 mb-5">
   <div class="d-flex justify-content-between align-items-center mb-4">
-    <h2>My Bookings</h2>
-    <a routerLink="/player/search" class="btn btn-outline-primary">Book Another Turf</a>
+    <div>
+      <h2 class="fw-bold mb-1">My Bookings</h2>
+      <p class="text-muted small mb-0">View reservations, complete pending payments, and track confirmation receipts</p>
+    </div>
+    <a routerLink="/player/search" class="btn btn-sport-lime">
+      <i class="bi bi-search me-1"></i> Book Another Turf
+    </a>
   </div>
 
   <div *ngIf="loading" class="text-center p-5">
@@ -16,12 +21,31 @@
     <a routerLink="/player/search" class="btn btn-primary">Find a Turf</a>
   </div>
 
-  <div class="table-responsive" *ngIf="!loading && bookings.length > 0">
-    <table class="table table-hover align-middle shadow-sm">
+  <!-- Status Filters & Search Bar (P6-31) -->
+  <div class="card border-0 shadow-sm p-3 mb-4 bg-white rounded-3" *ngIf="!loading && bookings.length > 0">
+    <div class="row g-2 align-items-center">
+      <div class="col-md-7 d-flex flex-wrap gap-2">
+        <button type="button" class="btn btn-sm" [ngClass]="selectedStatusFilter === 'ALL' ? 'btn-dark' : 'btn-outline-secondary'" (click)="setStatusFilter('ALL')">All ({{ bookings.length }})</button>
+        <button type="button" class="btn btn-sm" [ngClass]="selectedStatusFilter === 'CONFIRMED' ? 'btn-success' : 'btn-outline-success'" (click)="setStatusFilter('CONFIRMED')">Confirmed</button>
+        <button type="button" class="btn btn-sm" [ngClass]="selectedStatusFilter === 'PENDING' ? 'btn-warning text-dark' : 'btn-outline-warning'" (click)="setStatusFilter('PENDING')">Pending</button>
+        <button type="button" class="btn btn-sm" [ngClass]="selectedStatusFilter === 'COMPLETED' ? 'btn-info text-dark' : 'btn-outline-info'" (click)="setStatusFilter('COMPLETED')">Completed</button>
+        <button type="button" class="btn btn-sm" [ngClass]="selectedStatusFilter === 'CANCELLED' ? 'btn-danger' : 'btn-outline-danger'" (click)="setStatusFilter('CANCELLED')">Cancelled</button>
+      </div>
+      <div class="col-md-5">
+        <div class="input-group input-group-sm">
+          <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
+          <input type="text" class="form-control" placeholder="Search by Booking ID or Date..." [(ngModel)]="searchQuery">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="table-responsive" *ngIf="!loading && filteredBookings.length > 0">
+    <table class="table table-hover align-middle shadow-sm bg-white rounded-3 overflow-hidden">
       <thead class="table-dark">
         <tr>
           <th>Booking ID</th>
-          <th>Facility</th>
+          <th>Slot ID</th>
           <th>Date</th>
           <th>Time</th>
           <th>Amount</th>
@@ -30,27 +54,550 @@
         </tr>
       </thead>
       <tbody>
-        <tr *ngFor="let booking of bookings">
-          <td><small class="text-muted">{{ booking.bookingId | slice:0:8 }}...</small></td>
-          <td class="fw-bold text-primary">{{ booking.facilityName || 'N/A' }}</td>
-          <td>{{ booking.slotDate }}</td>
-          <td>{{ booking.startTime }} - {{ booking.endTime }}</td>
-          <td>${{ booking.totalAmount }}</td>
+        <tr *ngFor="let booking of filteredBookings">
+          <td><span class="font-monospace fw-semibold small text-primary">{{ booking.bookingId }}</span></td>
+          <td><span class="font-monospace small text-muted">{{ booking.slotId | slice:0:10 }}...</span></td>
+          <td class="fw-semibold">{{ booking.bookingDate }}</td>
+          <td>{{ booking.startTime | slice:0:5 }} - {{ booking.endTime | slice:0:5 }}</td>
+          <td class="fw-bold text-dark">₹{{ booking.totalAmount | number:'1.2-2' }}</td>
           <td>
             <span class="badge" 
                   [ngClass]="{
                     'bg-success': booking.status === 'CONFIRMED',
                     'bg-danger': booking.status === 'CANCELLED',
-                    'bg-warning text-dark': booking.status === 'PENDING'
+                    'bg-warning text-dark': booking.status === 'PENDING',
+                    'bg-info text-dark': booking.status === 'COMPLETED'
                   }">
               {{ booking.status }}
             </span>
           </td>
           <td>
-            <button class="btn btn-sm btn-outline-danger" [disabled]="booking.status === 'CANCELLED'">Cancel</button>
+            <!-- P6-32: View Authoritative Booking Details -->
+            <button
+              class="btn btn-sm btn-outline-primary fw-semibold me-2"
+              type="button"
+              (click)="openBookingDetail(booking)"
+            >
+              <i class="bi bi-info-circle me-1"></i> Details
+            </button>
+
+            <!-- P6-21: Direct Checkout Entry for PENDING bookings -->
+            <button
+              *ngIf="booking.status === 'PENDING'"
+              class="btn btn-sm btn-sport-lime fw-bold me-2"
+              type="button"
+              (click)="openCheckout(booking)"
+            >
+              <i class="bi bi-credit-card me-1"></i> Pay Now
+            </button>
+
+            <!-- P6-28: View Authoritative Receipt for CONFIRMED bookings -->
+            <button
+              *ngIf="booking.status === 'CONFIRMED'"
+              class="btn btn-sm btn-outline-success fw-semibold me-2"
+              type="button"
+              (click)="viewReceipt(booking)"
+            >
+              <i class="bi bi-receipt me-1"></i> Receipt
+            </button>
+
+            <!-- P6-39: Review Action for COMPLETED bookings -->
+            <a
+              *ngIf="booking.status === 'COMPLETED'"
+              [routerLink]="['/reviews/submit', booking.bookingId]"
+              class="btn btn-sm btn-outline-warning fw-semibold me-2 text-dark"
+            >
+              <i class="bi bi-star-fill text-warning me-1"></i> Review
+            </a>
+
+            <!-- P6-45: Reschedule action for eligible bookings -->
+            <button
+              *ngIf="isReschedulable(booking)"
+              class="btn btn-sm btn-outline-primary fw-semibold me-2"
+              type="button"
+              (click)="openRescheduleModal(booking)"
+            >
+              <i class="bi bi-calendar-range me-1"></i> Reschedule
+            </button>
+
+            <!-- P6-41: Cancel action for eligible bookings -->
+            <button
+              *ngIf="isCancellable(booking)"
+              class="btn btn-sm btn-outline-danger fw-semibold"
+              type="button"
+              (click)="openCancelModal(booking)"
+            >
+              <i class="bi bi-x-circle me-1"></i> Cancel
+            </button>
           </td>
         </tr>
       </tbody>
     </table>
   </div>
+
+  <div *ngIf="!loading && bookings.length > 0 && filteredBookings.length === 0" class="alert alert-secondary text-center p-4">
+    No bookings match the selected filter criteria.
+  </div>
+
+  <!-- Authoritative Booking Detail Modal (Phase 6 6D - P6-32) -->
+  <div *ngIf="showDetailModal && detailBooking" class="receipt-backdrop d-flex align-items-center justify-content-center">
+    <div class="receipt-dialog bg-white rounded-4 shadow-lg p-4 border" style="max-width: 650px; width: 100%;">
+      <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
+        <div class="d-flex align-items-center gap-2">
+          <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-calendar2-check text-primary me-2"></i> Booking Details</h5>
+          <span class="badge" 
+                [ngClass]="{
+                  'bg-success': detailBooking.status === 'CONFIRMED',
+                  'bg-danger': detailBooking.status === 'CANCELLED',
+                  'bg-warning text-dark': detailBooking.status === 'PENDING',
+                  'bg-info text-dark': detailBooking.status === 'COMPLETED'
+                }">
+            {{ detailBooking.status }}
+          </span>
+        </div>
+        <button type="button" class="btn-close" (click)="closeBookingDetail()"></button>
+      </div>
+
+      <div class="row g-3 small mb-3">
+        <!-- Schedule card -->
+        <div class="col-md-6">
+          <div class="p-3 bg-light rounded-3 h-100 border">
+            <h6 class="fw-bold text-dark mb-2"><i class="bi bi-clock-history text-primary me-1"></i> Schedule</h6>
+            <div class="mb-1"><span class="text-muted">Booking ID:</span> <span class="font-monospace fw-bold text-primary">{{ detailBooking.bookingId }}</span></div>
+            <div class="mb-1"><span class="text-muted">Play Date:</span> <strong class="text-dark">{{ detailBooking.bookingDate }}</strong></div>
+            <div class="mb-1"><span class="text-muted">Time Slot:</span> <strong class="text-dark">{{ detailBooking.startTime | slice:0:5 }} - {{ detailBooking.endTime | slice:0:5 }}</strong></div>
+            <div class="mb-1"><span class="text-muted">Slot ID:</span> <span class="font-monospace small">{{ detailBooking.slotId }}</span></div>
+            <div><span class="text-muted">Players Count:</span> {{ detailBooking.numberOfPlayers }}</div>
+            <div><span class="text-muted">Coach Requested:</span> {{ detailBooking.needCoach ? 'Yes' : 'No' }}</div>
+          </div>
+        </div>
+
+        <!-- Financial breakdown card -->
+        <div class="col-md-6">
+          <div class="p-3 bg-light rounded-3 h-100 border">
+            <h6 class="fw-bold text-dark mb-2"><i class="bi bi-cash-stack text-success me-1"></i> Financials</h6>
+            <div class="d-flex justify-content-between mb-1">
+              <span class="text-muted">Base Price:</span>
+              <span>₹{{ detailBooking.price | number:'1.2-2' }}</span>
+            </div>
+            <div class="d-flex justify-content-between mb-1">
+              <span class="text-muted">Discount:</span>
+              <span class="text-success">-₹{{ detailBooking.discount | number:'1.2-2' }}</span>
+            </div>
+            <div class="d-flex justify-content-between mb-1">
+              <span class="text-muted">Tax:</span>
+              <span>₹{{ detailBooking.tax | number:'1.2-2' }}</span>
+            </div>
+            <div class="d-flex justify-content-between border-top pt-2 mt-2">
+              <strong class="text-dark">Total Amount:</strong>
+              <strong class="text-primary fs-5">₹{{ detailBooking.totalAmount | number:'1.2-2' }}</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Payment / Lifecycle Information Section -->
+      <div class="mb-3">
+        <h6 class="fw-bold text-dark mb-2"><i class="bi bi-shield-check text-success me-1"></i> Authoritative Payment History</h6>
+        <div *ngIf="loadingDetail" class="text-center py-2">
+          <div class="spinner-border spinner-border-sm text-primary"></div>
+          <small class="text-muted ms-2">Loading payment records...</small>
+        </div>
+        <div *ngIf="!loadingDetail && detailPayments.length === 0" class="alert alert-light border small text-muted mb-0">
+          No payment transaction records found. Booking is currently in {{ detailBooking.status }} state.
+        </div>
+        <div *ngIf="!loadingDetail && detailPayments.length > 0">
+          <div *ngFor="let pay of detailPayments" class="p-2 border rounded-3 bg-white mb-2 small">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <div>
+                <span class="font-monospace fw-bold text-dark me-2">{{ pay.paymentId }}</span>
+                <span class="badge" [ngClass]="pay.status === 'SUCCESS' ? 'bg-success' : 'bg-danger'">{{ pay.status }}</span>
+              </div>
+              <strong class="text-primary">₹{{ pay.amount | number:'1.2-2' }}</strong>
+            </div>
+            <div class="row g-1 text-muted small">
+              <div class="col-6">Method: <strong class="text-dark">{{ pay.paymentMethod }}</strong></div>
+              <div class="col-6 text-end">Ref: <span class="font-monospace">{{ pay.transactionReference || 'N/A' }}</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contextual Action Buttons in Detail Modal -->
+      <div class="d-flex justify-content-end gap-2 border-top pt-3">
+        <button
+          *ngIf="detailBooking.status === 'PENDING'"
+          class="btn btn-sport-lime btn-sm fw-bold"
+          type="button"
+          (click)="openCheckout(detailBooking)"
+        >
+          <i class="bi bi-credit-card me-1"></i> Pay Now
+        </button>
+        <button
+          *ngIf="detailBooking.status === 'CONFIRMED'"
+          class="btn btn-outline-success btn-sm fw-semibold"
+          type="button"
+          (click)="viewReceipt(detailBooking)"
+        >
+          <i class="bi bi-receipt me-1"></i> View Receipt
+        </button>
+        <a
+          *ngIf="detailBooking.status === 'COMPLETED'"
+          [routerLink]="['/reviews/submit', detailBooking.bookingId]"
+          class="btn btn-warning btn-sm fw-semibold text-dark"
+          (click)="closeBookingDetail()"
+        >
+          <i class="bi bi-star-fill me-1"></i> Write Review
+        </a>
+
+        <!-- P6-45: Reschedule inside Detail Modal -->
+        <button
+          *ngIf="isReschedulable(detailBooking)"
+          class="btn btn-outline-primary btn-sm fw-semibold"
+          type="button"
+          (click)="openRescheduleModal(detailBooking)"
+        >
+          <i class="bi bi-calendar-range me-1"></i> Reschedule
+        </button>
+
+        <!-- P6-41: Cancel inside Detail Modal -->
+        <button
+          *ngIf="isCancellable(detailBooking)"
+          class="btn btn-outline-danger btn-sm fw-semibold"
+          type="button"
+          (click)="openCancelModal(detailBooking)"
+        >
+          <i class="bi bi-x-circle me-1"></i> Cancel
+        </button>
+
+        <button type="button" class="btn btn-secondary btn-sm" (click)="closeBookingDetail()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reusable Mock Checkout Modal (Phase 6 6C) -->
+  <app-mock-checkout-modal
+    [isVisible]="showCheckoutModal"
+    [booking]="selectedBookingForCheckout"
+    (paymentCompleted)="onPaymentCompleted($event)"
+    (modalClosed)="onCheckoutClosed()"
+  ></app-mock-checkout-modal>
+
+  <!-- Authoritative Receipt Modal (Phase 6 6C - P6-28) -->
+  <div *ngIf="showReceiptModal" class="receipt-backdrop d-flex align-items-center justify-content-center">
+    <div class="receipt-dialog bg-white rounded-4 shadow-lg p-4 border" style="max-width: 500px; width: 100%;">
+      <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
+        <h5 class="fw-bold mb-0 text-dark"><i class="bi bi-receipt text-success me-2"></i> Payment Receipt</h5>
+        <button type="button" class="btn-close" (click)="closeReceipt()"></button>
+      </div>
+
+      <div *ngIf="loadingReceipt" class="text-center py-4">
+        <div class="spinner-border spinner-border-sm text-primary"></div>
+        <span class="ms-2 small text-muted">Fetching receipt details...</span>
+      </div>
+
+      <div *ngIf="!loadingReceipt && receiptError" class="alert alert-warning small">
+        {{ receiptError }}
+      </div>
+
+      <div *ngIf="!loadingReceipt && receiptPayments.length > 0">
+        <div *ngFor="let p of receiptPayments" class="p-3 bg-light rounded-3 mb-3 border">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <span class="badge" [ngClass]="p.status === 'SUCCESS' ? 'bg-success' : 'bg-danger'">Status: {{ p.status }}</span>
+            <strong class="text-primary fs-5">₹{{ p.amount | number:'1.2-2' }}</strong>
+          </div>
+          <div class="row g-1 small text-dark">
+            <div class="col-5 text-muted">Payment ID:</div>
+            <div class="col-7 font-monospace fw-bold">{{ p.paymentId }}</div>
+
+            <div class="col-5 text-muted">Transaction Ref:</div>
+            <div class="col-7 font-monospace text-truncate">{{ p.transactionReference || 'N/A' }}</div>
+
+            <div class="col-5 text-muted">Payment Method:</div>
+            <div class="col-7 fw-semibold">{{ p.paymentMethod }}</div>
+
+            <div class="col-5 text-muted">Payment Date:</div>
+            <div class="col-7">{{ p.paymentDate | slice:0:19 }}</div>
+
+            <div class="col-5 text-muted">Booking ID:</div>
+            <div class="col-7 font-monospace">{{ p.bookingId }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-end">
+        <button type="button" class="btn btn-secondary btn-sm" (click)="closeReceipt()">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Authoritative Cancellation Modal (Phase 6 6E - P6-41..P6-44) -->
+  <div *ngIf="showCancelModal && bookingToCancel" class="receipt-backdrop d-flex align-items-center justify-content-center">
+    <div class="receipt-dialog bg-white rounded-4 shadow-lg p-4 border" style="max-width: 600px; width: 100%;">
+      <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
+        <h5 class="fw-bold mb-0 text-danger"><i class="bi bi-x-circle text-danger me-2"></i> Cancel Booking</h5>
+        <button type="button" class="btn-close" (click)="closeCancelModal()" [disabled]="cancelling"></button>
+      </div>
+
+      <!-- State 1: Cancellation Confirmation Success -->
+      <div *ngIf="cancelSuccess && cancelResult" class="text-center py-3">
+        <div class="text-success mb-3">
+          <i class="bi bi-check-circle-fill display-4"></i>
+        </div>
+        <h5 class="fw-bold text-dark mb-1">Booking Successfully Cancelled</h5>
+        <p class="text-muted small mb-3">Your reservation has been cancelled. Details of the transaction are below:</p>
+
+        <div class="p-3 bg-light rounded-3 text-start mb-3 border small">
+          <div class="d-flex justify-content-between mb-1">
+            <span class="text-muted">Cancellation ID:</span>
+            <span class="font-monospace fw-bold text-dark">{{ cancelResult.cancellationId }}</span>
+          </div>
+          <div class="d-flex justify-content-between mb-1">
+            <span class="text-muted">Booking ID:</span>
+            <span class="font-monospace text-primary">{{ cancelResult.bookingId }}</span>
+          </div>
+          <div class="d-flex justify-content-between mb-1">
+            <span class="text-muted">Authoritative Refund Amount:</span>
+            <strong class="text-success fs-6">₹{{ cancelResult.refundAmount | number:'1.2-2' }}</strong>
+          </div>
+          <div class="d-flex justify-content-between mb-1">
+            <span class="text-muted">Cancellation Status:</span>
+            <span class="badge bg-danger">{{ cancelResult.status }}</span>
+          </div>
+          <div class="d-flex justify-content-between">
+            <span class="text-muted">Reason:</span>
+            <span class="text-dark">{{ cancelResult.reason }}</span>
+          </div>
+        </div>
+
+        <div class="alert alert-info py-2 small mb-3">
+          <i class="bi bi-info-circle me-1"></i> If this was a paid booking, the authoritative refund has been dispatched to your payment method.
+        </div>
+
+        <button type="button" class="btn btn-secondary btn-sm" (click)="closeCancelModal()">Done</button>
+      </div>
+
+      <!-- State 2: Active Cancellation Form -->
+      <div *ngIf="!cancelSuccess">
+        <div class="alert alert-warning py-2 small d-flex align-items-center mb-3">
+          <i class="bi bi-exclamation-triangle-fill me-2 fs-5"></i>
+          <div>Are you sure you want to cancel booking <strong class="font-monospace">{{ bookingToCancel.bookingId }}</strong>?</div>
+        </div>
+
+        <!-- Booking summary card -->
+        <div class="p-2 bg-light rounded-3 mb-3 border small">
+          <div class="d-flex justify-content-between mb-1">
+            <span class="text-muted">Play Date & Time:</span>
+            <strong class="text-dark">{{ bookingToCancel.bookingDate }} ({{ bookingToCancel.startTime | slice:0:5 }} - {{ bookingToCancel.endTime | slice:0:5 }})</strong>
+          </div>
+          <div class="d-flex justify-content-between mb-1">
+            <span class="text-muted">Total Paid / Booked:</span>
+            <strong class="text-primary">₹{{ bookingToCancel.totalAmount | number:'1.2-2' }}</strong>
+          </div>
+          <div class="d-flex justify-content-between">
+            <span class="text-muted">Facility:</span>
+            <span>{{ bookingToCancel.facilityName || 'Facility Center' }}</span>
+          </div>
+        </div>
+
+        <!-- P6-42: Authoritative Cancellation Policy Display (Guardrail 1) -->
+        <div class="card border-0 bg-light p-3 rounded-3 mb-3">
+          <div class="d-flex justify-content-between align-items-center mb-2">
+            <h6 class="fw-bold mb-0 text-dark small"><i class="bi bi-shield-shaded text-primary me-1"></i> Facility Cancellation Policy</h6>
+            <span *ngIf="loadingPolicy" class="spinner-border spinner-border-sm text-primary"></span>
+          </div>
+
+          <div *ngIf="cancellationPolicy" class="small mb-2">
+            <div class="row g-1 text-muted">
+              <div class="col-6">• ≥ {{ cancellationPolicy.fullRefundHours }}h before start:</div>
+              <div class="col-6 fw-semibold text-dark">{{ cancellationPolicy.fullRefundPercentage }}% refund</div>
+              <div class="col-6">• ≥ {{ cancellationPolicy.partialRefundHours }}h before start:</div>
+              <div class="col-6 fw-semibold text-dark">{{ cancellationPolicy.partialRefundPercentage }}% refund</div>
+              <div class="col-6">• ≥ {{ cancellationPolicy.limitedRefundHours }}h before start:</div>
+              <div class="col-6 fw-semibold text-dark">{{ cancellationPolicy.limitedRefundPercentage }}% refund</div>
+              <div class="col-6">• &lt; {{ cancellationPolicy.limitedRefundHours }}h before start:</div>
+              <div class="col-6 fw-semibold text-dark">{{ cancellationPolicy.minimumRefundPercentage }}% refund</div>
+            </div>
+          </div>
+
+          <!-- UX preview of estimated refund (Guardrail 1) -->
+          <div class="p-2 rounded-2 bg-white border d-flex justify-content-between align-items-center">
+            <div>
+              <span class="text-muted small d-block">Estimated Refund (UX Preview):</span>
+              <small class="text-muted fst-italic">{{ estimatedRefund.tierText }}</small>
+            </div>
+            <strong class="text-success fs-6">₹{{ estimatedRefund.amount | number:'1.2-2' }} ({{ estimatedRefund.percentage }}%)</strong>
+          </div>
+          <small class="text-muted mt-1" style="font-size: 0.75rem;">
+            * The backend cancellation operation is the sole authority for the actual refund amount and percentage.
+          </small>
+        </div>
+
+        <!-- Reason Selection -->
+        <div class="mb-3">
+          <label class="form-label small fw-semibold text-dark">Reason for Cancellation <span class="text-danger">*</span></label>
+          <select class="form-select form-select-sm" [(ngModel)]="cancelReason" [disabled]="cancelling">
+            <option *ngFor="let r of cancellationReasons" [value]="r">{{ r }}</option>
+          </select>
+        </div>
+
+        <div *ngIf="cancelError" class="alert alert-danger py-2 small mb-3">
+          <i class="bi bi-exclamation-octagon me-1"></i> {{ cancelError }}
+        </div>
+
+        <div class="d-flex justify-content-end gap-2">
+          <button type="button" class="btn btn-outline-secondary btn-sm" (click)="closeCancelModal()" [disabled]="cancelling">Close</button>
+          <button type="button" class="btn btn-danger btn-sm fw-semibold" (click)="executeCancel()" [disabled]="cancelling || !cancelReason">
+            <span *ngIf="cancelling" class="spinner-border spinner-border-sm me-1"></span>
+            Confirm Cancellation
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Authoritative Reschedule Modal (Phase 6 6E - P6-45..P6-48) -->
+  <div *ngIf="showRescheduleModal && bookingToReschedule" class="receipt-backdrop d-flex align-items-center justify-content-center">
+    <div class="receipt-dialog bg-white rounded-4 shadow-lg p-4 border" style="max-width: 650px; width: 100%; max-height: 90vh; overflow-y: auto;">
+      <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
+        <h5 class="fw-bold mb-0 text-primary"><i class="bi bi-calendar-range text-primary me-2"></i> Reschedule Booking</h5>
+        <button type="button" class="btn-close" (click)="closeRescheduleModal()" [disabled]="rescheduling"></button>
+      </div>
+
+      <!-- State 1: Reschedule Success Confirmation -->
+      <div *ngIf="rescheduleSuccess && rescheduleResult" class="text-center py-3">
+        <div class="text-success mb-3">
+          <i class="bi bi-check-circle-fill display-4"></i>
+        </div>
+        <h5 class="fw-bold text-dark mb-1">Booking Successfully Rescheduled</h5>
+        <p class="text-muted small mb-3">Your reservation has been moved to the new date and time:</p>
+
+        <div class="p-3 bg-light rounded-3 text-start mb-3 border small">
+          <div class="d-flex justify-content-between mb-1">
+            <span class="text-muted">Booking ID:</span>
+            <span class="font-monospace fw-bold text-primary">{{ rescheduleResult.bookingId }}</span>
+          </div>
+          <div class="d-flex justify-content-between mb-1">
+            <span class="text-muted">New Date:</span>
+            <strong class="text-dark">{{ rescheduleResult.bookingDate }}</strong>
+          </div>
+          <div class="d-flex justify-content-between mb-1">
+            <span class="text-muted">New Time:</span>
+            <strong class="text-dark">{{ rescheduleResult.startTime | slice:0:5 }} - {{ rescheduleResult.endTime | slice:0:5 }}</strong>
+          </div>
+          <div class="d-flex justify-content-between mb-1">
+            <span class="text-muted">New Slot ID:</span>
+            <span class="font-monospace text-muted small">{{ rescheduleResult.slotId }}</span>
+          </div>
+          <div class="d-flex justify-content-between">
+            <span class="text-muted">Status:</span>
+            <span class="badge bg-info text-dark">{{ rescheduleResult.status }}</span>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-secondary btn-sm" (click)="closeRescheduleModal()">Done</button>
+      </div>
+
+      <!-- State 2: Active Reschedule Form -->
+      <div *ngIf="!rescheduleSuccess">
+        <!-- Context Card (Guardrail 2 context confirmation) -->
+        <div class="p-3 bg-light rounded-3 mb-3 border small">
+          <div class="d-flex justify-content-between mb-1">
+            <span class="text-muted">Booking:</span>
+            <span class="font-monospace fw-bold text-primary">{{ bookingToReschedule.bookingId }}</span>
+          </div>
+          <div class="d-flex justify-content-between mb-1">
+            <span class="text-muted">Current Schedule:</span>
+            <span class="text-dark fw-semibold">{{ bookingToReschedule.bookingDate }} ({{ bookingToReschedule.startTime | slice:0:5 }} - {{ bookingToReschedule.endTime | slice:0:5 }})</span>
+          </div>
+          <div class="d-flex justify-content-between mb-1">
+            <span class="text-muted">Facility:</span>
+            <strong class="text-dark">{{ bookingToReschedule.facilityName || 'Facility Center' }}</strong>
+          </div>
+          <div class="d-flex justify-content-between mb-1">
+            <span class="text-muted">Sport:</span>
+            <strong class="text-dark">{{ bookingToReschedule.sportName || 'Turf Sport' }}</strong>
+          </div>
+          <div class="d-flex justify-content-between">
+            <span class="text-muted">Playing Area:</span>
+            <span>{{ bookingToReschedule.playingAreaName || bookingToReschedule.playingAreaId }}</span>
+          </div>
+        </div>
+
+        <!-- Destination Date Picker -->
+        <div class="mb-3">
+          <label class="form-label small fw-semibold text-dark">Select New Date <span class="text-danger">*</span></label>
+          <input
+            type="date"
+            class="form-control form-control-sm"
+            [(ngModel)]="rescheduleDate"
+            (change)="onRescheduleDateChange()"
+            [disabled]="rescheduling"
+          />
+        </div>
+
+        <!-- Pre-provisioned Slots option (if available) -->
+        <div *ngIf="loadingRescheduleSlots" class="text-center py-2">
+          <span class="spinner-border spinner-border-sm text-primary"></span>
+          <small class="text-muted ms-2">Checking available slots...</small>
+        </div>
+
+        <div *ngIf="!loadingRescheduleSlots && rescheduleSlots.length > 0" class="mb-3">
+          <label class="form-label small fw-semibold text-dark">Or Pick an Available Slot:</label>
+          <div class="d-flex flex-wrap gap-2">
+            <button
+              *ngFor="let s of rescheduleSlots"
+              type="button"
+              class="btn btn-sm"
+              [ngClass]="selectedRescheduleSlotId === s.slotId ? 'btn-primary' : 'btn-outline-primary'"
+              (click)="selectSlotForReschedule(s)"
+              [disabled]="rescheduling"
+            >
+              {{ s.startTime | slice:0:5 }} - {{ s.endTime | slice:0:5 }}
+            </button>
+          </div>
+        </div>
+
+        <!-- Flexible Time Range Selection -->
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            <label class="form-label small fw-semibold text-dark">Start Time <span class="text-danger">*</span></label>
+            <input
+              type="time"
+              class="form-control form-control-sm"
+              [(ngModel)]="rescheduleStartTime"
+              [disabled]="rescheduling"
+            />
+          </div>
+          <div class="col-6">
+            <label class="form-label small fw-semibold text-dark">End Time <span class="text-danger">*</span></label>
+            <input
+              type="time"
+              class="form-control form-control-sm"
+              [(ngModel)]="rescheduleEndTime"
+              [disabled]="rescheduling"
+            />
+          </div>
+        </div>
+
+        <div *ngIf="rescheduleError" class="alert alert-danger py-2 small mb-3">
+          <i class="bi bi-exclamation-triangle-fill me-1"></i> {{ rescheduleError }}
+        </div>
+
+        <div class="d-flex justify-content-end gap-2">
+          <button type="button" class="btn btn-outline-secondary btn-sm" (click)="closeRescheduleModal()" [disabled]="rescheduling">Cancel</button>
+          <button
+            type="button"
+            class="btn btn-primary btn-sm fw-semibold"
+            (click)="executeReschedule()"
+            [disabled]="rescheduling || !rescheduleDate || !rescheduleStartTime || !rescheduleEndTime"
+          >
+            <span *ngIf="rescheduling" class="spinner-border spinner-border-sm me-1"></span>
+            Confirm Reschedule
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
+

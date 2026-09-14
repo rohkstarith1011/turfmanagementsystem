@@ -1,48 +1,167 @@
-<div class="container mt-5">
+<div class="container mt-5 mb-5">
   <div class="d-flex justify-content-between align-items-center mb-4">
-    <h2>My Facilities</h2>
+    <div>
+      <h2>{{ authService.hasRole('OWNER') ? 'My Facilities' : 'Assigned Facilities' }}</h2>
+      <p class="text-muted mb-0">
+        {{ authService.hasRole('OWNER') ? 'Manage your registered turf facilities and operations' : 'View and oversee operations for your assigned facilities' }}
+      </p>
+    </div>
     <div class="d-flex gap-2">
       <div *ngIf="authService.hasRole('PLAYER')">
         <a routerLink="/ai/turf-recommendation" class="btn btn-outline-primary shadow-sm"><i class="bi bi-magic me-2"></i>AI Turf Recommendation</a>
       </div>
-      <a routerLink="/facilities/create" class="btn btn-primary">Add New Facility</a>
+      <a *ngIf="authService.hasRole('OWNER')" routerLink="/facilities/create" class="btn btn-primary shadow-sm" id="btn-add-facility">
+        <i class="bi bi-plus-circle me-1"></i> Add New Facility
+      </a>
     </div>
   </div>
 
-  <div *ngIf="loading" class="text-center">
-    <div class="spinner-border" role="status">
-      <span class="visually-hidden">Loading...</span>
+  <div *ngIf="loading" class="text-center my-4">
+    <div class="spinner-border text-primary" role="status">
+      <span class="visually-hidden">Loading facilities...</span>
     </div>
+  </div>
+
+  <div *ngIf="actionMessage" class="alert alert-success alert-dismissible fade show" role="alert">
+    {{ actionMessage }}
+    <button type="button" class="btn-close" (click)="actionMessage=''" aria-label="Close"></button>
+  </div>
+
+  <div *ngIf="actionError" class="alert alert-danger alert-dismissible fade show" role="alert">
+    {{ actionError }}
+    <button type="button" class="btn-close" (click)="actionError=''" aria-label="Close"></button>
   </div>
 
   <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
 
   <div *ngIf="!loading && !error && facilities.length === 0" class="alert alert-info">
-    You haven't created any facilities yet. Click "Add New Facility" to get started!
+    <span *ngIf="authService.hasRole('OWNER')">You haven't created any facilities yet. Click "Add New Facility" to get started!</span>
+    <span *ngIf="!authService.hasRole('OWNER')">No facilities are currently assigned to your manager account.</span>
   </div>
 
-  <div class="row" *ngIf="!loading && facilities.length > 0">
-    <div class="col-md-4 mb-4" *ngFor="let facility of facilities">
-      <div class="card h-100 shadow-sm">
+  <div class="row g-4" *ngIf="!loading && facilities.length > 0">
+    <div class="col-md-6 col-lg-4" *ngFor="let facility of facilities">
+      <div class="card h-100 shadow-sm border-0 facility-card">
         <div class="card-body">
-          <h5 class="card-title">{{ facility.name }}</h5>
-          <h6 class="card-subtitle mb-2 text-muted">{{ facility.city }}, {{ facility.state }}</h6>
-          <p class="card-text text-truncate">{{ facility.description }}</p>
-          <div class="d-flex justify-content-between align-items-center">
-            <span class="badge" [ngClass]="facility.isActive ? 'bg-success' : 'bg-secondary'">
-              {{ facility.isActive ? 'Active' : 'Inactive' }}
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <h5 class="card-title mb-0 fw-bold">{{ facility.name }}</h5>
+            <span class="badge" [ngClass]="{
+              'bg-success': facility.status === 'ACTIVE',
+              'bg-warning text-dark': facility.status === 'PENDING_APPROVAL',
+              'bg-secondary': facility.status === 'INACTIVE',
+              'bg-danger': facility.status === 'REJECTED'
+            }">
+              {{ facility.status }}
             </span>
-            <small class="text-muted">Rating: {{ facility.averageRating | number:'1.1-1' }}/5.0</small>
+          </div>
+          <h6 class="card-subtitle mb-2 text-muted">{{ facility.city }}, {{ facility.state }}</h6>
+          <p class="card-text text-truncate text-secondary mb-2">{{ facility.location }}</p>
+          <div class="small text-muted mb-3">
+            <div><strong>Base Price:</strong> {{ facility.basePrice | currency }} / hr</div>
+            <div><strong>Capacity:</strong> {{ facility.capacity }} players</div>
+            <div><strong>Hours:</strong> {{ facility.openingTime }} - {{ facility.closingTime }}</div>
+            <div *ngIf="facility.rating != null"><strong>Rating:</strong> {{ facility.rating | number:'1.1-1' }} / 5.0</div>
           </div>
         </div>
-        <div class="card-footer bg-white border-0">
-          <a class="btn btn-sm btn-outline-primary w-100 mb-2" [routerLink]="['/facilities', facility.facilityId, 'slots']">Manage Slots</a>
-          <a class="btn btn-sm btn-outline-info w-100 mb-2" [routerLink]="['/facilities', facility.facilityId, 'images']">Manage Images</a>
-          <div class="d-flex gap-2" *ngIf="authService.hasRole('OWNER') || authService.hasRole('MANAGER')">
-            <a class="btn btn-sm btn-outline-success w-100" [routerLink]="['/ai/demand-forecast']" [queryParams]="{ facilityId: facility.facilityId }"><i class="bi bi-graph-up me-1"></i> Forecast</a>
-            <a class="btn btn-sm btn-outline-warning w-100" [routerLink]="['/ai/pricing-simulation']" [queryParams]="{ facilityId: facility.facilityId }"><i class="bi bi-currency-dollar me-1"></i> AI Pricing</a>
+        <div class="card-footer bg-white border-top-0 pt-0 pb-3">
+          <div class="d-grid gap-2">
+            <div class="d-flex gap-2">
+              <button class="btn btn-sm btn-outline-secondary w-100" (click)="openDetail(facility)" [id]="'btn-view-' + facility.facilityId">
+                <i class="bi bi-eye me-1"></i> View Details
+              </button>
+              <a *ngIf="authService.hasRole('OWNER')" class="btn btn-sm btn-outline-primary w-100" [routerLink]="['/facilities', facility.facilityId, 'edit']" [id]="'btn-edit-' + facility.facilityId">
+                <i class="bi bi-pencil me-1"></i> Edit
+              </a>
+            </div>
+            <div class="d-flex gap-2">
+              <a class="btn btn-sm btn-outline-primary w-100" [routerLink]="['/facilities', facility.facilityId, 'slots']">
+                Slots
+              </a>
+              <a class="btn btn-sm btn-outline-info w-100" [routerLink]="['/facilities', facility.facilityId, 'images']">
+                Photos
+              </a>
+            </div>
+            <div *ngIf="authService.hasRole('OWNER') && facility.status === 'ACTIVE'">
+              <button class="btn btn-sm btn-outline-danger w-100" (click)="deactivateFacility(facility)" [disabled]="deactivatingId === facility.facilityId" [id]="'btn-deactivate-' + facility.facilityId">
+                <span *ngIf="deactivatingId === facility.facilityId" class="spinner-border spinner-border-sm me-1"></span>
+                <i class="bi bi-power me-1" *ngIf="deactivatingId !== facility.facilityId"></i> Deactivate Facility
+              </button>
+            </div>
           </div>
         </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Facility Detail Modal -->
+<div class="modal fade show d-block" tabindex="-1" style="background-color: rgba(0,0,0,0.5);" *ngIf="selectedFacility">
+  <div class="modal-dialog modal-lg modal-dialog-centered modal-dialog-scrollable">
+    <div class="modal-content shadow-lg">
+      <div class="modal-header bg-dark text-white">
+        <h5 class="modal-title fw-bold">
+          <i class="bi bi-building me-2"></i> {{ selectedFacility.name }}
+        </h5>
+        <button type="button" class="btn-close btn-close-white" (click)="closeDetail()" aria-label="Close"></button>
+      </div>
+      <div class="modal-body p-4">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <span class="badge fs-6" [ngClass]="{
+            'bg-success': selectedFacility.status === 'ACTIVE',
+            'bg-warning text-dark': selectedFacility.status === 'PENDING_APPROVAL',
+            'bg-secondary': selectedFacility.status === 'INACTIVE',
+            'bg-danger': selectedFacility.status === 'REJECTED'
+          }">
+            {{ selectedFacility.status }}
+          </span>
+          <span class="text-muted small">Facility ID: <code>{{ selectedFacility.facilityId }}</code></span>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="text-muted small text-uppercase fw-bold">Location & Address</label>
+            <p class="mb-1 fw-semibold">{{ selectedFacility.location }}</p>
+            <p class="text-secondary small mb-0">{{ selectedFacility.address }}, {{ selectedFacility.locality }}</p>
+            <p class="text-secondary small">{{ selectedFacility.city }}, {{ selectedFacility.state }}</p>
+          </div>
+          <div class="col-md-6">
+            <label class="text-muted small text-uppercase fw-bold">Operating Details</label>
+            <div class="mb-1"><strong>Hours:</strong> {{ selectedFacility.openingTime }} to {{ selectedFacility.closingTime }}</div>
+            <div class="mb-1"><strong>Capacity:</strong> {{ selectedFacility.capacity }} persons</div>
+            <div class="mb-1"><strong>Base Price:</strong> {{ selectedFacility.basePrice | currency }} / hour</div>
+            <div *ngIf="selectedFacility.rating != null"><strong>Rating:</strong> {{ selectedFacility.rating | number:'1.1-2' }} / 5.0</div>
+          </div>
+        </div>
+
+        <div class="mb-3" *ngIf="selectedFacility.managerId">
+          <label class="text-muted small text-uppercase fw-bold">Assigned Manager</label>
+          <div class="p-2 bg-light rounded border">
+            <div><strong>Manager ID:</strong> {{ selectedFacility.managerId }}</div>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label class="text-muted small text-uppercase fw-bold">Rules & Guidelines</label>
+          <div class="p-2 bg-light rounded border small text-secondary">
+            {{ selectedFacility.rules || 'Standard sports facility rules apply. Respect court timings and sports equipment.' }}
+          </div>
+        </div>
+
+        <div *ngIf="selectedFacility.images && selectedFacility.images.length > 0">
+          <label class="text-muted small text-uppercase fw-bold mb-2">Facility Photos ({{ selectedFacility.images.length }})</label>
+          <div class="d-flex gap-2 flex-wrap">
+            <div *ngFor="let img of selectedFacility.images" class="position-relative">
+              <img [src]="img.imageUrl" class="rounded border" style="width: 120px; height: 90px; object-fit: cover;" alt="Facility Photo">
+              <span *ngIf="img.isPrimary" class="badge bg-success position-absolute top-0 start-0 m-1" style="font-size: 0.65rem;">Primary</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer bg-light">
+        <a *ngIf="authService.hasRole('OWNER')" [routerLink]="['/facilities', selectedFacility.facilityId, 'edit']" (click)="closeDetail()" class="btn btn-primary btn-sm">
+          <i class="bi bi-pencil me-1"></i> Edit Facility
+        </a>
+        <button type="button" class="btn btn-secondary btn-sm" (click)="closeDetail()">Close</button>
       </div>
     </div>
   </div>

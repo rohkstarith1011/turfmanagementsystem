@@ -1,0 +1,251 @@
+<div *ngIf="isVisible" class="modal-backdrop-custom d-flex align-items-center justify-content-center">
+  <div class="modal-dialog-custom bg-navy text-white rounded-4 shadow-2xl p-0 overflow-hidden border border-white-15 animate-in">
+    
+    <!-- Header -->
+    <div class="modal-header-custom p-4 d-flex justify-content-between align-items-center border-bottom border-white-10">
+      <div>
+        <div class="d-flex align-items-center gap-2 mb-1">
+          <span class="badge bg-sport-lime text-dark fw-bold px-2 py-1 small">Mock Gateway</span>
+          <h5 class="modal-title fw-bold text-white mb-0">Secure Checkout</h5>
+        </div>
+        <p class="text-light opacity-75 small mb-0">
+          Booking ID: <span class="font-monospace text-lime">{{ booking?.bookingId }}</span>
+        </p>
+      </div>
+      <button type="button" class="btn-close-custom text-white border-0 bg-transparent fs-4" (click)="closeModal()" [disabled]="processingCheckout">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+
+    <!-- Body -->
+    <div class="modal-body-custom p-4">
+
+      <!-- Loading State -->
+      <div *ngIf="loading" class="text-center py-5">
+        <div class="spinner-border text-lime mb-3" role="status" style="width: 3rem; height: 3rem;"></div>
+        <p class="text-light small mb-0">Initializing secure mock payment session...</p>
+      </div>
+
+      <!-- General Error Alert -->
+      <div *ngIf="!loading && errorMessage && checkoutState !== 'FAILED'" class="alert alert-danger p-3 rounded-3 mb-3 small">
+        <i class="bi bi-exclamation-octagon-fill me-2"></i> {{ errorMessage }}
+        <div class="mt-2 text-end">
+          <button class="btn btn-sm btn-outline-danger" type="button" (click)="retryPayment()">Retry Initialization</button>
+        </div>
+      </div>
+
+      <!-- READY State (Order Created, choosing method and simulating checkout) -->
+      <div *ngIf="!loading && checkoutState === 'READY' && currentOrder">
+        
+        <!-- Booking & Order Summary -->
+        <div class="summary-card bg-navy-light p-3 rounded-3 mb-4 border border-white-10">
+          <div class="row g-2 align-items-center">
+            <div class="col-7">
+              <div class="text-muted small">Total Payable Amount</div>
+              <div class="display-6 fw-bold text-lime">₹{{ currentOrder.amount | number:'1.2-2' }}</div>
+            </div>
+            <div class="col-5 text-end">
+              <div class="badge bg-warning text-dark font-monospace mb-1">Status: PENDING</div>
+              <div class="small text-light opacity-75">Order: {{ currentOrder.orderId | slice:0:8 }}...</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Payment Method Tabs (P6-23: Supported methods from backend contract) -->
+        <div class="mb-3">
+          <label class="form-label small text-light opacity-75 fw-semibold mb-2">Select Payment Method</label>
+          <div class="d-flex flex-wrap gap-2 payment-method-tabs">
+            <button
+              *ngFor="let method of supportedMethods"
+              type="button"
+              class="btn method-tab-btn flex-fill py-2 px-3 rounded-3 text-start d-flex align-items-center justify-content-between"
+              [class.active]="selectedMethod === method"
+              (click)="selectPaymentMethod(method)"
+              [disabled]="processingCheckout"
+            >
+              <div class="d-flex align-items-center gap-2">
+                <i *ngIf="method === 'UPI'" class="bi bi-phone-fill text-lime"></i>
+                <i *ngIf="method === 'CARD'" class="bi bi-credit-card-2-front-fill text-lime"></i>
+                <i *ngIf="method === 'NET_BANKING'" class="bi bi-bank text-lime"></i>
+                <i *ngIf="method === 'WALLET'" class="bi bi-wallet2 text-lime"></i>
+                <span class="fw-semibold">{{ method }}</span>
+              </div>
+              <i *ngIf="selectedMethod === method" class="bi bi-check-circle-fill text-lime"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Mock Inputs for selected method -->
+        <div class="method-details-card bg-navy-light p-3 rounded-3 mb-4 border border-white-10">
+          <!-- UPI -->
+          <div *ngIf="selectedMethod === 'UPI'">
+            <label class="form-label small text-muted">UPI ID / VPA</label>
+            <div class="input-group input-group-sm">
+              <input type="text" class="form-control bg-dark text-white border-secondary" [(ngModel)]="upiId" [disabled]="processingCheckout">
+              <span class="input-group-text bg-secondary text-white border-secondary small">Verified</span>
+            </div>
+            <small class="text-muted d-block mt-1">Google Pay, PhonePe, Paytm or BHIM supported</small>
+          </div>
+
+          <!-- CARD -->
+          <div *ngIf="selectedMethod === 'CARD'">
+            <div class="mb-2">
+              <label class="form-label small text-muted">Card Number</label>
+              <input type="text" class="form-control form-control-sm bg-dark text-white border-secondary" [(ngModel)]="cardNumber" [disabled]="processingCheckout">
+            </div>
+            <div class="row g-2">
+              <div class="col-6">
+                <label class="form-label small text-muted">Expiry (MM/YY)</label>
+                <input type="text" class="form-control form-control-sm bg-dark text-white border-secondary" [(ngModel)]="cardExpiry" [disabled]="processingCheckout">
+              </div>
+              <div class="col-6">
+                <label class="form-label small text-muted">CVV</label>
+                <input type="password" class="form-control form-control-sm bg-dark text-white border-secondary" [(ngModel)]="cardCvv" [disabled]="processingCheckout">
+              </div>
+            </div>
+          </div>
+
+          <!-- NET_BANKING -->
+          <div *ngIf="selectedMethod === 'NET_BANKING'">
+            <label class="form-label small text-muted">Selected Bank</label>
+            <select class="form-select form-select-sm bg-dark text-white border-secondary" [(ngModel)]="bankName" [disabled]="processingCheckout">
+              <option value="HDFC Bank">HDFC Bank</option>
+              <option value="ICICI Bank">ICICI Bank</option>
+              <option value="State Bank of India">State Bank of India</option>
+              <option value="Axis Bank">Axis Bank</option>
+            </select>
+          </div>
+
+          <!-- WALLET -->
+          <div *ngIf="selectedMethod === 'WALLET'">
+            <label class="form-label small text-muted">Selected Digital Wallet</label>
+            <select class="form-select form-select-sm bg-dark text-white border-secondary" [(ngModel)]="walletProvider" [disabled]="processingCheckout">
+              <option value="Paytm">Paytm Wallet</option>
+              <option value="Amazon Pay">Amazon Pay</option>
+              <option value="PhonePe">PhonePe Wallet</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Simulation Actions (P6-24, P6-25, P6-26) -->
+        <div class="d-flex flex-column gap-2">
+          <!-- Success button -->
+          <button
+            type="button"
+            class="btn btn-sport-lime btn-lg w-100 py-3 fw-bold shadow-sm d-flex align-items-center justify-content-center gap-2"
+            (click)="simulateSuccess()"
+            [disabled]="processingCheckout"
+          >
+            <span *ngIf="processingCheckout" class="spinner-border spinner-border-sm"></span>
+            <i *ngIf="!processingCheckout" class="bi bi-shield-check"></i>
+            <span>Pay ₹{{ currentOrder.amount | number:'1.2-2' }} (Simulate Success)</span>
+          </button>
+
+          <!-- Failure & Cancel buttons -->
+          <div class="d-flex gap-2">
+            <button
+              type="button"
+              class="btn btn-outline-danger flex-fill py-2 small"
+              (click)="simulateFailure()"
+              [disabled]="processingCheckout"
+            >
+              <i class="bi bi-x-circle me-1"></i> Simulate Failure
+            </button>
+            <button
+              type="button"
+              class="btn btn-outline-light flex-fill py-2 small"
+              (click)="cancelCheckout()"
+              [disabled]="processingCheckout"
+            >
+              <i class="bi bi-slash-circle me-1"></i> Cancel Checkout
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- SUCCESS State (P6-24 & P6-28: Authoritative Confirmation) -->
+      <div *ngIf="checkoutState === 'SUCCESS' && completedPayment" class="text-center py-3">
+        <div class="success-icon-wrap bg-sport-lime text-dark mx-auto rounded-circle d-flex align-items-center justify-content-center mb-3 shadow">
+          <i class="bi bi-check-lg display-5"></i>
+        </div>
+        <h4 class="fw-bold text-white mb-1">Payment Successful!</h4>
+        <p class="text-lime fw-semibold mb-3">Booking Confirmed Authoritatively</p>
+
+        <div class="bg-navy-light p-3 rounded-3 text-start mb-4 border border-white-10">
+          <div class="row g-2 small">
+            <div class="col-6 text-light opacity-75">Payment ID:</div>
+            <div class="col-6 text-end font-monospace text-white">{{ completedPayment.paymentId }}</div>
+
+            <div class="col-6 text-light opacity-75">Booking Status:</div>
+            <div class="col-6 text-end">
+              <span class="badge bg-success text-white fw-bold">CONFIRMED</span>
+            </div>
+
+            <div class="col-6 text-light opacity-75">Payment Method:</div>
+            <div class="col-6 text-end text-white">{{ completedPayment.paymentMethod }}</div>
+
+            <div class="col-6 text-light opacity-75">Amount Paid:</div>
+            <div class="col-6 text-end text-lime fw-bold">₹{{ completedPayment.amount | number:'1.2-2' }}</div>
+
+            <div class="col-6 text-light opacity-75">Transaction Ref:</div>
+            <div class="col-6 text-end text-white font-monospace small">{{ completedPayment.transactionReference }}</div>
+
+            <div class="col-6 text-light opacity-75">Timestamp:</div>
+            <div class="col-6 text-end text-light small">{{ completedPayment.paymentDate | slice:0:19 }}</div>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-sport-lime btn-lg w-100 py-3 fw-bold" (click)="closeModal()">
+          Done & Return
+        </button>
+      </div>
+
+      <!-- FAILED State (P6-25 & P6-27: Actionable Failure Recovery) -->
+      <div *ngIf="checkoutState === 'FAILED'" class="text-center py-3">
+        <div class="failure-icon-wrap bg-danger text-white mx-auto rounded-circle d-flex align-items-center justify-content-center mb-3 shadow">
+          <i class="bi bi-exclamation-triangle-fill display-5"></i>
+        </div>
+        <h4 class="fw-bold text-danger mb-1">Payment Failed</h4>
+        <p class="text-light opacity-75 small mb-3">
+          {{ errorMessage }}
+        </p>
+
+        <div class="alert alert-warning text-dark text-start small p-3 rounded-3 mb-4">
+          <div class="fw-bold mb-1"><i class="bi bi-info-circle-fill me-1"></i> Safe Reservation Preserved</div>
+          Your turf slot has not been cancelled. You can retry with another payment method or complete it later.
+        </div>
+
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-sport-lime flex-fill py-2 fw-bold" (click)="retryPayment()">
+            <i class="bi bi-arrow-repeat me-1"></i> Retry Payment
+          </button>
+          <button type="button" class="btn btn-outline-light flex-fill py-2" (click)="closeModal()">
+            Close
+          </button>
+        </div>
+      </div>
+
+      <!-- CANCELLED State (P6-26: Safe Cancellation) -->
+      <div *ngIf="checkoutState === 'CANCELLED'" class="text-center py-3">
+        <div class="cancel-icon-wrap bg-secondary text-white mx-auto rounded-circle d-flex align-items-center justify-content-center mb-3">
+          <i class="bi bi-slash-circle display-5"></i>
+        </div>
+        <h4 class="fw-bold text-white mb-1">Checkout Cancelled</h4>
+        <p class="text-light opacity-75 small mb-4">
+          No charges were incurred. Your booking remains in <strong>PENDING</strong> status and can be paid for at any time from My Bookings.
+        </p>
+
+        <div class="d-flex gap-2">
+          <button type="button" class="btn btn-sport-lime flex-fill py-2 fw-bold" (click)="retryPayment()">
+            <i class="bi bi-arrow-clockwise me-1"></i> Resume Payment
+          </button>
+          <button type="button" class="btn btn-outline-light flex-fill py-2" (click)="closeModal()">
+            Dismiss
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>

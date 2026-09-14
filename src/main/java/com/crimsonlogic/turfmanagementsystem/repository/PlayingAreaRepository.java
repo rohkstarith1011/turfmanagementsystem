@@ -13,4 +13,8 @@ public interface PlayingAreaRepository extends JpaRepository<PlayingArea, String
     List<PlayingArea> findByTurfSportTurfSportId(String turfSportId);
     
     List<PlayingArea> findByNameContainingIgnoreCase(String name);
+
+    @org.springframework.data.jpa.repository.Lock(jakarta.persistence.LockModeType.PESSIMISTIC_WRITE)
+    @org.springframework.data.jpa.repository.Query("SELECT p FROM PlayingArea p WHERE p.playingAreaId = :id")
+    java.util.Optional<PlayingArea> findByIdForUpdate(@org.springframework.data.repository.query.Param("id") String id);
 }

@@ -1,42 +1,247 @@
-<div class="container mt-4 mb-5">
-  <h2 class="mb-4">Find a Turf</h2>
+<div class="discovery-container py-4">
+  <div class="container">
+    <!-- Sporty Discovery Hero Section -->
+    <div class="discovery-hero p-4 p-md-5 mb-4 rounded-4 text-white shadow-sm">
+      <div class="row align-items-center">
+        <div class="col-lg-8">
+          <div class="d-inline-flex align-items-center gap-2 px-3 py-1 rounded-pill bg-white text-dark mb-3">
+            <i class="bi bi-geo-alt-fill text-danger"></i>
+            <span class="fw-bold small">{{ targetCity }}</span>
+            <span class="badge bg-success small">Verified Venues</span>
+          </div>
+          <h1 class="display-6 fw-bold mb-2">Discover Premium Sports Venues</h1>
+          <p class="lead mb-4 text-light opacity-90">
+            Book top-rated turfs, pitches, and courts in Bangalore with authoritative live availability.
+          </p>
 
-  <div class="row mb-4">
-    <div class="col-md-8 mx-auto">
-      <div class="input-group input-group-lg shadow-sm">
-        <input type="text" class="form-control" placeholder="Search by turf name, city or sport..." [(ngModel)]="searchQuery" (keyup.enter)="search()">
-        <button class="btn btn-primary" type="button" (click)="search()">Search</button>
-      </div>
-    </div>
-  </div>
-
-  <div *ngIf="loading" class="text-center p-5">
-    <div class="spinner-border text-primary" role="status"></div>
-  </div>
-
-  <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
-
-  <div *ngIf="!loading && facilities.length === 0" class="alert alert-info text-center">
-    No facilities found matching your criteria. Try a different search!
-  </div>
-
-  <div class="row" *ngIf="!loading && facilities.length > 0">
-    <div class="col-md-4 mb-4" *ngFor="let facility of facilities">
-      <div class="card h-100 shadow-sm border-0 turf-card">
-        <img *ngIf="facility.images && facility.images.length > 0" [src]="facility.images[0].imageUrl" class="card-img-top" style="height: 200px; object-fit: cover;" alt="Facility Image">
-        <div *ngIf="!facility.images || facility.images.length === 0" class="card-img-top bg-secondary text-white d-flex align-items-center justify-content-center" style="height: 200px;">
-          <span>No Image Available</span>
-        </div>
-        <div class="card-body">
-          <h5 class="card-title text-primary fw-bold">{{ facility.name }}</h5>
-          <h6 class="card-subtitle mb-2 text-muted"><i class="bi bi-geo-alt"></i> {{ facility.city }}, {{ facility.state }}</h6>
-          <p class="card-text text-truncate mt-3">{{ facility.description }}</p>
-          <div class="d-flex justify-content-between align-items-center mt-3">
-            <span class="badge bg-success"><i class="bi bi-star-fill"></i> {{ facility.averageRating | number:'1.1-1' }}</span>
+          <!-- Quick Search Bar -->
+          <div class="search-box p-2 bg-white rounded-3 shadow-lg">
+            <div class="row g-2 align-items-center">
+              <div class="col-md-7">
+                <div class="input-group">
+                  <span class="input-group-text bg-transparent border-0 text-muted">
+                    <i class="bi bi-search"></i>
+                  </span>
+                  <input
+                    type="text"
+                    class="form-control border-0 shadow-none ps-0"
+                    placeholder="Search by venue name, locality, or address..."
+                    [(ngModel)]="searchQuery"
+                    (input)="onFilterChange()"
+                    aria-label="Search venues"
+                  >
+                </div>
+              </div>
+              <div class="col-md-5 d-flex gap-2">
+                <input
+                  type="date"
+                  class="form-control border-0 bg-light shadow-none"
+                  [(ngModel)]="selectedDate"
+                  (change)="onFilterChange()"
+                  title="Intended Play Date"
+                >
+                <button
+                  class="btn btn-sport-lime px-3 d-flex align-items-center gap-1 text-nowrap"
+                  type="button"
+                  (click)="applyFiltersAndSort()"
+                >
+                  <i class="bi bi-filter"></i>
+                  <span>Filter</span>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
-        <div class="card-footer bg-white border-0 pt-0">
-          <a [routerLink]="['/player/facilities', facility.facilityId]" class="btn btn-outline-primary w-100">View Details & Book</a>
+
+        <div class="col-lg-4 d-none d-lg-block text-center">
+          <div class="hero-stats-card p-4 rounded-4 bg-navy-translucent text-white">
+            <div class="d-flex justify-content-around">
+              <div>
+                <h3 class="fw-bold mb-0 text-lime">{{ allFacilities.length }}</h3>
+                <small class="text-light opacity-75">Active Venues</small>
+              </div>
+              <div class="vr bg-white opacity-25"></div>
+              <div>
+                <h3 class="fw-bold mb-0 text-lime">{{ localities.length }}</h3>
+                <small class="text-light opacity-75">Localities</small>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Filter & Sort Controls Toolbar -->
+    <div class="filter-toolbar card border-0 shadow-sm p-3 mb-4">
+      <div class="row g-3 align-items-center">
+        <!-- Locality Dropdown -->
+        <div class="col-12 col-sm-6 col-md-3">
+          <label class="form-label small fw-bold text-muted mb-1">Locality</label>
+          <select class="form-select form-select-sm" [(ngModel)]="selectedLocality" (change)="onFilterChange()">
+            <option value="">All Localities ({{ localities.length }})</option>
+            <option *ngFor="let loc of localities" [value]="loc">{{ loc }}</option>
+          </select>
+        </div>
+
+        <!-- Max Price Filter -->
+        <div class="col-12 col-sm-6 col-md-3">
+          <label class="form-label small fw-bold text-muted mb-1">
+            Max Rate: <span class="text-primary fw-bold" *ngIf="maxPrice">₹{{ maxPrice }}</span><span *ngIf="!maxPrice">Any</span>
+          </label>
+          <input
+            type="number"
+            class="form-control form-control-sm"
+            placeholder="Max price / slot"
+            min="0"
+            step="100"
+            [(ngModel)]="maxPrice"
+            (input)="onFilterChange()"
+          >
+        </div>
+
+        <!-- Sort Control -->
+        <div class="col-12 col-sm-6 col-md-3">
+          <label class="form-label small fw-bold text-muted mb-1">Sort By</label>
+          <select class="form-select form-select-sm" [(ngModel)]="sortBy" (change)="onFilterChange()">
+            <option value="rating">Highest Rated</option>
+            <option value="priceAsc">Price: Low to High</option>
+            <option value="priceDesc">Price: High to Low</option>
+            <option value="name">Name: A to Z</option>
+          </select>
+        </div>
+
+        <!-- Action / Reset Button -->
+        <div class="col-12 col-sm-6 col-md-3 d-flex align-items-end justify-content-end">
+          <button class="btn btn-outline-secondary btn-sm w-100" type="button" (click)="resetFilters()">
+            <i class="bi bi-arrow-counterclockwise me-1"></i> Reset Filters
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Results Header -->
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div class="text-muted small">
+        Showing <strong class="text-dark">{{ facilities.length }}</strong> verified venue{{ facilities.length === 1 ? '' : 's' }} in <strong>{{ targetCity }}</strong>
+      </div>
+      <div class="d-flex align-items-center gap-2" *ngIf="selectedDate">
+        <span class="badge bg-light text-dark border">
+          <i class="bi bi-calendar3 me-1"></i> Play Date: {{ selectedDate }}
+        </span>
+      </div>
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="loading" class="text-center py-5">
+      <div class="spinner-border text-navy" role="status" style="width: 3rem; height: 3rem;">
+        <span class="visually-hidden">Loading venues...</span>
+      </div>
+      <p class="text-muted mt-3 fw-semibold">Loading verified venues in Bangalore...</p>
+    </div>
+
+    <!-- Error State -->
+    <div *ngIf="!loading && error" class="alert alert-danger p-4 rounded-3 text-center my-4 shadow-sm" role="alert">
+      <div class="mb-2"><i class="bi bi-exclamation-triangle-fill display-6 text-danger"></i></div>
+      <h5 class="fw-bold">Unable to Load Venues</h5>
+      <p class="mb-3">{{ error }}</p>
+      <button class="btn btn-primary px-4" (click)="retry()">
+        <i class="bi bi-arrow-clockwise me-1"></i> Try Again
+      </button>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="!loading && !error && facilities.length === 0" class="empty-state-card card border-0 text-center p-5 my-4 shadow-sm">
+      <div class="empty-state-icon mb-3">
+        <i class="bi bi-compass display-4 text-muted"></i>
+      </div>
+      <h4 class="fw-bold text-dark">No Venues Found</h4>
+      <p class="text-muted max-w-md mx-auto mb-4">
+        We couldn't find any active venues matching your filter criteria in {{ targetCity }}. Try searching for another locality or clearing your filters.
+      </p>
+      <div>
+        <button class="btn btn-primary px-4" (click)="resetFilters()">
+          Clear All Filters
+        </button>
+      </div>
+    </div>
+
+    <!-- Facility Cards Grid -->
+    <div class="row g-4" *ngIf="!loading && !error && facilities.length > 0">
+      <div class="col-12 col-md-6 col-lg-4" *ngFor="let facility of facilities">
+        <div class="card h-100 venue-card border-0 shadow-sm overflow-hidden d-flex flex-column">
+          <!-- Card Image Container -->
+          <div class="card-img-wrapper position-relative">
+            <!-- Authoritative Primary Image -->
+            <img
+              *ngIf="getPrimaryImageUrl(facility) as imgUrl"
+              [src]="imgUrl"
+              class="card-img-top venue-img"
+              [alt]="facility.name"
+            >
+
+            <!-- Honest Neutral Fallback Placeholder (No fake stock photo) -->
+            <div
+              *ngIf="!getPrimaryImageUrl(facility)"
+              class="card-img-top venue-img-placeholder d-flex flex-column align-items-center justify-content-center text-center p-3"
+            >
+              <i class="bi bi-camera text-muted display-6 mb-2"></i>
+              <span class="small text-muted fw-semibold">Photo Pending Upload</span>
+              <span class="badge bg-light text-secondary border mt-1 small">{{ facility.name }}</span>
+            </div>
+
+            <!-- Floating Badges -->
+            <div class="card-badges position-absolute top-0 start-0 w-100 p-3 d-flex justify-content-between align-items-start pointer-events-none">
+              <!-- Rating Badge -->
+              <span class="badge badge-lime shadow-sm px-2 py-1 d-flex align-items-center gap-1">
+                <i class="bi bi-star-fill text-dark small"></i>
+                <span>{{ (facility.rating != null && facility.rating > 0) ? (facility.rating | number:'1.1-1') : 'New' }}</span>
+              </span>
+
+              <!-- Status Badge -->
+              <span class="badge bg-success shadow-sm px-2 py-1">
+                {{ facility.status }}
+              </span>
+            </div>
+          </div>
+
+          <!-- Card Content (Option A Only: No description field) -->
+          <div class="card-body d-flex flex-column p-3 flex-grow-1">
+            <h5 class="card-title fw-bold text-dark mb-1 text-truncate" [title]="facility.name">
+              {{ facility.name }}
+            </h5>
+
+            <div class="venue-location text-muted small mb-2 d-flex align-items-center gap-1">
+              <i class="bi bi-geo-alt-fill text-danger"></i>
+              <span class="text-truncate">{{ facility.locality }}, {{ facility.city }}</span>
+            </div>
+
+            <div class="venue-details-row d-flex justify-content-between align-items-center small text-muted py-2 border-top border-bottom mb-3">
+              <span title="Operating Hours">
+                <i class="bi bi-clock me-1 text-primary"></i>{{ facility.openingTime }} - {{ facility.closingTime }}
+              </span>
+              <span title="Player Capacity">
+                <i class="bi bi-people me-1 text-primary"></i>Up to {{ facility.capacity }}
+              </span>
+            </div>
+
+            <!-- Price & CTA Footer -->
+            <div class="mt-auto d-flex justify-content-between align-items-center pt-2">
+              <div class="venue-price">
+                <small class="text-muted d-block">Base Rate</small>
+                <span class="h5 fw-bold text-dark mb-0">₹{{ facility.basePrice }}</span>
+                <small class="text-muted"> / slot</small>
+              </div>
+
+              <a
+                [routerLink]="['/player/facilities', facility.facilityId]"
+                [queryParams]="getDetailQueryParams()"
+                class="btn btn-primary px-3 py-2 fw-semibold d-inline-flex align-items-center gap-1"
+              >
+                <span>View & Book</span>
+                <i class="bi bi-chevron-right small"></i>
+              </a>
+            </div>
+          </div>
         </div>
       </div>
     </div>

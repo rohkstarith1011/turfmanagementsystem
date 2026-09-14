@@ -97,6 +97,17 @@ public class CoachingClassController {
 
         return ResponseEntity.noContent().build();
     }
+
+    @PatchMapping("/{coachingClassId}/activate")
+    @PreAuthorize("hasAnyRole('COACH', 'ADMIN')")
+    public ResponseEntity<Void> activateCoachingClass(
+            @PathVariable String coachingClassId) {
+
+        coachingClassService.activateCoachingClass(
+                coachingClassId);
+
+        return ResponseEntity.noContent().build();
+    }
     
     @GetMapping("/search")
     public ResponseEntity<List<CoachingClassResponseDTO>>

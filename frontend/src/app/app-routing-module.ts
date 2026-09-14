@@ -4,7 +4,10 @@ import { Login } from './components/login/login';
 import { Register } from './components/register/register';
 import { AdminDashboard } from './components/dashboards/admin-dashboard/admin-dashboard';
 import { OwnerDashboard } from './components/dashboards/owner-dashboard/owner-dashboard';
+import { ManagerDashboard } from './components/dashboards/manager-dashboard/manager-dashboard';
 import { PlayerHome } from './components/dashboards/player-home/player-home';
+import { CoachDashboard } from './components/dashboards/coach-dashboard/coach-dashboard';
+import { RoleLanding } from './components/dashboards/role-landing/role-landing';
 import { FacilityList } from './components/facilities/facility-list/facility-list';
 import { FacilityCreate } from './components/facilities/facility-create/facility-create';
 import { FacilityImages } from './components/facilities/facility-images/facility-images';
@@ -24,6 +27,10 @@ import { TeamCreate } from './components/teams/team-create/team-create';
 import { ReviewSubmit } from './components/reviews/review-submit/review-submit';
 import { UserList } from './components/admin/user-list/user-list';
 import { AdminFacilityList } from './components/admin/admin-facility-list/admin-facility-list';
+import { AdminMasterData } from './components/admin/admin-master-data/admin-master-data';
+import { AdminPayments } from './components/admin/admin-payments/admin-payments';
+import { PlayerProfile } from './components/player/player-profile/player-profile';
+import { Profile } from './components/profile/profile';
 
 const routes: Routes = [
   { path: 'login', component: Login },
@@ -43,13 +50,25 @@ const routes: Routes = [
     data: { roles: ['ROLE_OWNER'] } 
   },
   { 
+    path: 'manager-dashboard', 
+    component: ManagerDashboard, 
+    canActivate: [AuthGuard], 
+    data: { roles: ['ROLE_MANAGER'] } 
+  },
+  { 
     path: 'player-home', 
     component: PlayerHome, 
     canActivate: [AuthGuard], 
     data: { roles: ['ROLE_PLAYER'] } 
   },
+  { 
+    path: 'coach-dashboard', 
+    component: CoachDashboard, 
+    canActivate: [AuthGuard], 
+    data: { roles: ['ROLE_COACH'] } 
+  },
 
-  // Owner Facilities Management
+  // Owner & Manager Facilities Management
   { 
     path: 'facilities', 
     component: FacilityList, 
@@ -58,6 +77,12 @@ const routes: Routes = [
   },
   { 
     path: 'facilities/create', 
+    component: FacilityCreate, 
+    canActivate: [AuthGuard], 
+    data: { roles: ['ROLE_OWNER'] } 
+  },
+  { 
+    path: 'facilities/:id/edit', 
     component: FacilityCreate, 
     canActivate: [AuthGuard], 
     data: { roles: ['ROLE_OWNER'] } 
@@ -89,10 +114,26 @@ const routes: Routes = [
     data: { roles: ['ROLE_PLAYER'] } 
   },
   { 
+    path: 'player/facility/:id', 
+    redirectTo: 'player/facilities/:id', 
+    pathMatch: 'full' 
+  },
+  { 
     path: 'player/bookings', 
     component: MyBookings, 
     canActivate: [AuthGuard], 
     data: { roles: ['ROLE_PLAYER'] } 
+  },
+  { 
+    path: 'player/profile', 
+    component: PlayerProfile, 
+    canActivate: [AuthGuard], 
+    data: { roles: ['ROLE_PLAYER'] } 
+  },
+  {
+    path: 'profile',
+    component: Profile,
+    canActivate: [AuthGuard]
   },
 
   // AI Routes
@@ -135,9 +176,11 @@ const routes: Routes = [
   // Admin Modules
   { path: 'admin/users', component: UserList, canActivate: [AuthGuard], data: { roles: ['ROLE_ADMIN'] } },
   { path: 'admin/facilities', component: AdminFacilityList, canActivate: [AuthGuard], data: { roles: ['ROLE_ADMIN'] } },
+  { path: 'admin/master-data', component: AdminMasterData, canActivate: [AuthGuard], data: { roles: ['ROLE_ADMIN'] } },
+  { path: 'admin/payments', component: AdminPayments, canActivate: [AuthGuard], data: { roles: ['ROLE_ADMIN'] } },
 
-  // Home route placeholder
-  { path: '', redirectTo: '/login', pathMatch: 'full' },
+  // Role landing route
+  { path: '', component: RoleLanding, pathMatch: 'full' },
   // Catch all
   { path: '**', redirectTo: '/login' }
 ];

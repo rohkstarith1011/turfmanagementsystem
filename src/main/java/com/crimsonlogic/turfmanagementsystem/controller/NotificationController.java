@@ -111,4 +111,19 @@ public class NotificationController {
                         .markNotificationAsRead(
                                 notificationId));
     }
+
+    // ============================================================
+    // MARK AS UNREAD
+    // ============================================================
+
+    @PatchMapping("/{notificationId}/unread")
+    public ResponseEntity<NotificationResponseDTO>
+            markNotificationAsUnread(
+                    @PathVariable String notificationId) {
+
+        return ResponseEntity.ok(
+                notificationService
+                        .markNotificationAsUnread(
+                                notificationId));
+    }
 }

@@ -1,0 +1,185 @@
+<div class="container mt-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      
+      <!-- Header with back button -->
+      <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+          <h2 class="fw-bold mb-1" id="profile-role-title">{{ roleTitle }}</h2>
+          <p class="text-muted mb-0">Manage and view your verified platform credentials and details</p>
+        </div>
+        <div>
+          <a *ngIf="role === 'OWNER'" routerLink="/owner-dashboard" class="btn btn-outline-secondary btn-sm" id="btn-back-owner-dash">
+            &larr; Back to Dashboard
+          </a>
+          <a *ngIf="role === 'MANAGER'" routerLink="/manager-dashboard" class="btn btn-outline-secondary btn-sm" id="btn-back-manager-dash">
+            &larr; Back to Operations
+          </a>
+          <a *ngIf="role === 'ADMIN'" routerLink="/admin-dashboard" class="btn btn-outline-secondary btn-sm" id="btn-back-admin-dash">
+            &larr; Back to Dashboard
+          </a>
+          <a *ngIf="role === 'COACH'" routerLink="/coach-dashboard" class="btn btn-outline-secondary btn-sm" id="btn-back-coach-dash">
+            &larr; Back to Dashboard
+          </a>
+          <a *ngIf="role === 'PLAYER'" routerLink="/player-home" class="btn btn-outline-secondary btn-sm" id="btn-back-player-home">
+            &larr; Back to Home
+          </a>
+        </div>
+      </div>
+
+      <!-- Error State -->
+      <div *ngIf="errorMessage" class="alert alert-warning shadow-sm" role="alert" id="profile-error-alert">
+        <h5 class="alert-heading fw-bold mb-2">Profile Notice</h5>
+        <p class="mb-0">{{ errorMessage }}</p>
+      </div>
+
+      <!-- Loading State -->
+      <div *ngIf="loading" class="text-center py-5" id="profile-loading-state">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Loading profile...</span>
+        </div>
+        <p class="text-muted mt-2">Retrieving profile information...</p>
+      </div>
+
+      <!-- Populated State -->
+      <div *ngIf="!loading && !errorMessage" class="card border-0 shadow-sm" id="profile-card">
+        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3">
+          <div class="d-flex align-items-center gap-3">
+            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold" style="width: 48px; height: 48px; font-size: 1.25rem;">
+              {{ userName ? userName.charAt(0).toUpperCase() : 'U' }}
+            </div>
+            <div>
+              <h5 class="mb-0 fw-bold" id="profile-user-name">{{ userName }}</h5>
+              <small class="text-white-50" id="profile-id-badge">{{ idLabel }}: <span class="fw-bold text-light" id="profile-id-value">{{ profileId }}</span></small>
+            </div>
+          </div>
+          <span class="badge" [ngClass]="{
+            'bg-success': status === 'ACTIVE',
+            'bg-secondary': status === 'INACTIVE'
+          }" id="profile-status-badge">{{ status || 'ACTIVE' }}</span>
+        </div>
+
+        <div class="card-body p-4">
+          <div class="row g-4">
+            
+            <!-- Contact Details -->
+            <div class="col-md-6">
+              <h6 class="fw-bold text-secondary text-uppercase small mb-3">Contact Information</h6>
+              <div class="mb-3">
+                <label class="form-label text-muted small mb-0">Email Address</label>
+                <p class="fw-semibold mb-0" id="profile-email">{{ userEmail }}</p>
+              </div>
+              <div class="mb-3">
+                <label class="form-label text-muted small mb-0">Phone Number</label>
+                <p class="fw-semibold mb-0" id="profile-phone">{{ userPhone || 'Not provided' }}</p>
+              </div>
+              <div class="mb-3">
+                <label class="form-label text-muted small mb-0">User Account ID</label>
+                <p class="text-muted small mb-0" id="profile-user-id">{{ userId }}</p>
+              </div>
+            </div>
+
+            <!-- Role-Specific Attributes -->
+            <div class="col-md-6">
+              <h6 class="fw-bold text-secondary text-uppercase small mb-3">Role Details</h6>
+
+              <!-- Turf Owner Specific -->
+              <div *ngIf="role === 'OWNER'">
+                <div class="mb-3">
+                  <label class="form-label text-muted small mb-0">Assigned Role</label>
+                  <p class="fw-semibold mb-0"><span class="badge bg-primary px-2 py-1">Turf Owner</span></p>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label text-muted small mb-0">Turf Owner ID</label>
+                  <p class="fw-semibold mb-0" id="owner-id-display">{{ profileId }}</p>
+                </div>
+              </div>
+
+              <!-- Turf Manager Specific -->
+              <div *ngIf="role === 'MANAGER'">
+                <div class="mb-3">
+                  <label class="form-label text-muted small mb-0">Assigned Role</label>
+                  <p class="fw-semibold mb-0"><span class="badge bg-warning text-dark px-2 py-1">Turf Manager</span></p>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label text-muted small mb-0">Turf Manager ID</label>
+                  <p class="fw-semibold mb-0" id="manager-id-display">{{ profileId }}</p>
+                </div>
+              </div>
+
+              <!-- Player Specific -->
+              <div *ngIf="role === 'PLAYER'">
+                <div class="mb-3">
+                  <label class="form-label text-muted small mb-0">Skill Level</label>
+                  <p class="fw-semibold mb-0">
+                    <span class="badge bg-info text-dark px-2 py-1" id="player-skill-display">{{ playerData?.skillLevel || 'Not specified' }}</span>
+                  </p>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label text-muted small mb-0">Locality / Zone</label>
+                  <p class="fw-semibold mb-0" id="player-locality-display">{{ playerData?.locality || 'Not specified' }}</p>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label text-muted small mb-0">Preferred Sports</label>
+                  <p class="fw-semibold mb-0" id="player-sports-display">{{ playerData?.preferredSports || 'None recorded' }}</p>
+                </div>
+              </div>
+
+              <!-- Coach Specific -->
+              <div *ngIf="role === 'COACH'">
+                <div class="mb-3">
+                  <label class="form-label text-muted small mb-0">Assigned Role</label>
+                  <p class="fw-semibold mb-0"><span class="badge bg-info text-dark px-2 py-1">Coach</span></p>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label text-muted small mb-0">Specialization</label>
+                  <p class="fw-semibold mb-0" id="coach-spec-display">{{ coachData?.specialization || 'General Sports' }}</p>
+                </div>
+              </div>
+
+              <!-- Admin Specific -->
+              <div *ngIf="role === 'ADMIN'">
+                <div class="mb-3">
+                  <label class="form-label text-muted small mb-0">Assigned Role</label>
+                  <p class="fw-semibold mb-0"><span class="badge bg-danger px-2 py-1">Platform Administrator</span></p>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label text-muted small mb-0">Admin Access Scope</label>
+                  <p class="fw-semibold mb-0">Global Platform Management</p>
+                </div>
+              </div>
+
+            </div>
+          </div>
+
+          <hr class="my-4">
+
+          <!-- Role Action Links -->
+          <div class="d-flex justify-content-end gap-2">
+            <ng-container *ngIf="role === 'OWNER'">
+              <a routerLink="/owner-dashboard" class="btn btn-outline-primary btn-sm">Dashboard</a>
+              <a routerLink="/facilities" class="btn btn-primary btn-sm">Manage Facilities</a>
+            </ng-container>
+            <ng-container *ngIf="role === 'MANAGER'">
+              <a routerLink="/manager-dashboard" class="btn btn-outline-primary btn-sm">Operations</a>
+              <a routerLink="/facilities" class="btn btn-primary btn-sm">Assigned Facilities</a>
+            </ng-container>
+            <ng-container *ngIf="role === 'ADMIN'">
+              <a routerLink="/admin-dashboard" class="btn btn-outline-primary btn-sm">Dashboard</a>
+              <a routerLink="/admin/facilities" class="btn btn-primary btn-sm">Facility Approvals</a>
+            </ng-container>
+            <ng-container *ngIf="role === 'COACH'">
+              <a routerLink="/coach-dashboard" class="btn btn-outline-primary btn-sm">Dashboard</a>
+              <a routerLink="/coaches" class="btn btn-primary btn-sm">Coaching Classes</a>
+            </ng-container>
+            <ng-container *ngIf="role === 'PLAYER'">
+              <a routerLink="/player/search" class="btn btn-outline-primary btn-sm">Find Turfs</a>
+              <a routerLink="/player/bookings" class="btn btn-primary btn-sm">My Bookings</a>
+            </ng-container>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>

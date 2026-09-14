@@ -102,7 +102,7 @@ public class CoachingClassRegistrationController {
 
     // UPDATE REGISTRATION
     @PutMapping("/{registrationId}")
-    @PreAuthorize("hasAnyRole('COACH', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('PLAYER', 'COACH', 'ADMIN')")
     public ResponseEntity<CoachingClassRegistrationResponseDTO> updateRegistration(
             @PathVariable String registrationId,
             @Valid @RequestBody CoachingClassRegistrationRequestDTO requestDTO) {
@@ -115,7 +115,7 @@ public class CoachingClassRegistrationController {
 
     // DEACTIVATE REGISTRATION
     @PatchMapping("/{registrationId}/deactivate")
-    @PreAuthorize("hasAnyRole('COACH', 'ADMIN')")
+    @PreAuthorize("hasAnyRole('PLAYER', 'COACH', 'ADMIN')")
     public ResponseEntity<Void> deactivateRegistration(
             @PathVariable String registrationId) {
 

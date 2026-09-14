@@ -1,49 +1,120 @@
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
   <div class="container">
-    <a class="navbar-brand fw-bold text-primary" href="/">TurfManager AI</a>
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+    <a class="navbar-brand fw-bold text-primary" routerLink="/" (click)="closeMenu()">TurfManager AI</a>
+    <button class="navbar-toggler" type="button" (click)="toggleMenu()" [attr.aria-expanded]="!isMenuCollapsed" aria-label="Toggle navigation">
       <span class="navbar-toggler-icon"></span>
     </button>
-    <div class="collapse navbar-collapse" id="navbarNav">
+    <div class="collapse navbar-collapse" [class.show]="!isMenuCollapsed" id="navbarNav">
       <ul class="navbar-nav me-auto" *ngIf="currentUser">
-        <li class="nav-item">
-          <a class="nav-link" routerLink="/">Home</a>
-        </li>
         <!-- Player Links -->
         <ng-container *ngIf="hasRole('PLAYER')">
-          <li class="nav-item"><a class="nav-link" routerLink="/player/search">Find Turfs</a></li>
-          <li class="nav-item"><a class="nav-link" routerLink="/player/bookings">My Bookings</a></li>
-          <li class="nav-item"><a class="nav-link" routerLink="/teams">Teams</a></li>
-          <li class="nav-item"><a class="nav-link" routerLink="/coaches">Coaches</a></li>
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/player-home" routerLinkActive="active" (click)="closeMenu()">Home</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/player/search" routerLinkActive="active" (click)="closeMenu()">Find Turfs</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/player/bookings" routerLinkActive="active" (click)="closeMenu()">My Bookings</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/teams" routerLinkActive="active" (click)="closeMenu()">Teams</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/coaches" routerLinkActive="active" (click)="closeMenu()">Coaches</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/profile" routerLinkActive="active" (click)="closeMenu()" id="nav-player-profile">Profile</a>
+          </li>
         </ng-container>
 
         <!-- Owner Links -->
-        <ng-container *ngIf="hasRole('OWNER') || hasRole('MANAGER')">
-          <li class="nav-item"><a class="nav-link" routerLink="/owner-dashboard">Dashboard</a></li>
-          <li class="nav-item"><a class="nav-link" routerLink="/facilities">My Facilities</a></li>
+        <ng-container *ngIf="hasRole('OWNER')">
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/owner-dashboard" routerLinkActive="active" (click)="closeMenu()">Dashboard</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/facilities" routerLinkActive="active" (click)="closeMenu()">My Facilities</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/facilities/create" routerLinkActive="active" (click)="closeMenu()">Add Facility</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/profile" routerLinkActive="active" (click)="closeMenu()" id="nav-owner-profile">Profile</a>
+          </li>
+        </ng-container>
+
+        <!-- Manager Links -->
+        <ng-container *ngIf="hasRole('MANAGER')">
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/manager-dashboard" routerLinkActive="active" (click)="closeMenu()">Operations</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/facilities" routerLinkActive="active" (click)="closeMenu()">Assigned Facilities</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/profile" routerLinkActive="active" (click)="closeMenu()" id="nav-manager-profile">Profile</a>
+          </li>
         </ng-container>
 
         <!-- Admin Links -->
         <ng-container *ngIf="hasRole('ADMIN')">
-          <li class="nav-item"><a class="nav-link" routerLink="/admin-dashboard">Dashboard</a></li>
-          <li class="nav-item"><a class="nav-link" routerLink="/admin/users">Users</a></li>
-          <li class="nav-item"><a class="nav-link" routerLink="/admin/facilities">All Facilities</a></li>
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/admin-dashboard" routerLinkActive="active" (click)="closeMenu()">Dashboard</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/admin/users" routerLinkActive="active" (click)="closeMenu()">Users</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/admin/facilities" routerLinkActive="active" (click)="closeMenu()">Facility Approvals</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/admin/master-data" routerLinkActive="active" (click)="closeMenu()">Master Data</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/admin/payments" routerLinkActive="active" (click)="closeMenu()">Payments</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/profile" routerLinkActive="active" (click)="closeMenu()" id="nav-admin-profile">Profile</a>
+          </li>
+        </ng-container>
+
+        <!-- Coach Links -->
+        <ng-container *ngIf="hasRole('COACH')">
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/coach-dashboard" routerLinkActive="active" (click)="closeMenu()">Dashboard</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/coaches" routerLinkActive="active" (click)="closeMenu()">Coaching Classes</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/profile" routerLinkActive="active" (click)="closeMenu()" id="nav-coach-profile">Profile</a>
+          </li>
         </ng-container>
       </ul>
+
+      <!-- Unauthenticated Nav -->
       <ul class="navbar-nav ms-auto" *ngIf="!currentUser">
         <li class="nav-item">
-          <a class="nav-link" routerLink="/login">Login</a>
+          <a class="nav-link" routerLink="/login" (click)="closeMenu()">Login</a>
         </li>
         <li class="nav-item">
-          <a class="btn btn-primary ms-2" routerLink="/register">Register</a>
+          <a class="btn btn-primary ms-2" routerLink="/register" (click)="closeMenu()">Register</a>
         </li>
       </ul>
-      <ul class="navbar-nav ms-auto" *ngIf="currentUser">
-        <li class="nav-item">
-          <span class="nav-link text-light">Welcome, {{ currentUser.name }}</span>
+
+      <!-- Authenticated Nav (User profile / logout) -->
+      <ul class="navbar-nav ms-auto align-items-lg-center" *ngIf="currentUser">
+        <li class="nav-item me-2 my-1 my-lg-0">
+          <a class="nav-link text-light py-0 d-inline-block" routerLink="/profile" (click)="closeMenu()" title="View Profile" id="nav-user-badge-link">
+            <span class="small">
+              {{ currentUser.name }}
+              <span class="badge bg-secondary ms-1">{{ getPrimaryRoleLabel() }}</span>
+            </span>
+          </a>
         </li>
-        <li class="nav-item">
-          <button class="btn btn-outline-danger ms-3" (click)="logout()">Logout</button>
+        <li class="nav-item my-1 my-lg-0">
+          <button class="btn btn-sm btn-outline-danger" (click)="logout()">Logout</button>
         </li>
       </ul>
     </div>

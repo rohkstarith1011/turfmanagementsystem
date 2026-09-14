@@ -1,0 +1,1487 @@
+{
+  "total": 183,
+  "matchedCount": 7,
+  "unmatchedCount": 176,
+  "unmatched": [
+    {
+      "serviceFile": "admin.ts",
+      "method": "GET",
+      "urlExpr": "this.dashboardUrl",
+      "cleanUrl": "this.dashboardUrl",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "admin.ts",
+      "method": "GET",
+      "urlExpr": "this.adminsUrl",
+      "cleanUrl": "this.adminsUrl",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "admin.ts",
+      "method": "GET",
+      "urlExpr": "`${this.adminsUrl}/${adminId}`",
+      "cleanUrl": "PARAM/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "admin.ts",
+      "method": "GET",
+      "urlExpr": "`${this.adminsUrl}/user/${userId}`",
+      "cleanUrl": "PARAM/user/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "admin.ts",
+      "method": "POST",
+      "urlExpr": "this.adminsUrl",
+      "cleanUrl": "this.adminsUrl",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "admin.ts",
+      "method": "PUT",
+      "urlExpr": "`${this.adminsUrl}/${adminId}`",
+      "cleanUrl": "PARAM/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "admin.ts",
+      "method": "PATCH",
+      "urlExpr": "`${this.adminsUrl}/${adminId}/deactivate`",
+      "cleanUrl": "PARAM/PARAM/deactivate",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "booking.ts",
+      "method": "POST",
+      "urlExpr": "this.apiUrl",
+      "cleanUrl": "this.apiUrl",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "booking.ts",
+      "method": "GET",
+      "urlExpr": "`${this.apiUrl}/${bookingId}`",
+      "cleanUrl": "/api/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "booking.ts",
+      "method": "GET",
+      "urlExpr": "`${this.apiUrl}/player/${playerId}`",
+      "cleanUrl": "/api/player/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "booking.ts",
+      "method": "GET",
+      "urlExpr": "this.apiUrl",
+      "cleanUrl": "this.apiUrl",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "booking.ts",
+      "method": "PATCH",
+      "urlExpr": "`${this.apiUrl}/${bookingId}/cancel`",
+      "cleanUrl": "/api/PARAM/cancel",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "booking.ts",
+      "method": "POST",
+      "urlExpr": "`${this.apiUrl}/${bookingId}/reschedule`",
+      "cleanUrl": "/api/PARAM/reschedule",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "booking.ts",
+      "method": "POST",
+      "urlExpr": "`${this.apiUrl}/${bookingId}/complete`",
+      "cleanUrl": "/api/PARAM/complete",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "booking.ts",
+      "method": "POST",
+      "urlExpr": "`${this.apiUrl}/${bookingId}/no-show`",
+      "cleanUrl": "/api/PARAM/no-show",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "coach\\coach.ts",
+      "method": "POST",
+      "urlExpr": "this.coachesUrl",
+      "cleanUrl": "this.coachesUrl",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "coach\\coach.ts",
+      "method": "GET",
+      "urlExpr": "this.coachesUrl",
+      "cleanUrl": "this.coachesUrl",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "coach\\coach.ts",
+      "method": "GET",
+      "urlExpr": "`${this.coachesUrl}/${coachId}`",
+      "cleanUrl": "PARAM/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "coach\\coach.ts",
+      "method": "GET",
+      "urlExpr": "`${this.coachesUrl}/turf-sport/${turfSportId}`",
+      "cleanUrl": "PARAM/turf-sport/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "coach\\coach.ts",
+      "method": "PUT",
+      "urlExpr": "`${this.coachesUrl}/${coachId}`",
+      "cleanUrl": "PARAM/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "coach\\coach.ts",
+      "method": "PATCH",
+      "urlExpr": "`${this.coachesUrl}/${coachId}/deactivate`",
+      "cleanUrl": "PARAM/PARAM/deactivate",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "coach\\coach.ts",
+      "method": "POST",
+      "urlExpr": "this.classesUrl",
+      "cleanUrl": "this.classesUrl",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "coach\\coach.ts",
+      "method": "GET",
+      "urlExpr": "this.classesUrl",
+      "cleanUrl": "this.classesUrl",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "coach\\coach.ts",
+      "method": "GET",
+      "urlExpr": "`${this.classesUrl}/${coachingClassId}`",
+      "cleanUrl": "PARAM/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "coach\\coach.ts",
+      "method": "GET",
+      "urlExpr": "`${this.classesUrl}/coach/${coachId}`",
+      "cleanUrl": "PARAM/coach/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "coach\\coach.ts",
+      "method": "GET",
+      "urlExpr": "`${this.classesUrl}/turf-sport/${turfSportId}`",
+      "cleanUrl": "PARAM/turf-sport/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "coach\\coach.ts",
+      "method": "PUT",
+      "urlExpr": "`${this.classesUrl}/${coachingClassId}`",
+      "cleanUrl": "PARAM/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "coach\\coach.ts",
+      "method": "PATCH",
+      "urlExpr": "`${this.classesUrl}/${coachingClassId}/deactivate`",
+      "cleanUrl": "PARAM/PARAM/deactivate",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "coach\\coach.ts",
+      "method": "PATCH",
+      "urlExpr": "`${this.classesUrl}/${coachingClassId}/activate`",
+      "cleanUrl": "PARAM/PARAM/activate",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "coach\\coach.ts",
+      "method": "GET",
+      "urlExpr": "`${this.classesUrl}/search`",
+      "cleanUrl": "PARAM/search",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "coach\\coach.ts",
+      "method": "GET",
+      "urlExpr": "`${this.classesUrl}/search/coach`",
+      "cleanUrl": "PARAM/search/coach",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "coach\\coach.ts",
+      "method": "GET",
+      "urlExpr": "`${this.classesUrl}/search/turf`",
+      "cleanUrl": "PARAM/search/turf",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "coach\\coach.ts",
+      "method": "POST",
+      "urlExpr": "this.registrationsUrl",
+      "cleanUrl": "this.registrationsUrl",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "coach\\coach.ts",
+      "method": "GET",
+      "urlExpr": "this.registrationsUrl",
+      "cleanUrl": "this.registrationsUrl",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "coach\\coach.ts",
+      "method": "GET",
+      "urlExpr": "`${this.registrationsUrl}/${registrationId}`",
+      "cleanUrl": "PARAM/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "coach\\coach.ts",
+      "method": "GET",
+      "urlExpr": "`${this.registrationsUrl}/player/${playerId}`",
+      "cleanUrl": "PARAM/player/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "coach\\coach.ts",
+      "method": "GET",
+      "urlExpr": "`${this.registrationsUrl}/coaching-class/${coachingClassId}`",
+      "cleanUrl": "PARAM/coaching-class/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "coach\\coach.ts",
+      "method": "GET",
+      "urlExpr": "`${this.registrationsUrl}/search/coaching-class`",
+      "cleanUrl": "PARAM/search/coaching-class",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "coach\\coach.ts",
+      "method": "GET",
+      "urlExpr": "`${this.registrationsUrl}/search/player`",
+      "cleanUrl": "PARAM/search/player",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "coach\\coach.ts",
+      "method": "PUT",
+      "urlExpr": "`${this.registrationsUrl}/${registrationId}`",
+      "cleanUrl": "PARAM/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "coach\\coach.ts",
+      "method": "PATCH",
+      "urlExpr": "`${this.registrationsUrl}/${registrationId}/deactivate`",
+      "cleanUrl": "PARAM/PARAM/deactivate",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "facility.ts",
+      "method": "GET",
+      "urlExpr": "this.apiUrl",
+      "cleanUrl": "this.apiUrl",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "facility.ts",
+      "method": "GET",
+      "urlExpr": "`${this.apiUrl}/${id}`",
+      "cleanUrl": "/api/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "facility.ts",
+      "method": "GET",
+      "urlExpr": "`${this.apiUrl}/pending`",
+      "cleanUrl": "/api/pending",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "facility.ts",
+      "method": "PATCH",
+      "urlExpr": "`${this.apiUrl}/${id}/approve`",
+      "cleanUrl": "/api/PARAM/approve",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "facility.ts",
+      "method": "PATCH",
+      "urlExpr": "`${this.apiUrl}/${id}/reject`",
+      "cleanUrl": "/api/PARAM/reject",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "facility.ts",
+      "method": "GET",
+      "urlExpr": "`${this.apiUrl}/owner/${ownerId}`",
+      "cleanUrl": "/api/owner/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "facility.ts",
+      "method": "GET",
+      "urlExpr": "`${this.apiUrl}/manager/${managerId}`",
+      "cleanUrl": "/api/manager/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "facility.ts",
+      "method": "GET",
+      "urlExpr": "`${this.apiUrl}/name/${encodeURIComponent(name",
+      "cleanUrl": "/api/name/${encodeURIComponent(name",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "facility.ts",
+      "method": "GET",
+      "urlExpr": "`${this.apiUrl}/city/${encodeURIComponent(city",
+      "cleanUrl": "/api/city/${encodeURIComponent(city",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "facility.ts",
+      "method": "GET",
+      "urlExpr": "`${this.apiUrl}/state/${encodeURIComponent(state",
+      "cleanUrl": "/api/state/${encodeURIComponent(state",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "facility.ts",
+      "method": "GET",
+      "urlExpr": "`${this.apiUrl}/locality/${encodeURIComponent(locality",
+      "cleanUrl": "/api/locality/${encodeURIComponent(locality",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "facility.ts",
+      "method": "POST",
+      "urlExpr": "this.apiUrl",
+      "cleanUrl": "this.apiUrl",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "facility.ts",
+      "method": "PUT",
+      "urlExpr": "`${this.apiUrl}/${id}`",
+      "cleanUrl": "/api/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "facility.ts",
+      "method": "POST",
+      "urlExpr": "`${this.apiUrl}/${facilityId}/images`",
+      "cleanUrl": "/api/PARAM/images",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "facility.ts",
+      "method": "DELETE",
+      "urlExpr": "`${this.apiUrl}/images/${imageId}`",
+      "cleanUrl": "/api/images/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "facility.ts",
+      "method": "PUT",
+      "urlExpr": "`${this.apiUrl}/images/${imageId}/primary`",
+      "cleanUrl": "/api/images/PARAM/primary",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "method": "POST",
+      "urlExpr": "this.sportsUrl",
+      "cleanUrl": "this.sportsUrl",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "method": "GET",
+      "urlExpr": "this.sportsUrl",
+      "cleanUrl": "this.sportsUrl",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "method": "GET",
+      "urlExpr": "`${this.sportsUrl}/${sportId}`",
+      "cleanUrl": "PARAM/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "method": "GET",
+      "urlExpr": "`${this.sportsUrl}/name/${name}`",
+      "cleanUrl": "PARAM/name/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "method": "PUT",
+      "urlExpr": "`${this.sportsUrl}/${sportId}`",
+      "cleanUrl": "PARAM/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "method": "PATCH",
+      "urlExpr": "`${this.sportsUrl}/${sportId}/deactivate`",
+      "cleanUrl": "PARAM/PARAM/deactivate",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "method": "POST",
+      "urlExpr": "this.turfSportsUrl",
+      "cleanUrl": "this.turfSportsUrl",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "method": "GET",
+      "urlExpr": "this.turfSportsUrl",
+      "cleanUrl": "this.turfSportsUrl",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "method": "GET",
+      "urlExpr": "`${this.turfSportsUrl}/${turfSportId}`",
+      "cleanUrl": "PARAM/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "method": "GET",
+      "urlExpr": "`${this.turfSportsUrl}/facility/${facilityId}`",
+      "cleanUrl": "PARAM/facility/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "method": "GET",
+      "urlExpr": "`${this.turfSportsUrl}/sport/${sportId}`",
+      "cleanUrl": "PARAM/sport/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "method": "PUT",
+      "urlExpr": "`${this.turfSportsUrl}/${turfSportId}`",
+      "cleanUrl": "PARAM/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "method": "PATCH",
+      "urlExpr": "`${this.turfSportsUrl}/${turfSportId}/deactivate`",
+      "cleanUrl": "PARAM/PARAM/deactivate",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "method": "POST",
+      "urlExpr": "this.amenitiesUrl",
+      "cleanUrl": "this.amenitiesUrl",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "method": "GET",
+      "urlExpr": "this.amenitiesUrl",
+      "cleanUrl": "this.amenitiesUrl",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "method": "GET",
+      "urlExpr": "`${this.amenitiesUrl}/${amenityId}`",
+      "cleanUrl": "PARAM/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "method": "GET",
+      "urlExpr": "`${this.amenitiesUrl}/name/${name}`",
+      "cleanUrl": "PARAM/name/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "method": "PUT",
+      "urlExpr": "`${this.amenitiesUrl}/${amenityId}`",
+      "cleanUrl": "PARAM/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "method": "PATCH",
+      "urlExpr": "`${this.amenitiesUrl}/${amenityId}/deactivate`",
+      "cleanUrl": "PARAM/PARAM/deactivate",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "method": "POST",
+      "urlExpr": "this.turfAmenitiesUrl",
+      "cleanUrl": "this.turfAmenitiesUrl",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "method": "GET",
+      "urlExpr": "this.turfAmenitiesUrl",
+      "cleanUrl": "this.turfAmenitiesUrl",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "method": "GET",
+      "urlExpr": "`${this.turfAmenitiesUrl}/${turfAmenityId}`",
+      "cleanUrl": "PARAM/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "method": "GET",
+      "urlExpr": "`${this.turfAmenitiesUrl}/facility/${facilityId}`",
+      "cleanUrl": "PARAM/facility/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "method": "GET",
+      "urlExpr": "`${this.turfAmenitiesUrl}/amenity/${amenityId}`",
+      "cleanUrl": "PARAM/amenity/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "method": "PUT",
+      "urlExpr": "`${this.turfAmenitiesUrl}/${turfAmenityId}`",
+      "cleanUrl": "PARAM/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "method": "PATCH",
+      "urlExpr": "`${this.turfAmenitiesUrl}/${turfAmenityId}/deactivate`",
+      "cleanUrl": "PARAM/PARAM/deactivate",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "method": "POST",
+      "urlExpr": "this.userRolesUrl",
+      "cleanUrl": "this.userRolesUrl",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "method": "GET",
+      "urlExpr": "this.userRolesUrl",
+      "cleanUrl": "this.userRolesUrl",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "method": "GET",
+      "urlExpr": "`${this.userRolesUrl}/${userRoleId}`",
+      "cleanUrl": "PARAM/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "method": "GET",
+      "urlExpr": "`${this.userRolesUrl}/user/${userId}`",
+      "cleanUrl": "PARAM/user/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "method": "DELETE",
+      "urlExpr": "`${this.userRolesUrl}/${userRoleId}`",
+      "cleanUrl": "PARAM/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "method": "GET",
+      "urlExpr": "`${this.userRolesUrl}/user/name/${name}`",
+      "cleanUrl": "PARAM/user/name/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "notification.ts",
+      "method": "POST",
+      "urlExpr": "this.notificationsUrl",
+      "cleanUrl": "this.notificationsUrl",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "notification.ts",
+      "method": "GET",
+      "urlExpr": "this.notificationsUrl",
+      "cleanUrl": "this.notificationsUrl",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "notification.ts",
+      "method": "GET",
+      "urlExpr": "`${this.notificationsUrl}/user/${userId}`",
+      "cleanUrl": "PARAM/user/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "notification.ts",
+      "method": "GET",
+      "urlExpr": "`${this.notificationsUrl}/user/${userId}/unread`",
+      "cleanUrl": "PARAM/user/PARAM/unread",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "notification.ts",
+      "method": "GET",
+      "urlExpr": "`${this.notificationsUrl}/${notificationId}`",
+      "cleanUrl": "PARAM/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "notification.ts",
+      "method": "PATCH",
+      "urlExpr": "`${this.notificationsUrl}/${notificationId}/read`",
+      "cleanUrl": "PARAM/PARAM/read",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "notification.ts",
+      "method": "PATCH",
+      "urlExpr": "`${this.notificationsUrl}/${notificationId}/unread`",
+      "cleanUrl": "PARAM/PARAM/unread",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "notification.ts",
+      "method": "POST",
+      "urlExpr": "`${this.notificationRequestsUrl}/player-invitation`",
+      "cleanUrl": "PARAM/player-invitation",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "notification.ts",
+      "method": "GET",
+      "urlExpr": "this.notificationRequestsUrl",
+      "cleanUrl": "this.notificationRequestsUrl",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "notification.ts",
+      "method": "GET",
+      "urlExpr": "`${this.notificationRequestsUrl}/${notificationRequestId}`",
+      "cleanUrl": "PARAM/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "notification.ts",
+      "method": "GET",
+      "urlExpr": "`${this.notificationRequestsUrl}/user/${userId}`",
+      "cleanUrl": "PARAM/user/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "notification.ts",
+      "method": "GET",
+      "urlExpr": "`${this.notificationRequestsUrl}/user/${userId}/pending`",
+      "cleanUrl": "PARAM/user/PARAM/pending",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "notification.ts",
+      "method": "PATCH",
+      "urlExpr": "`${this.notificationRequestsUrl}/${notificationRequestId}/accept-player`",
+      "cleanUrl": "PARAM/PARAM/accept-player",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "notification.ts",
+      "method": "PATCH",
+      "urlExpr": "`${this.notificationRequestsUrl}/${notificationRequestId}/reject-player`",
+      "cleanUrl": "PARAM/PARAM/reject-player",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "notification.ts",
+      "method": "POST",
+      "urlExpr": "`${this.notificationRequestsUrl}/coach/${bookingId}`",
+      "cleanUrl": "PARAM/coach/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "notification.ts",
+      "method": "PATCH",
+      "urlExpr": "`${this.notificationRequestsUrl}/${notificationRequestId}/accept-coach`",
+      "cleanUrl": "PARAM/PARAM/accept-coach",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "notification.ts",
+      "method": "PATCH",
+      "urlExpr": "`${this.notificationRequestsUrl}/${notificationRequestId}/reject-coach`",
+      "cleanUrl": "PARAM/PARAM/reject-coach",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "payment.ts",
+      "method": "POST",
+      "urlExpr": "this.apiUrl",
+      "cleanUrl": "this.apiUrl",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "payment.ts",
+      "method": "GET",
+      "urlExpr": "`${this.apiUrl}/${paymentId}`",
+      "cleanUrl": "/api/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "payment.ts",
+      "method": "GET",
+      "urlExpr": "`${this.apiUrl}/booking/${bookingId}`",
+      "cleanUrl": "/api/booking/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "payment.ts",
+      "method": "GET",
+      "urlExpr": "this.apiUrl",
+      "cleanUrl": "this.apiUrl",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "payment.ts",
+      "method": "PATCH",
+      "urlExpr": "`${this.apiUrl}/${paymentId}/success`",
+      "cleanUrl": "/api/PARAM/success",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "payment.ts",
+      "method": "PATCH",
+      "urlExpr": "`${this.apiUrl}/${paymentId}/failed`",
+      "cleanUrl": "/api/PARAM/failed",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "payment.ts",
+      "method": "PATCH",
+      "urlExpr": "url",
+      "cleanUrl": "url",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "payment.ts",
+      "method": "POST",
+      "urlExpr": "`${this.mockGatewayUrl}/create-order`",
+      "cleanUrl": "PARAM/create-order",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "payment.ts",
+      "method": "POST",
+      "urlExpr": "`${this.mockGatewayUrl}/checkout`",
+      "cleanUrl": "PARAM/checkout",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "payment.ts",
+      "method": "GET",
+      "urlExpr": "`${this.mockGatewayUrl}/orders/${orderId}`",
+      "cleanUrl": "PARAM/orders/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "player.ts",
+      "method": "POST",
+      "urlExpr": "this.playersUrl",
+      "cleanUrl": "this.playersUrl",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "player.ts",
+      "method": "GET",
+      "urlExpr": "this.playersUrl",
+      "cleanUrl": "this.playersUrl",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "player.ts",
+      "method": "GET",
+      "urlExpr": "`${this.playersUrl}/${playerId}`",
+      "cleanUrl": "PARAM/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "player.ts",
+      "method": "PUT",
+      "urlExpr": "`${this.playersUrl}/${playerId}`",
+      "cleanUrl": "PARAM/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "player.ts",
+      "method": "PATCH",
+      "urlExpr": "`${this.playersUrl}/${playerId}/deactivate`",
+      "cleanUrl": "PARAM/PARAM/deactivate",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "player.ts",
+      "method": "GET",
+      "urlExpr": "`${this.playersUrl}/search?name=${encodeURIComponent(name",
+      "cleanUrl": "PARAM/search?name=${encodeURIComponent(name",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "player.ts",
+      "method": "POST",
+      "urlExpr": "this.bookingPlayersUrl",
+      "cleanUrl": "this.bookingPlayersUrl",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "player.ts",
+      "method": "GET",
+      "urlExpr": "`${this.bookingPlayersUrl}/booking/${bookingId}`",
+      "cleanUrl": "PARAM/booking/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "player.ts",
+      "method": "GET",
+      "urlExpr": "`${this.bookingPlayersUrl}/player/${playerId}`",
+      "cleanUrl": "PARAM/player/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "playing-area.ts",
+      "method": "GET",
+      "urlExpr": "this.apiUrl",
+      "cleanUrl": "this.apiUrl",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "playing-area.ts",
+      "method": "GET",
+      "urlExpr": "`${this.apiUrl}/${playingAreaId}`",
+      "cleanUrl": "/api/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "playing-area.ts",
+      "method": "GET",
+      "urlExpr": "`${this.apiUrl}/facility/${facilityId}`",
+      "cleanUrl": "/api/facility/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "playing-area.ts",
+      "method": "GET",
+      "urlExpr": "`${this.apiUrl}/turf-sport/${turfSportId}`",
+      "cleanUrl": "/api/turf-sport/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "playing-area.ts",
+      "method": "POST",
+      "urlExpr": "this.apiUrl",
+      "cleanUrl": "this.apiUrl",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "playing-area.ts",
+      "method": "PUT",
+      "urlExpr": "`${this.apiUrl}/${playingAreaId}`",
+      "cleanUrl": "/api/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "playing-area.ts",
+      "method": "PATCH",
+      "urlExpr": "`${this.apiUrl}/${playingAreaId}/deactivate`",
+      "cleanUrl": "/api/PARAM/deactivate",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "playing-area.ts",
+      "method": "GET",
+      "urlExpr": "`${this.apiUrl}/search?name=${encodeURIComponent(name",
+      "cleanUrl": "/api/search?name=${encodeURIComponent(name",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "review\\review.ts",
+      "method": "POST",
+      "urlExpr": "this.apiUrl",
+      "cleanUrl": "this.apiUrl",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "review\\review.ts",
+      "method": "GET",
+      "urlExpr": "`${this.apiUrl}/${reviewId}`",
+      "cleanUrl": "/api/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "review\\review.ts",
+      "method": "GET",
+      "urlExpr": "`${this.apiUrl}/facility/${facilityId}`",
+      "cleanUrl": "/api/facility/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "review\\review.ts",
+      "method": "GET",
+      "urlExpr": "`${this.apiUrl}/player/${playerId}`",
+      "cleanUrl": "/api/player/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "review\\review.ts",
+      "method": "PUT",
+      "urlExpr": "`${this.apiUrl}/${reviewId}`",
+      "cleanUrl": "/api/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "review\\review.ts",
+      "method": "DELETE",
+      "urlExpr": "`${this.apiUrl}/${reviewId}`",
+      "cleanUrl": "/api/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "slot.ts",
+      "method": "GET",
+      "urlExpr": "`${this.apiUrl}/playing-area/${playingAreaId}/date/${date}`",
+      "cleanUrl": "/api/playing-area/PARAM/date/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "slot.ts",
+      "method": "GET",
+      "urlExpr": "`${this.apiUrl}/date/${date}`",
+      "cleanUrl": "/api/date/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "slot.ts",
+      "method": "GET",
+      "urlExpr": "`${this.apiUrl}/playing-area/${playingAreaId}`",
+      "cleanUrl": "/api/playing-area/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "slot.ts",
+      "method": "GET",
+      "urlExpr": "`${this.apiUrl}/${slotId}`",
+      "cleanUrl": "/api/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "slot.ts",
+      "method": "GET",
+      "urlExpr": "this.apiUrl",
+      "cleanUrl": "this.apiUrl",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "slot.ts",
+      "method": "POST",
+      "urlExpr": "this.apiUrl",
+      "cleanUrl": "this.apiUrl",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "slot.ts",
+      "method": "PUT",
+      "urlExpr": "`${this.apiUrl}/${slotId}`",
+      "cleanUrl": "/api/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "slot.ts",
+      "method": "PATCH",
+      "urlExpr": "`${this.apiUrl}/${slotId}/deactivate`",
+      "cleanUrl": "/api/PARAM/deactivate",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "slot.ts",
+      "method": "GET",
+      "urlExpr": "`${this.playingAreasUrl}/facility/${facilityId}`",
+      "cleanUrl": "PARAM/facility/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "team\\team.ts",
+      "method": "POST",
+      "urlExpr": "this.apiUrl",
+      "cleanUrl": "this.apiUrl",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "team\\team.ts",
+      "method": "GET",
+      "urlExpr": "this.apiUrl",
+      "cleanUrl": "this.apiUrl",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "team\\team.ts",
+      "method": "GET",
+      "urlExpr": "`${this.apiUrl}/${teamId}`",
+      "cleanUrl": "/api/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "team\\team.ts",
+      "method": "GET",
+      "urlExpr": "`${this.apiUrl}/player/${playerId}`",
+      "cleanUrl": "/api/player/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "team\\team.ts",
+      "method": "GET",
+      "urlExpr": "`${this.apiUrl}/sport/${sportId}`",
+      "cleanUrl": "/api/sport/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "team\\team.ts",
+      "method": "PUT",
+      "urlExpr": "`${this.apiUrl}/${teamId}`",
+      "cleanUrl": "/api/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "team\\team.ts",
+      "method": "PATCH",
+      "urlExpr": "`${this.apiUrl}/${teamId}/deactivate`",
+      "cleanUrl": "/api/PARAM/deactivate",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "team\\team.ts",
+      "method": "POST",
+      "urlExpr": "this.teamPlayersUrl",
+      "cleanUrl": "this.teamPlayersUrl",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "team\\team.ts",
+      "method": "GET",
+      "urlExpr": "`${this.teamPlayersUrl}/team/${teamId}`",
+      "cleanUrl": "PARAM/team/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "team\\team.ts",
+      "method": "PATCH",
+      "urlExpr": "`${this.teamPlayersUrl}/${teamPlayerId}/remove`",
+      "cleanUrl": "PARAM/PARAM/remove",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "turf-manager.ts",
+      "method": "GET",
+      "urlExpr": "`${this.managersUrl}/user/${userId}`",
+      "cleanUrl": "PARAM/user/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "turf-manager.ts",
+      "method": "GET",
+      "urlExpr": "`${this.managersUrl}/${turfManagerId}`",
+      "cleanUrl": "PARAM/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "turf-manager.ts",
+      "method": "GET",
+      "urlExpr": "this.managersUrl",
+      "cleanUrl": "this.managersUrl",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "turf-manager.ts",
+      "method": "POST",
+      "urlExpr": "this.managersUrl",
+      "cleanUrl": "this.managersUrl",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "turf-manager.ts",
+      "method": "PUT",
+      "urlExpr": "`${this.managersUrl}/${turfManagerId}`",
+      "cleanUrl": "PARAM/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "turf-manager.ts",
+      "method": "PATCH",
+      "urlExpr": "`${this.managersUrl}/${turfManagerId}/deactivate`",
+      "cleanUrl": "PARAM/PARAM/deactivate",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "turf-owner.ts",
+      "method": "GET",
+      "urlExpr": "`${this.ownersUrl}/user/${userId}`",
+      "cleanUrl": "PARAM/user/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "turf-owner.ts",
+      "method": "GET",
+      "urlExpr": "`${this.ownersUrl}/${turfOwnerId}`",
+      "cleanUrl": "PARAM/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "turf-owner.ts",
+      "method": "GET",
+      "urlExpr": "this.ownersUrl",
+      "cleanUrl": "this.ownersUrl",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "turf-owner.ts",
+      "method": "POST",
+      "urlExpr": "this.ownersUrl",
+      "cleanUrl": "this.ownersUrl",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "turf-owner.ts",
+      "method": "PUT",
+      "urlExpr": "`${this.ownersUrl}/${turfOwnerId}`",
+      "cleanUrl": "PARAM/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "turf-owner.ts",
+      "method": "PATCH",
+      "urlExpr": "`${this.ownersUrl}/${turfOwnerId}/deactivate`",
+      "cleanUrl": "PARAM/PARAM/deactivate",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "turf-owner.ts",
+      "method": "GET",
+      "urlExpr": "`${this.dashboardUrl}/${ownerId}`",
+      "cleanUrl": "PARAM/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "user\\user.ts",
+      "method": "GET",
+      "urlExpr": "this.apiUrl",
+      "cleanUrl": "this.apiUrl",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "user\\user.ts",
+      "method": "GET",
+      "urlExpr": "`${this.apiUrl}/${userId}`",
+      "cleanUrl": "/api/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "user\\user.ts",
+      "method": "POST",
+      "urlExpr": "this.apiUrl",
+      "cleanUrl": "this.apiUrl",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "user\\user.ts",
+      "method": "PUT",
+      "urlExpr": "`${this.apiUrl}/${userId}`",
+      "cleanUrl": "/api/PARAM",
+      "matchedBackend": [],
+      "isMatched": false
+    },
+    {
+      "serviceFile": "user\\user.ts",
+      "method": "PATCH",
+      "urlExpr": "`${this.apiUrl}/${userId}/deactivate`",
+      "cleanUrl": "/api/PARAM/deactivate",
+      "matchedBackend": [],
+      "isMatched": false
+    }
+  ],
+  "matched": [
+    {
+      "serviceFile": "ai.ts",
+      "method": "POST",
+      "urlExpr": "`${this.baseUrl}/recommendations/turf`",
+      "cleanUrl": "/api/ai/recommendations/turf",
+      "matchedBackend": [
+        "POST /api/ai/recommendations/turf (AiRecommendationController.java::recommendTurfs)"
+      ],
+      "isMatched": true
+    },
+    {
+      "serviceFile": "ai.ts",
+      "method": "POST",
+      "urlExpr": "`${this.baseUrl}/recommendations/slot`",
+      "cleanUrl": "/api/ai/recommendations/slot",
+      "matchedBackend": [
+        "POST /api/ai/recommendations/slot (AiRecommendationController.java::recommendSlots)"
+      ],
+      "isMatched": true
+    },
+    {
+      "serviceFile": "ai.ts",
+      "method": "POST",
+      "urlExpr": "`${this.baseUrl}/forecast/demand`",
+      "cleanUrl": "/api/ai/forecast/demand",
+      "matchedBackend": [
+        "POST /api/ai/forecast/demand (AiRecommendationController.java::forecastDemand)"
+      ],
+      "isMatched": true
+    },
+    {
+      "serviceFile": "ai.ts",
+      "method": "POST",
+      "urlExpr": "`${this.baseUrl}/pricing/simulate`",
+      "cleanUrl": "/api/ai/pricing/simulate",
+      "matchedBackend": [
+        "POST /api/ai/pricing/simulate (AiRecommendationController.java::simulatePricing)"
+      ],
+      "isMatched": true
+    },
+    {
+      "serviceFile": "ai.ts",
+      "method": "POST",
+      "urlExpr": "`${this.baseUrl}/pricing/approve`",
+      "cleanUrl": "/api/ai/pricing/approve",
+      "matchedBackend": [
+        "POST /api/ai/pricing/approve (AiRecommendationController.java::approvePricing)"
+      ],
+      "isMatched": true
+    },
+    {
+      "serviceFile": "auth.ts",
+      "method": "POST",
+      "urlExpr": "`${this.apiUrl}/auth/login`",
+      "cleanUrl": "/api/auth/login",
+      "matchedBackend": [
+        "POST /api/auth/login (AuthController.java::login)"
+      ],
+      "isMatched": true
+    },
+    {
+      "serviceFile": "auth.ts",
+      "method": "POST",
+      "urlExpr": "`${this.apiUrl}/users`",
+      "cleanUrl": "/api/users",
+      "matchedBackend": [
+        "POST /api/users (UserController.java::createUser)"
+      ],
+      "isMatched": true
+    }
+  ]
+}

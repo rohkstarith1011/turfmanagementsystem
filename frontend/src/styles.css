@@ -1,46 +1,108 @@
-/* You can add global styles to this file, and also import other style files */
+/* Phase 6 Locked Design System Baseline */
 :root {
-  /* Sports / Turf Palette */
-  --primary-color: #0d6efd; /* Energetic Blue */
-  --secondary-color: #198754; /* Turf Green */
-  --accent-color: #ffc107; /* Warning / Gold */
-  --background-color: #f8f9fa; /* Light Gray */
-  --surface-color: #ffffff; /* White */
-  --text-color: #212529; /* Dark Gray */
-  --muted-text: #6c757d;
+  /* Locked Palette */
+  --color-deep-ink: #0B132B;
+  --color-primary-navy: #123B5D;
+  --color-primary-dark: #0B2940;
+  --color-sport-lime: #C7F000;
+  --color-app-bg: #F6F8FB;
+  --color-surface: #FFFFFF;
+  --color-border: #D8E0E8;
+  --color-primary-text: #182230;
+  --color-muted-text: #667386;
+
+  /* Semantic Mappings */
+  --primary-color: #123B5D;
+  --secondary-color: #0B2940;
+  --accent-color: #C7F000;
+  --background-color: #F6F8FB;
+  --surface-color: #FFFFFF;
+  --text-color: #182230;
+  --muted-text: #667386;
   --success-color: #198754;
   --warning-color: #ffc107;
   --danger-color: #dc3545;
-  --border-color: #dee2e6;
+  --border-color: #D8E0E8;
 }
 
 body {
-  background-color: var(--background-color);
-  color: var(--text-color);
+  background-color: var(--color-app-bg);
+  color: var(--color-primary-text);
   font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "Noto Sans", "Liberation Sans", Arial, sans-serif;
+  margin: 0;
+  padding: 0;
 }
 
 .card {
-  background-color: var(--surface-color);
-  border-color: var(--border-color);
+  background-color: var(--color-surface);
+  border-color: var(--color-border);
+  border-radius: 12px;
 }
 
-.text-primary { color: var(--primary-color) !important; }
+.text-primary { color: var(--color-primary-navy) !important; }
 .text-success { color: var(--success-color) !important; }
 .text-warning { color: var(--warning-color) !important; }
 .text-danger { color: var(--danger-color) !important; }
-.text-muted { color: var(--muted-text) !important; }
+.text-muted { color: var(--color-muted-text) !important; }
+.text-navy { color: var(--color-primary-navy) !important; }
+.text-ink { color: var(--color-deep-ink) !important; }
 
-.bg-primary { background-color: var(--primary-color) !important; }
+.bg-primary { background-color: var(--color-primary-navy) !important; }
+.bg-navy { background-color: var(--color-primary-navy) !important; }
+.bg-deep-ink { background-color: var(--color-deep-ink) !important; }
+.bg-surface { background-color: var(--color-surface) !important; }
+.bg-sport-lime { background-color: var(--color-sport-lime) !important; color: var(--color-deep-ink) !important; }
 .bg-success { background-color: var(--success-color) !important; }
 .bg-warning { background-color: var(--warning-color) !important; }
 .bg-danger { background-color: var(--danger-color) !important; }
 
 .btn-primary { 
-  background-color: var(--primary-color);
-  border-color: var(--primary-color);
+  background-color: var(--color-primary-navy);
+  border-color: var(--color-primary-navy);
+  color: #FFFFFF;
 }
-.btn-success { 
-  background-color: var(--success-color);
-  border-color: var(--success-color);
+
+.btn-primary:hover, .btn-primary:focus {
+  background-color: var(--color-primary-dark);
+  border-color: var(--color-primary-dark);
+  color: #FFFFFF;
 }
+
+.btn-sport-lime {
+  background-color: var(--color-sport-lime);
+  border-color: var(--color-sport-lime);
+  color: var(--color-deep-ink);
+  font-weight: 600;
+}
+
+.btn-sport-lime:hover, .btn-sport-lime:focus {
+  background-color: #b5db00;
+  border-color: #b5db00;
+  color: var(--color-deep-ink);
+}
+
+.btn-outline-navy {
+  color: var(--color-primary-navy);
+  border-color: var(--color-primary-navy);
+}
+
+.btn-outline-navy:hover, .btn-outline-navy:focus {
+  background-color: var(--color-primary-navy);
+  color: #FFFFFF;
+}
+
+.badge-lime {
+  background-color: var(--color-sport-lime);
+  color: var(--color-deep-ink);
+  font-weight: 700;
+}
+
+.badge-navy {
+  background-color: var(--color-primary-navy);
+  color: #FFFFFF;
+}
+
+.border-subtle-navy {
+  border-color: var(--color-border) !important;
+}
+

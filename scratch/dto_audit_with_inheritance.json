@@ -1,0 +1,758 @@
+{
+  "backendMapped": 72,
+  "exactMatches": 72,
+  "discrepantCount": 0,
+  "discrepancies": [],
+  "comparisons": [
+    {
+      "tsName": "AdminRequestDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "AdminRequestDTO",
+      "file": "admin.model.ts",
+      "matchedFieldsCount": 4,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "AdminResponseDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "AdminResponseDTO",
+      "file": "admin.model.ts",
+      "matchedFieldsCount": 6,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "OwnerPerformanceDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "OwnerPerformanceDTO",
+      "file": "admin.model.ts",
+      "matchedFieldsCount": 4,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "FacilityPerformanceDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "FacilityPerformanceDTO",
+      "file": "admin.model.ts",
+      "matchedFieldsCount": 5,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "AdminDashboardResponseDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "AdminDashboardResponseDTO",
+      "file": "admin.model.ts",
+      "matchedFieldsCount": 12,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "TurfRecommendationRequestDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "TurfRecommendationRequestDTO",
+      "file": "ai.model.ts",
+      "matchedFieldsCount": 6,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "RecommendedTurfDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "RecommendedTurfDTO",
+      "file": "ai.model.ts",
+      "matchedFieldsCount": 12,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "AiTurfRecommendationResponseDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "AiTurfRecommendationResponseDTO",
+      "file": "ai.model.ts",
+      "matchedFieldsCount": 3,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "SlotRecommendationRequestDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "SlotRecommendationRequestDTO",
+      "file": "ai.model.ts",
+      "matchedFieldsCount": 4,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "RecommendedSlotDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "RecommendedSlotDTO",
+      "file": "ai.model.ts",
+      "matchedFieldsCount": 12,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "AiSlotRecommendationResponseDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "AiSlotRecommendationResponseDTO",
+      "file": "ai.model.ts",
+      "matchedFieldsCount": 3,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "DemandForecastRequestDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "DemandForecastRequestDTO",
+      "file": "ai.model.ts",
+      "matchedFieldsCount": 7,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "AiDemandForecastResponseDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "AiDemandForecastResponseDTO",
+      "file": "ai.model.ts",
+      "matchedFieldsCount": 5,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "PricingSimulationRequestDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "PricingSimulationRequestDTO",
+      "file": "ai.model.ts",
+      "matchedFieldsCount": 5,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "AiPricingSimulationResponseDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "AiPricingSimulationResponseDTO",
+      "file": "ai.model.ts",
+      "matchedFieldsCount": 6,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "PricingApprovalRequestDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "PricingApprovalRequestDTO",
+      "file": "ai.model.ts",
+      "matchedFieldsCount": 4,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "AuthRequestDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "AuthRequestDTO",
+      "file": "auth.model.ts",
+      "matchedFieldsCount": 2,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "AuthResponseDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "AuthResponseDTO",
+      "file": "auth.model.ts",
+      "matchedFieldsCount": 5,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "CreateBookingRequest",
+      "hasBackendDto": false,
+      "isUiSpecific": true,
+      "file": "booking.model.ts"
+    },
+    {
+      "tsName": "BookingRequestDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "BookingRequestDTO",
+      "file": "booking.model.ts",
+      "matchedFieldsCount": 11,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "BookingResponseDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "BookingResponseDTO",
+      "file": "booking.model.ts",
+      "matchedFieldsCount": 16,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "BookingUiModel",
+      "hasBackendDto": false,
+      "isUiSpecific": true,
+      "file": "booking.model.ts"
+    },
+    {
+      "tsName": "CancellationRequestDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "CancellationRequestDTO",
+      "file": "booking.model.ts",
+      "matchedFieldsCount": 2,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "CancellationResponseDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "CancellationResponseDTO",
+      "file": "booking.model.ts",
+      "matchedFieldsCount": 6,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "RescheduleBookingRequestDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "RescheduleBookingRequestDTO",
+      "file": "booking.model.ts",
+      "matchedFieldsCount": 1,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "CoachRequestDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "CoachRequestDTO",
+      "file": "coach.model.ts",
+      "matchedFieldsCount": 6,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "CoachResponseDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "CoachResponseDTO",
+      "file": "coach.model.ts",
+      "matchedFieldsCount": 8,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "CoachingClassRequestDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "CoachingClassRequestDTO",
+      "file": "coach.model.ts",
+      "matchedFieldsCount": 9,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "CoachingClassResponseDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "CoachingClassResponseDTO",
+      "file": "coach.model.ts",
+      "matchedFieldsCount": 11,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "CoachingClassRegistrationRequestDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "CoachingClassRegistrationRequestDTO",
+      "file": "coach.model.ts",
+      "matchedFieldsCount": 2,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "CoachingClassRegistrationResponseDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "CoachingClassRegistrationResponseDTO",
+      "file": "coach.model.ts",
+      "matchedFieldsCount": 5,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "BackendErrorResponse",
+      "hasBackendDto": false,
+      "isUiSpecific": true,
+      "file": "error.model.ts"
+    },
+    {
+      "tsName": "FacilityImageResponseDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "FacilityImageResponseDTO",
+      "file": "facility.model.ts",
+      "matchedFieldsCount": 5,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "FacilityRequestDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "FacilityRequestDTO",
+      "file": "facility.model.ts",
+      "matchedFieldsCount": 13,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "FacilityResponseDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "FacilityResponseDTO",
+      "file": "facility.model.ts",
+      "matchedFieldsCount": 18,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "FacilityUiModel",
+      "hasBackendDto": false,
+      "isUiSpecific": true,
+      "file": "facility.model.ts"
+    },
+    {
+      "tsName": "TurfManagerRequestDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "TurfManagerRequestDTO",
+      "file": "manager.model.ts",
+      "matchedFieldsCount": 4,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "TurfManagerResponseDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "TurfManagerResponseDTO",
+      "file": "manager.model.ts",
+      "matchedFieldsCount": 6,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "SportRequestDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "SportRequestDTO",
+      "file": "master-data.model.ts",
+      "matchedFieldsCount": 2,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "SportResponseDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "SportResponseDTO",
+      "file": "master-data.model.ts",
+      "matchedFieldsCount": 4,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "TurfSportRequestDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "TurfSportRequestDTO",
+      "file": "master-data.model.ts",
+      "matchedFieldsCount": 2,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "TurfSportResponseDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "TurfSportResponseDTO",
+      "file": "master-data.model.ts",
+      "matchedFieldsCount": 4,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "AmenityRequestDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "AmenityRequestDTO",
+      "file": "master-data.model.ts",
+      "matchedFieldsCount": 2,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "AmenityResponseDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "AmenityResponseDTO",
+      "file": "master-data.model.ts",
+      "matchedFieldsCount": 4,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "TurfAmenityRequestDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "TurfAmenityRequestDTO",
+      "file": "master-data.model.ts",
+      "matchedFieldsCount": 2,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "TurfAmenityResponseDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "TurfAmenityResponseDTO",
+      "file": "master-data.model.ts",
+      "matchedFieldsCount": 4,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "UserRoleRequestDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "UserRoleRequestDTO",
+      "file": "master-data.model.ts",
+      "matchedFieldsCount": 2,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "UserRoleResponseDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "UserRoleResponseDTO",
+      "file": "master-data.model.ts",
+      "matchedFieldsCount": 5,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "NotificationRequestDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "NotificationRequestDTO",
+      "file": "notification.model.ts",
+      "matchedFieldsCount": 4,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "NotificationResponseDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "NotificationResponseDTO",
+      "file": "notification.model.ts",
+      "matchedFieldsCount": 7,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "NotificationRequestRequestDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "NotificationRequestRequestDTO",
+      "file": "notification.model.ts",
+      "matchedFieldsCount": 6,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "NotificationRequestResponseDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "NotificationRequestResponseDTO",
+      "file": "notification.model.ts",
+      "matchedFieldsCount": 9,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "TurfOwnerRequestDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "TurfOwnerRequestDTO",
+      "file": "owner.model.ts",
+      "matchedFieldsCount": 4,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "TurfOwnerResponseDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "TurfOwnerResponseDTO",
+      "file": "owner.model.ts",
+      "matchedFieldsCount": 6,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "TurfOwnerDashboardResponseDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "TurfOwnerDashboardResponseDTO",
+      "file": "owner.model.ts",
+      "matchedFieldsCount": 12,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "PaymentRequestDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "PaymentRequestDTO",
+      "file": "payment.model.ts",
+      "matchedFieldsCount": 4,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "PaymentResponseDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "PaymentResponseDTO",
+      "file": "payment.model.ts",
+      "matchedFieldsCount": 8,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "MockOrderRequestDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "MockOrderRequestDTO",
+      "file": "payment.model.ts",
+      "matchedFieldsCount": 1,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "MockOrderResponseDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "MockOrderResponseDTO",
+      "file": "payment.model.ts",
+      "matchedFieldsCount": 5,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "MockCheckoutRequestDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "MockCheckoutRequestDTO",
+      "file": "payment.model.ts",
+      "matchedFieldsCount": 2,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "PlayerRequestDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "PlayerRequestDTO",
+      "file": "player.model.ts",
+      "matchedFieldsCount": 7,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "PlayerResponseDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "PlayerResponseDTO",
+      "file": "player.model.ts",
+      "matchedFieldsCount": 9,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "BookingPlayerRequestDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "BookingPlayerRequestDTO",
+      "file": "player.model.ts",
+      "matchedFieldsCount": 3,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "BookingPlayerResponseDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "BookingPlayerResponseDTO",
+      "file": "player.model.ts",
+      "matchedFieldsCount": 5,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "PlayingAreaRequestDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "PlayingAreaRequestDTO",
+      "file": "playing-area.model.ts",
+      "matchedFieldsCount": 4,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "PlayingAreaResponseDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "PlayingAreaResponseDTO",
+      "file": "playing-area.model.ts",
+      "matchedFieldsCount": 6,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "ReviewRequestDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "ReviewRequestDTO",
+      "file": "review.model.ts",
+      "matchedFieldsCount": 5,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "ReviewResponseDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "ReviewResponseDTO",
+      "file": "review.model.ts",
+      "matchedFieldsCount": 8,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "SlotRequestDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "SlotRequestDTO",
+      "file": "slot.model.ts",
+      "matchedFieldsCount": 4,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "SlotResponseDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "SlotResponseDTO",
+      "file": "slot.model.ts",
+      "matchedFieldsCount": 6,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "SlotUiModel",
+      "hasBackendDto": false,
+      "isUiSpecific": true,
+      "file": "slot.model.ts"
+    },
+    {
+      "tsName": "TeamRequestDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "TeamRequestDTO",
+      "file": "team.model.ts",
+      "matchedFieldsCount": 4,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "TeamResponseDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "TeamResponseDTO",
+      "file": "team.model.ts",
+      "matchedFieldsCount": 7,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "TeamPlayerRequestDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "TeamPlayerRequestDTO",
+      "file": "team.model.ts",
+      "matchedFieldsCount": 2,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "TeamPlayerResponseDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "TeamPlayerResponseDTO",
+      "file": "team.model.ts",
+      "matchedFieldsCount": 5,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "UserResponseDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "UserResponseDTO",
+      "file": "user.model.ts",
+      "matchedFieldsCount": 5,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    },
+    {
+      "tsName": "UserRequestDTO",
+      "hasBackendDto": true,
+      "javaDtoClass": "UserRequestDTO",
+      "file": "user.model.ts",
+      "matchedFieldsCount": 4,
+      "extraInTs": [],
+      "missingInTs": [],
+      "isExact": true
+    }
+  ]
+}

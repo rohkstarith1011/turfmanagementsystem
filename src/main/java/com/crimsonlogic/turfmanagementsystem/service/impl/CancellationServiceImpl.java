@@ -18,8 +18,12 @@ import com.crimsonlogic.turfmanagementsystem.repository.BookingRepository;
 import com.crimsonlogic.turfmanagementsystem.repository.CancellationPolicyRepository;
 import com.crimsonlogic.turfmanagementsystem.repository.CancellationRepository;
 import com.crimsonlogic.turfmanagementsystem.repository.PaymentRepository;
+import com.crimsonlogic.turfmanagementsystem.security.CustomUserDetails;
 import com.crimsonlogic.turfmanagementsystem.service.interfaces.ICancellationService;
 import com.crimsonlogic.turfmanagementsystem.service.interfaces.IPaymentService;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 @Service
 public class CancellationServiceImpl
@@ -30,13 +34,33 @@ public class CancellationServiceImpl
     private final CancellationPolicyRepository cancellationPolicyRepository;
     private final PaymentRepository paymentRepository;
     private final IPaymentService paymentService;
+    private final com.crimsonlogic.turfmanagementsystem.service.interfaces.INotificationService notificationService;
+    private final com.crimsonlogic.turfmanagementsystem.repository.AuditLogRepository auditLogRepository;
+    private final com.crimsonlogic.turfmanagementsystem.repository.NotificationRepository notificationRepository;
 
     public CancellationServiceImpl(
             BookingRepository bookingRepository,
             CancellationRepository cancellationRepository,
             CancellationPolicyRepository cancellationPolicyRepository,
             PaymentRepository paymentRepository,
-            IPaymentService paymentService) {
+            IPaymentService paymentService,
+            com.crimsonlogic.turfmanagementsystem.service.interfaces.INotificationService notificationService,
+            com.crimsonlogic.turfmanagementsystem.repository.AuditLogRepository auditLogRepository) {
+
+        this(bookingRepository, cancellationRepository, cancellationPolicyRepository, paymentRepository, paymentService, notificationService, auditLogRepository, null);
+    }
+
+    @org.springframework.beans.factory.annotation.Autowired
+    public CancellationServiceImpl(
+            BookingRepository bookingRepository,
+            CancellationRepository cancellationRepository,
+            CancellationPolicyRepository cancellationPolicyRepository,
+            PaymentRepository paymentRepository,
+            IPaymentService paymentService,
+            com.crimsonlogic.turfmanagementsystem.service.interfaces.INotificationService notificationService,
+            com.crimsonlogic.turfmanagementsystem.repository.AuditLogRepository auditLogRepository,
+            @org.springframework.beans.factory.annotation.Autowired(required = false)
+            com.crimsonlogic.turfmanagementsystem.repository.NotificationRepository notificationRepository) {
 
         this.bookingRepository = bookingRepository;
         this.cancellationRepository = cancellationRepository;
@@ -44,6 +68,9 @@ public class CancellationServiceImpl
                 cancellationPolicyRepository;
         this.paymentRepository = paymentRepository;
         this.paymentService = paymentService;
+        this.notificationService = notificationService;
+        this.auditLogRepository = auditLogRepository;
+        this.notificationRepository = notificationRepository;
     }
 
     @Override
@@ -63,6 +90,8 @@ public class CancellationServiceImpl
                                 "Booking not found with ID: "
                                 + requestDTO.getBookingId()));
 
+        verifyBookingOwnership(booking, requestDTO);
+
         // --------------------------------------------------------
         // 2. Validate booking status
         // --------------------------------------------------------
@@ -75,6 +104,11 @@ public class CancellationServiceImpl
         if (booking.getStatus() == BookingStatus.COMPLETED) {
             throw new IllegalArgumentException(
                     "Completed booking cannot be cancelled");
+        }
+
+        if (booking.getStatus() == BookingStatus.NO_SHOW) {
+            throw new IllegalArgumentException(
+                    "No-show booking cannot be cancelled");
         }
 
         // --------------------------------------------------------
@@ -183,18 +217,19 @@ public class CancellationServiceImpl
         // 9. Refund payment if successful
         // --------------------------------------------------------
 
-        Payment payment =
+        java.util.List<Payment> payments =
                 paymentRepository
                         .findByBookingBookingId(
-                                booking.getBookingId())
-                        .orElse(null);
+                                booking.getBookingId());
+                                
+        Payment payment = payments.stream()
+                .filter(p -> p.getStatus() == PaymentStatus.SUCCESS)
+                .findFirst()
+                .orElse(null);
 
-        if (payment != null
-                && payment.getStatus()
-                        == PaymentStatus.SUCCESS) {
-
+        if (payment != null && refundAmount > 0) {
             paymentService.refundPayment(
-                    payment.getPaymentId());
+                    payment.getPaymentId(), refundAmount);
         }
 
         // --------------------------------------------------------
@@ -228,6 +263,19 @@ public class CancellationServiceImpl
         Cancellation savedCancellation =
                 cancellationRepository.save(
                         cancellation);
+                        
+        logAudit("BOOKING_CANCELLATION", savedCancellation.getCancellationId(), "CANCELLED", BookingStatus.CONFIRMED.name(), BookingStatus.CANCELLED.name());
+
+        com.crimsonlogic.turfmanagementsystem.dto.requestdtos.NotificationRequestDTO notif = new com.crimsonlogic.turfmanagementsystem.dto.requestdtos.NotificationRequestDTO();
+        notif.setUserId(booking.getPlayer().getUser().getUserId());
+        notif.setTitle("Booking Cancelled");
+        notif.setMessage("Your booking for " + facilityId + " has been cancelled. Refund amount: $" + refundAmount);
+        notif.setType("BOOKING_CANCELLED");
+        notificationService.createNotification(notif);
+
+        if ("Coach Unavailable".equalsIgnoreCase(requestDTO.getReason())) {
+            suppressFalseCoachUnavailableNotifications(booking);
+        }
 
         // --------------------------------------------------------
         // 12. Build response
@@ -266,5 +314,81 @@ public class CancellationServiceImpl
                 cancellation.getStatus());
 
         return response;
+    }
+
+    private CustomUserDetails getAuthenticatedUserDetails() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !(auth.getPrincipal() instanceof CustomUserDetails)) {
+            throw new AccessDeniedException("Unable to verify user identity.");
+        }
+        return (CustomUserDetails) auth.getPrincipal();
+    }
+
+    private void verifyBookingOwnership(Booking booking, CancellationRequestDTO requestDTO) {
+        if ("Coach Unavailable".equalsIgnoreCase(requestDTO.getReason())) {
+            // System-level cancellation triggered by coach unavailability / rejection workflow
+            return;
+        }
+        CustomUserDetails userDetails = getAuthenticatedUserDetails();
+        boolean isAdmin = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        if (isAdmin) {
+            return;
+        }
+        String currentUserId = userDetails.getUser().getUserId();
+        if (booking.getPlayer() == null || booking.getPlayer().getUser() == null || !booking.getPlayer().getUser().getUserId().equals(currentUserId)) {
+            throw new AccessDeniedException("You do not have permission to cancel this booking.");
+        }
+    }
+
+    private void suppressFalseCoachUnavailableNotifications(Booking booking) {
+        if (notificationRepository == null || booking == null || booking.getPlayer() == null || booking.getPlayer().getUser() == null) {
+            return;
+        }
+        String userId = booking.getPlayer().getUser().getUserId();
+        java.util.List<com.crimsonlogic.turfmanagementsystem.entity.Notification> userNotifs = notificationRepository.findByUserUserId(userId);
+        java.util.List<Payment> payments = paymentRepository.findByBookingBookingId(booking.getBookingId());
+        java.util.Set<String> paymentIds = payments.stream()
+                .map(Payment::getPaymentId)
+                .collect(java.util.stream.Collectors.toSet());
+
+        java.util.List<com.crimsonlogic.turfmanagementsystem.entity.Notification> toDelete = userNotifs.stream()
+                .filter(n -> {
+                    if ("BOOKING_CONFIRMED".equals(n.getType()) && n.getMessage() != null && n.getMessage().contains(booking.getBookingId())) {
+                        return true;
+                    }
+                    if ("PAYMENT_SUCCESS".equals(n.getType()) && n.getMessage() != null) {
+                        return paymentIds.stream().anyMatch(pid -> n.getMessage().contains(pid));
+                    }
+                    return false;
+                })
+                .toList();
+
+        if (!toDelete.isEmpty()) {
+            notificationRepository.deleteAll(toDelete);
+        }
+    }
+
+    private void logAudit(String entityName, String entityId, String action, String details) {
+        logAudit(entityName, entityId, action, null, details);
+    }
+
+    private void logAudit(String entityName, String entityId, String action, String oldValue, String newValue) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        com.crimsonlogic.turfmanagementsystem.entity.User actor = null;
+        if (auth != null && auth.getPrincipal() instanceof CustomUserDetails) {
+            actor = ((CustomUserDetails) auth.getPrincipal()).getUser();
+        }
+        com.crimsonlogic.turfmanagementsystem.entity.AuditLog log = new com.crimsonlogic.turfmanagementsystem.entity.AuditLog();
+        log.setEntityType(entityName);
+        log.setEntityId(entityId);
+        log.setAction(action);
+        log.setOldValue(oldValue);
+        log.setNewValue(newValue);
+        if (actor != null) {
+            log.setPerformedBy(actor);
+        }
+        log.setTimestamp(java.time.LocalDateTime.now());
+        auditLogRepository.save(log);
     }
 }

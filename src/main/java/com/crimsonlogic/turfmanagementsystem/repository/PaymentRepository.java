@@ -10,13 +10,25 @@ import org.springframework.data.repository.query.Param;
 import com.crimsonlogic.turfmanagementsystem.entity.Payment;
 import com.crimsonlogic.turfmanagementsystem.entity.enums.PaymentStatus;
 
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+import org.springframework.data.jpa.repository.Lock;
+import jakarta.persistence.LockModeType;
+import java.util.Optional;
+
 public interface PaymentRepository extends JpaRepository<Payment, String> {
 
-    Optional<Payment> findByBookingBookingId(String bookingId);
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT p FROM Payment p WHERE p.paymentId = :paymentId")
+    Optional<Payment> findByPaymentIdForUpdate(@Param("paymentId") String paymentId);
 
-    boolean existsByBookingBookingId(String bookingId);
+    List<Payment> findByBookingBookingId(String bookingId);
 
     List<Payment> findByStatus(PaymentStatus status);
+
+    Optional<Payment> findByTransactionReference(String transactionReference);
+
+    boolean existsByTransactionReference(String transactionReference);
     
     @Query("""
             SELECT COALESCE(SUM(p.amount), 0)

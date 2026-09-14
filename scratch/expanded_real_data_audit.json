@@ -1,0 +1,23 @@
+{
+  "timestamp": "2026-09-14T04:33:38.683Z",
+  "totalFilesInspected": 372,
+  "totalPatterns": 10,
+  "findingsCount": 0,
+  "findings": [],
+  "falsePositivesCount": 2,
+  "falsePositivesExcluded": [
+    {
+      "file": "frontend/src/app/components/coaches/coaching-class-view/coaching-class-view.ts",
+      "line": 25,
+      "pattern": "Coach self-context fallback to getAllCoachingClasses",
+      "reason": "Legitimate public directory / service method definition (outside self-context)"
+    },
+    {
+      "file": "frontend/src/app/services/coach/coach.ts",
+      "line": 59,
+      "pattern": "Coach self-context fallback to getAllCoachingClasses",
+      "reason": "Legitimate public directory / service method definition (outside self-context)"
+    }
+  ],
+  "conclusion": "PASS - Zero fabricated business fallbacks, fake statuses, or mock IDs found in production code."
+}

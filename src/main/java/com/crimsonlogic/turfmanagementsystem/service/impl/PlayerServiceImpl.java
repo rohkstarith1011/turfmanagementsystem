@@ -17,7 +17,11 @@ import com.crimsonlogic.turfmanagementsystem.repository.PlayerRepository;
 import com.crimsonlogic.turfmanagementsystem.repository.RoleRepository;
 import com.crimsonlogic.turfmanagementsystem.repository.UserRepository;
 import com.crimsonlogic.turfmanagementsystem.repository.UserRoleRepository;
+import com.crimsonlogic.turfmanagementsystem.security.CustomUserDetails;
 import com.crimsonlogic.turfmanagementsystem.service.interfaces.IPlayerService;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 @Service
 @Transactional
@@ -43,6 +47,8 @@ public class PlayerServiceImpl implements IPlayerService {
     @Override
     public PlayerResponseDTO createPlayer(PlayerRequestDTO requestDTO) {
 
+        verifyPlayerSelfOrAdmin(requestDTO.getUserId());
+        
         User user = getActiveUser(requestDTO.getUserId());
 
         validatePlayerRole(user.getUserId());
@@ -70,7 +76,7 @@ public class PlayerServiceImpl implements IPlayerService {
             existingPlayer.setStatus(UserStatus.ACTIVE);
 
             return mapToResponseDTO(
-                    playerRepository.save(existingPlayer));
+                    playerRepository.save(existingPlayer), false);
         }
 
         Player player = new Player();
@@ -85,7 +91,7 @@ public class PlayerServiceImpl implements IPlayerService {
         player.setStatus(UserStatus.ACTIVE);
 
         return mapToResponseDTO(
-                playerRepository.save(player));
+                playerRepository.save(player), false);
     }
 
     @Override
@@ -96,17 +102,35 @@ public class PlayerServiceImpl implements IPlayerService {
                 .orElseThrow(() ->
                         new IllegalArgumentException(
                                 "Player not found"));
+                                
+        verifyPlayerSelfOrAdmin(player.getUser().getUserId());
 
-        return mapToResponseDTO(player);
+        return mapToResponseDTO(player, false);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PlayerResponseDTO getPlayerByUserId(String userId) {
+
+        verifyPlayerSelfOrAdmin(userId);
+
+        Player player = playerRepository.findByUserUserId(userId)
+                .orElseThrow(() ->
+                        new IllegalArgumentException(
+                                "Player profile not found for user: " + userId));
+
+        return mapToResponseDTO(player, false);
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<PlayerResponseDTO> getAllPlayers() {
 
+        verifyAdminAccess();
+
         return playerRepository.findAll()
                 .stream()
-                .map(this::mapToResponseDTO)
+                .map(player -> mapToResponseDTO(player, false))
                 .collect(Collectors.toList());
     }
 
@@ -119,6 +143,8 @@ public class PlayerServiceImpl implements IPlayerService {
                 .orElseThrow(() ->
                         new IllegalArgumentException(
                                 "Player not found"));
+
+        verifyPlayerSelfOrAdmin(player.getUser().getUserId());
 
         User user = getActiveUser(requestDTO.getUserId());
 
@@ -146,7 +172,7 @@ public class PlayerServiceImpl implements IPlayerService {
         }
 
         return mapToResponseDTO(
-                playerRepository.save(player));
+                playerRepository.save(player), false);
     }
 
     @Override
@@ -156,6 +182,8 @@ public class PlayerServiceImpl implements IPlayerService {
                 .orElseThrow(() ->
                         new IllegalArgumentException(
                                 "Player not found"));
+
+        verifyPlayerSelfOrAdmin(player.getUser().getUserId());
 
         if (player.getStatus() == UserStatus.INACTIVE) {
             throw new IllegalArgumentException(
@@ -231,29 +259,70 @@ public class PlayerServiceImpl implements IPlayerService {
     @Override
     @Transactional(readOnly = true)
     public List<PlayerResponseDTO> getPlayersByName(String name) {
+        
+        CustomUserDetails userDetails = getAuthenticatedUserDetails();
+        boolean isAdmin = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
 
         return playerRepository
                 .findByNameContainingIgnoreCase(name)
                 .stream()
-                .map(this::mapToResponseDTO)
+                .map(player -> mapToResponseDTO(player, !isAdmin))
                 .collect(Collectors.toList());
     }
-    private PlayerResponseDTO mapToResponseDTO(Player player) {
+
+    private PlayerResponseDTO mapToResponseDTO(Player player, boolean stripPrivateFields) {
 
         PlayerResponseDTO responseDTO = new PlayerResponseDTO();
 
         responseDTO.setPlayerId(player.getPlayerId());
-        responseDTO.setUserId(
-                player.getUser().getUserId());
+        
+        if (!stripPrivateFields) {
+            responseDTO.setUserId(player.getUser().getUserId());
+            responseDTO.setEmail(player.getEmail());
+            responseDTO.setPhone(player.getPhone());
+        }
+        
         responseDTO.setName(player.getName());
-        responseDTO.setEmail(player.getEmail());
-        responseDTO.setPhone(player.getPhone());
         responseDTO.setStatus(player.getStatus());
         responseDTO.setLocality(player.getLocality());
         responseDTO.setSkillLevel(player.getSkillLevel());
-        responseDTO.setPreferredSports(
-                player.getPreferredSports());
+        responseDTO.setPreferredSports(player.getPreferredSports());
 
         return responseDTO;
+    }
+
+    private CustomUserDetails getAuthenticatedUserDetails() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !(auth.getPrincipal() instanceof CustomUserDetails)) {
+            throw new AccessDeniedException("Unable to verify user identity.");
+        }
+        return (CustomUserDetails) auth.getPrincipal();
+    }
+
+    private void verifyAdminAccess() {
+        CustomUserDetails userDetails = getAuthenticatedUserDetails();
+        boolean isAdmin = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        if (!isAdmin) {
+            throw new AccessDeniedException("Only administrators can access this resource globally.");
+        }
+    }
+
+    private void verifyPlayerSelfOrAdmin(String targetUserId) {
+        CustomUserDetails userDetails = getAuthenticatedUserDetails();
+        boolean isAdmin = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        if (isAdmin) {
+            return;
+        }
+        boolean isPlayer = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_PLAYER"));
+        if (!isPlayer) {
+            throw new AccessDeniedException("Access denied. Only genuine players can access or modify player profiles.");
+        }
+        if (!userDetails.getUser().getUserId().equals(targetUserId)) {
+            throw new AccessDeniedException("Access denied. You can only modify or access your own player profile.");
+        }
     }
 }

@@ -18,7 +18,7 @@ import {
 })
 export class AiService {
 
-  private baseUrl = '/api/ai';
+  private baseUrl = 'http://localhost:8080/api/ai';
 
   constructor(private http: HttpClient) { }
 

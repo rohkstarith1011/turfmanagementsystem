@@ -1,0 +1,1722 @@
+[
+  {
+    "controller": "AdminController.java",
+    "httpMethod": "POST",
+    "path": "/api/admins",
+    "returnType": "ResponseEntity<AdminResponseDTO>",
+    "methodName": "createAdmin",
+    "params": "@Valid @RequestBody AdminRequestDTO requestDTO"
+  },
+  {
+    "controller": "AdminController.java",
+    "httpMethod": "GET",
+    "path": "/api/admins",
+    "returnType": "ResponseEntity<List<AdminResponseDTO>>",
+    "methodName": "getAllAdmins",
+    "params": ""
+  },
+  {
+    "controller": "AdminController.java",
+    "httpMethod": "GET",
+    "path": "/api/admins/{adminId}",
+    "returnType": "ResponseEntity<AdminResponseDTO>",
+    "methodName": "getAdminById",
+    "params": "@PathVariable String adminId"
+  },
+  {
+    "controller": "AdminController.java",
+    "httpMethod": "GET",
+    "path": "/api/admins/user/{userId}",
+    "returnType": "ResponseEntity<AdminResponseDTO>",
+    "methodName": "getAdminByUserId",
+    "params": "@PathVariable String userId"
+  },
+  {
+    "controller": "AdminController.java",
+    "httpMethod": "PUT",
+    "path": "/api/admins/{adminId}",
+    "returnType": "ResponseEntity<AdminResponseDTO>",
+    "methodName": "updateAdmin",
+    "params": "@PathVariable String adminId, @Valid @RequestBody AdminRequestDTO requestDTO"
+  },
+  {
+    "controller": "AdminController.java",
+    "httpMethod": "PATCH",
+    "path": "/api/admins/{adminId}/deactivate",
+    "returnType": "ResponseEntity<Void>",
+    "methodName": "deactivateAdmin",
+    "params": "@PathVariable String adminId"
+  },
+  {
+    "controller": "AdminDashboardController.java",
+    "httpMethod": "GET",
+    "path": "/api/admin-dashboard",
+    "returnType": "ResponseEntity<AdminDashboardResponseDTO>",
+    "methodName": "getDashboard",
+    "params": ""
+  },
+  {
+    "controller": "AiRecommendationController.java",
+    "httpMethod": "POST",
+    "path": "/api/ai/recommendations/turf",
+    "returnType": "ResponseEntity<AiTurfRecommendationResponseDTO>",
+    "methodName": "recommendTurfs",
+    "params": "@Valid @RequestBody TurfRecommendationRequestDTO requestDTO"
+  },
+  {
+    "controller": "AiRecommendationController.java",
+    "httpMethod": "POST",
+    "path": "/api/ai/recommendations/slot",
+    "returnType": "ResponseEntity<AiSlotRecommendationResponseDTO>",
+    "methodName": "recommendSlots",
+    "params": "@Valid @RequestBody SlotRecommendationRequestDTO requestDTO"
+  },
+  {
+    "controller": "AiRecommendationController.java",
+    "httpMethod": "POST",
+    "path": "/api/ai/forecast/demand",
+    "returnType": "ResponseEntity<AiDemandForecastResponseDTO>",
+    "methodName": "forecastDemand",
+    "params": "@Valid @RequestBody DemandForecastRequestDTO requestDTO"
+  },
+  {
+    "controller": "AiRecommendationController.java",
+    "httpMethod": "POST",
+    "path": "/api/ai/pricing/simulate",
+    "returnType": "ResponseEntity<AiPricingSimulationResponseDTO>",
+    "methodName": "simulatePricing",
+    "params": "@Valid @RequestBody PricingSimulationRequestDTO requestDTO"
+  },
+  {
+    "controller": "AiRecommendationController.java",
+    "httpMethod": "POST",
+    "path": "/api/ai/pricing/approve",
+    "returnType": "ResponseEntity<String>",
+    "methodName": "approvePricing",
+    "params": "@Valid @RequestBody PricingApprovalRequestDTO requestDTO"
+  },
+  {
+    "controller": "AmenityController.java",
+    "httpMethod": "POST",
+    "path": "/api/amenities",
+    "returnType": "ResponseEntity<AmenityResponseDTO>",
+    "methodName": "createAmenity",
+    "params": "@Valid @RequestBody AmenityRequestDTO requestDTO"
+  },
+  {
+    "controller": "AmenityController.java",
+    "httpMethod": "GET",
+    "path": "/api/amenities",
+    "returnType": "ResponseEntity<List<AmenityResponseDTO>>",
+    "methodName": "getAllAmenities",
+    "params": ""
+  },
+  {
+    "controller": "AmenityController.java",
+    "httpMethod": "GET",
+    "path": "/api/amenities/{amenityId}",
+    "returnType": "ResponseEntity<AmenityResponseDTO>",
+    "methodName": "getAmenityById",
+    "params": "@PathVariable String amenityId"
+  },
+  {
+    "controller": "AmenityController.java",
+    "httpMethod": "GET",
+    "path": "/api/amenities/name/{name}",
+    "returnType": "ResponseEntity<AmenityResponseDTO>",
+    "methodName": "getAmenityByName",
+    "params": "@PathVariable String name"
+  },
+  {
+    "controller": "AmenityController.java",
+    "httpMethod": "PUT",
+    "path": "/api/amenities/{amenityId}",
+    "returnType": "ResponseEntity<AmenityResponseDTO>",
+    "methodName": "updateAmenity",
+    "params": "@PathVariable String amenityId, @Valid @RequestBody AmenityRequestDTO requestDTO"
+  },
+  {
+    "controller": "AmenityController.java",
+    "httpMethod": "PATCH",
+    "path": "/api/amenities/{amenityId}/deactivate",
+    "returnType": "ResponseEntity<Void>",
+    "methodName": "deactivateAmenity",
+    "params": "@PathVariable String amenityId"
+  },
+  {
+    "controller": "AuthController.java",
+    "httpMethod": "POST",
+    "path": "/api/auth/login",
+    "returnType": "ResponseEntity<AuthResponseDTO>",
+    "methodName": "login",
+    "params": "@Valid @RequestBody AuthRequestDTO requestDTO"
+  },
+  {
+    "controller": "BookingController.java",
+    "httpMethod": "POST",
+    "path": "/api/bookings",
+    "returnType": "ResponseEntity<BookingResponseDTO>",
+    "methodName": "createBooking",
+    "params": "@Valid @RequestBody BookingRequestDTO requestDTO"
+  },
+  {
+    "controller": "BookingController.java",
+    "httpMethod": "GET",
+    "path": "/api/bookings",
+    "returnType": "ResponseEntity<List<BookingResponseDTO>>",
+    "methodName": "getAllBookings",
+    "params": ""
+  },
+  {
+    "controller": "BookingController.java",
+    "httpMethod": "GET",
+    "path": "/api/bookings/{bookingId}",
+    "returnType": "ResponseEntity<BookingResponseDTO>",
+    "methodName": "getBookingById",
+    "params": "@PathVariable String bookingId"
+  },
+  {
+    "controller": "BookingController.java",
+    "httpMethod": "GET",
+    "path": "/api/bookings/player/{playerId}",
+    "returnType": "ResponseEntity<List<BookingResponseDTO>>",
+    "methodName": "getBookingsByPlayer",
+    "params": "@PathVariable String playerId"
+  },
+  {
+    "controller": "BookingController.java",
+    "httpMethod": "GET",
+    "path": "/api/bookings/slot/{slotId}",
+    "returnType": "ResponseEntity<List<BookingResponseDTO>>",
+    "methodName": "getBookingsBySlot",
+    "params": "@PathVariable String slotId"
+  },
+  {
+    "controller": "BookingController.java",
+    "httpMethod": "GET",
+    "path": "/api/bookings/date/{date}",
+    "returnType": "ResponseEntity<List<BookingResponseDTO>>",
+    "methodName": "getBookingsByDate",
+    "params": "@PathVariable String date"
+  },
+  {
+    "controller": "BookingController.java",
+    "httpMethod": "GET",
+    "path": "/api/bookings/status/{status}",
+    "returnType": "ResponseEntity<List<BookingResponseDTO>>",
+    "methodName": "getBookingsByStatus",
+    "params": "@PathVariable String status"
+  },
+  {
+    "controller": "BookingController.java",
+    "httpMethod": "PUT",
+    "path": "/api/bookings/{bookingId}",
+    "returnType": "ResponseEntity<BookingResponseDTO>",
+    "methodName": "updateBooking",
+    "params": "@PathVariable String bookingId, @Valid @RequestBody BookingRequestDTO requestDTO"
+  },
+  {
+    "controller": "BookingController.java",
+    "httpMethod": "PATCH",
+    "path": "/api/bookings/{bookingId}/cancel",
+    "returnType": "ResponseEntity<CancellationResponseDTO>",
+    "methodName": "cancelBooking",
+    "params": "@PathVariable String bookingId, @Valid @RequestBody CancellationRequestDTO requestDTO"
+  },
+  {
+    "controller": "BookingController.java",
+    "httpMethod": "POST",
+    "path": "/api/bookings/{bookingId}/reschedule",
+    "returnType": "ResponseEntity<BookingResponseDTO>",
+    "methodName": "rescheduleBooking",
+    "params": "@PathVariable String bookingId, @Valid @RequestBody RescheduleBookingRequestDTO requestDTO"
+  },
+  {
+    "controller": "BookingController.java",
+    "httpMethod": "POST",
+    "path": "/api/bookings/{bookingId}/complete",
+    "returnType": "ResponseEntity<BookingResponseDTO>",
+    "methodName": "completeBooking",
+    "params": "@PathVariable String bookingId"
+  },
+  {
+    "controller": "BookingController.java",
+    "httpMethod": "POST",
+    "path": "/api/bookings/{bookingId}/no-show",
+    "returnType": "ResponseEntity<BookingResponseDTO>",
+    "methodName": "noShowBooking",
+    "params": "@PathVariable String bookingId"
+  },
+  {
+    "controller": "BookingPlayerController.java",
+    "httpMethod": "POST",
+    "path": "/api/booking-players",
+    "returnType": "ResponseEntity<BookingPlayerResponseDTO>",
+    "methodName": "createBookingPlayer",
+    "params": "@Valid @RequestBody BookingPlayerRequestDTO requestDTO"
+  },
+  {
+    "controller": "BookingPlayerController.java",
+    "httpMethod": "GET",
+    "path": "/api/booking-players",
+    "returnType": "ResponseEntity<List<BookingPlayerResponseDTO>>",
+    "methodName": "getAllBookingPlayers",
+    "params": ""
+  },
+  {
+    "controller": "BookingPlayerController.java",
+    "httpMethod": "GET",
+    "path": "/api/booking-players/booking/{bookingId}",
+    "returnType": "ResponseEntity<List<BookingPlayerResponseDTO>>",
+    "methodName": "getBookingPlayersByBooking",
+    "params": "@PathVariable String bookingId"
+  },
+  {
+    "controller": "BookingPlayerController.java",
+    "httpMethod": "GET",
+    "path": "/api/booking-players/player/{playerId}",
+    "returnType": "ResponseEntity<List<BookingPlayerResponseDTO>>",
+    "methodName": "getBookingPlayersByPlayer",
+    "params": "@PathVariable String playerId"
+  },
+  {
+    "controller": "BookingPlayerController.java",
+    "httpMethod": "GET",
+    "path": "/api/booking-players/{bookingPlayerId}",
+    "returnType": "ResponseEntity<BookingPlayerResponseDTO>",
+    "methodName": "getBookingPlayerById",
+    "params": "@PathVariable String bookingPlayerId"
+  },
+  {
+    "controller": "BookingPlayerController.java",
+    "httpMethod": "PUT",
+    "path": "/api/booking-players/{bookingPlayerId}",
+    "returnType": "ResponseEntity<BookingPlayerResponseDTO>",
+    "methodName": "updateBookingPlayer",
+    "params": "@PathVariable String bookingPlayerId, @Valid @RequestBody BookingPlayerRequestDTO requestDTO"
+  },
+  {
+    "controller": "BookingPlayerController.java",
+    "httpMethod": "PATCH",
+    "path": "/api/booking-players/{bookingPlayerId}/deactivate",
+    "returnType": "ResponseEntity<Void>",
+    "methodName": "deactivateBookingPlayer",
+    "params": "@PathVariable String bookingPlayerId"
+  },
+  {
+    "controller": "CancellationPolicyController.java",
+    "httpMethod": "POST",
+    "path": "/api/cancellation-policies",
+    "returnType": "ResponseEntity<CancellationPolicyResponseDTO>",
+    "methodName": "createPolicy",
+    "params": "@Valid @RequestBody CancellationPolicyRequestDTO requestDTO"
+  },
+  {
+    "controller": "CancellationPolicyController.java",
+    "httpMethod": "PUT",
+    "path": "/api/cancellation-policies/{policyId}",
+    "returnType": "ResponseEntity<CancellationPolicyResponseDTO>",
+    "methodName": "updatePolicy",
+    "params": "@PathVariable String policyId, @Valid @RequestBody CancellationPolicyRequestDTO requestDTO"
+  },
+  {
+    "controller": "CancellationPolicyController.java",
+    "httpMethod": "GET",
+    "path": "/api/cancellation-policies",
+    "returnType": "ResponseEntity<List<CancellationPolicyResponseDTO>>",
+    "methodName": "getAllPolicies",
+    "params": ""
+  },
+  {
+    "controller": "CancellationPolicyController.java",
+    "httpMethod": "GET",
+    "path": "/api/cancellation-policies/{policyId}",
+    "returnType": "ResponseEntity<CancellationPolicyResponseDTO>",
+    "methodName": "getPolicyById",
+    "params": "@PathVariable String policyId"
+  },
+  {
+    "controller": "CancellationPolicyController.java",
+    "httpMethod": "GET",
+    "path": "/api/cancellation-policies/facility/{facilityId}",
+    "returnType": "ResponseEntity<CancellationPolicyResponseDTO>",
+    "methodName": "getPolicyByFacility",
+    "params": "@PathVariable String facilityId"
+  },
+  {
+    "controller": "CancellationPolicyController.java",
+    "httpMethod": "PATCH",
+    "path": "/api/cancellation-policies/{policyId}/deactivate",
+    "returnType": "ResponseEntity<Void>",
+    "methodName": "deactivatePolicy",
+    "params": "@PathVariable String policyId"
+  },
+  {
+    "controller": "CoachController.java",
+    "httpMethod": "POST",
+    "path": "/api/coaches",
+    "returnType": "ResponseEntity<CoachResponseDTO>",
+    "methodName": "createCoach",
+    "params": "@Valid @RequestBody CoachRequestDTO requestDTO"
+  },
+  {
+    "controller": "CoachController.java",
+    "httpMethod": "GET",
+    "path": "/api/coaches",
+    "returnType": "ResponseEntity<List<CoachResponseDTO>>",
+    "methodName": "getAllCoaches",
+    "params": ""
+  },
+  {
+    "controller": "CoachController.java",
+    "httpMethod": "GET",
+    "path": "/api/coaches/{coachId}",
+    "returnType": "ResponseEntity<CoachResponseDTO>",
+    "methodName": "getCoachById",
+    "params": "@PathVariable String coachId"
+  },
+  {
+    "controller": "CoachController.java",
+    "httpMethod": "GET",
+    "path": "/api/coaches/user/{userId}",
+    "returnType": "ResponseEntity<CoachResponseDTO>",
+    "methodName": "getCoachByUserId",
+    "params": "@PathVariable String userId"
+  },
+  {
+    "controller": "CoachController.java",
+    "httpMethod": "GET",
+    "path": "/api/coaches/turf-sport/{turfSportId}",
+    "returnType": "ResponseEntity<List<CoachResponseDTO>>",
+    "methodName": "getCoachesByTurfSport",
+    "params": "@PathVariable String turfSportId"
+  },
+  {
+    "controller": "CoachController.java",
+    "httpMethod": "PUT",
+    "path": "/api/coaches/{coachId}",
+    "returnType": "ResponseEntity<CoachResponseDTO>",
+    "methodName": "updateCoach",
+    "params": "@PathVariable String coachId, @Valid @RequestBody CoachRequestDTO requestDTO"
+  },
+  {
+    "controller": "CoachController.java",
+    "httpMethod": "PATCH",
+    "path": "/api/coaches/{coachId}/deactivate",
+    "returnType": "ResponseEntity<Void>",
+    "methodName": "deactivateCoach",
+    "params": "@PathVariable String coachId"
+  },
+  {
+    "controller": "CoachingClassController.java",
+    "httpMethod": "POST",
+    "path": "/api/coaching-classes",
+    "returnType": "ResponseEntity<CoachingClassResponseDTO>",
+    "methodName": "createCoachingClass",
+    "params": "@Valid @RequestBody CoachingClassRequestDTO requestDTO"
+  },
+  {
+    "controller": "CoachingClassController.java",
+    "httpMethod": "GET",
+    "path": "/api/coaching-classes",
+    "returnType": "ResponseEntity<List<CoachingClassResponseDTO>>",
+    "methodName": "getAllCoachingClasses",
+    "params": ""
+  },
+  {
+    "controller": "CoachingClassController.java",
+    "httpMethod": "GET",
+    "path": "/api/coaching-classes/{coachingClassId}",
+    "returnType": "ResponseEntity<CoachingClassResponseDTO>",
+    "methodName": "getCoachingClassById",
+    "params": "@PathVariable String coachingClassId"
+  },
+  {
+    "controller": "CoachingClassController.java",
+    "httpMethod": "GET",
+    "path": "/api/coaching-classes/coach/{coachId}",
+    "returnType": "ResponseEntity<List<CoachingClassResponseDTO>>",
+    "methodName": "getCoachingClassesByCoach",
+    "params": "@PathVariable String coachId"
+  },
+  {
+    "controller": "CoachingClassController.java",
+    "httpMethod": "GET",
+    "path": "/api/coaching-classes/turf-sport/{turfSportId}",
+    "returnType": "ResponseEntity<List<CoachingClassResponseDTO>>",
+    "methodName": "getCoachingClassesByTurfSport",
+    "params": "@PathVariable String turfSportId"
+  },
+  {
+    "controller": "CoachingClassController.java",
+    "httpMethod": "PUT",
+    "path": "/api/coaching-classes/{coachingClassId}",
+    "returnType": "ResponseEntity<CoachingClassResponseDTO>",
+    "methodName": "updateCoachingClass",
+    "params": "@PathVariable String coachingClassId, @Valid @RequestBody CoachingClassRequestDTO requestDTO"
+  },
+  {
+    "controller": "CoachingClassController.java",
+    "httpMethod": "PATCH",
+    "path": "/api/coaching-classes/{coachingClassId}/deactivate",
+    "returnType": "ResponseEntity<Void>",
+    "methodName": "deactivateCoachingClass",
+    "params": "@PathVariable String coachingClassId"
+  },
+  {
+    "controller": "CoachingClassController.java",
+    "httpMethod": "PATCH",
+    "path": "/api/coaching-classes/{coachingClassId}/activate",
+    "returnType": "ResponseEntity<Void>",
+    "methodName": "activateCoachingClass",
+    "params": "@PathVariable String coachingClassId"
+  },
+  {
+    "controller": "CoachingClassController.java",
+    "httpMethod": "GET",
+    "path": "/api/coaching-classes/search",
+    "returnType": "ResponseEntity<List<CoachingClassResponseDTO>>",
+    "methodName": "searchCoachingClassesByName",
+    "params": "@RequestParam String name"
+  },
+  {
+    "controller": "CoachingClassController.java",
+    "httpMethod": "GET",
+    "path": "/api/coaching-classes/search/coach",
+    "returnType": "ResponseEntity<List<CoachingClassResponseDTO>>",
+    "methodName": "searchCoachingClassesByCoachName",
+    "params": "@RequestParam String name"
+  },
+  {
+    "controller": "CoachingClassController.java",
+    "httpMethod": "GET",
+    "path": "/api/coaching-classes/search/turf",
+    "returnType": "ResponseEntity<List<CoachingClassResponseDTO>>",
+    "methodName": "searchCoachingClassesByTurfName",
+    "params": "@RequestParam String name"
+  },
+  {
+    "controller": "CoachingClassRegistrationController.java",
+    "httpMethod": "POST",
+    "path": "/api/coaching-class-registrations",
+    "returnType": "ResponseEntity<CoachingClassRegistrationResponseDTO>",
+    "methodName": "createRegistration",
+    "params": "@Valid @RequestBody CoachingClassRegistrationRequestDTO requestDTO"
+  },
+  {
+    "controller": "CoachingClassRegistrationController.java",
+    "httpMethod": "GET",
+    "path": "/api/coaching-class-registrations",
+    "returnType": "ResponseEntity<List<CoachingClassRegistrationResponseDTO>>",
+    "methodName": "getAllRegistrations",
+    "params": ""
+  },
+  {
+    "controller": "CoachingClassRegistrationController.java",
+    "httpMethod": "GET",
+    "path": "/api/coaching-class-registrations/search/coaching-class",
+    "returnType": "ResponseEntity<List<CoachingClassRegistrationResponseDTO>>",
+    "methodName": "searchByCoachingClassName",
+    "params": "@RequestParam String name"
+  },
+  {
+    "controller": "CoachingClassRegistrationController.java",
+    "httpMethod": "GET",
+    "path": "/api/coaching-class-registrations/search/player",
+    "returnType": "ResponseEntity<List<CoachingClassRegistrationResponseDTO>>",
+    "methodName": "searchByPlayerName",
+    "params": "@RequestParam String name"
+  },
+  {
+    "controller": "CoachingClassRegistrationController.java",
+    "httpMethod": "GET",
+    "path": "/api/coaching-class-registrations/coaching-class/{coachingClassId}",
+    "returnType": "ResponseEntity<List<CoachingClassRegistrationResponseDTO>>",
+    "methodName": "getByCoachingClass",
+    "params": "@PathVariable String coachingClassId"
+  },
+  {
+    "controller": "CoachingClassRegistrationController.java",
+    "httpMethod": "GET",
+    "path": "/api/coaching-class-registrations/player/{playerId}",
+    "returnType": "ResponseEntity<List<CoachingClassRegistrationResponseDTO>>",
+    "methodName": "getByPlayer",
+    "params": "@PathVariable String playerId"
+  },
+  {
+    "controller": "CoachingClassRegistrationController.java",
+    "httpMethod": "GET",
+    "path": "/api/coaching-class-registrations/{registrationId}",
+    "returnType": "ResponseEntity<CoachingClassRegistrationResponseDTO>",
+    "methodName": "getRegistrationById",
+    "params": "@PathVariable String registrationId"
+  },
+  {
+    "controller": "CoachingClassRegistrationController.java",
+    "httpMethod": "PUT",
+    "path": "/api/coaching-class-registrations/{registrationId}",
+    "returnType": "ResponseEntity<CoachingClassRegistrationResponseDTO>",
+    "methodName": "updateRegistration",
+    "params": "@PathVariable String registrationId, @Valid @RequestBody CoachingClassRegistrationRequestDTO requestDTO"
+  },
+  {
+    "controller": "CoachingClassRegistrationController.java",
+    "httpMethod": "PATCH",
+    "path": "/api/coaching-class-registrations/{registrationId}/deactivate",
+    "returnType": "ResponseEntity<Void>",
+    "methodName": "deactivateRegistration",
+    "params": "@PathVariable String registrationId"
+  },
+  {
+    "controller": "FacilityController.java",
+    "httpMethod": "POST",
+    "path": "/api/facilities",
+    "returnType": "ResponseEntity<FacilityResponseDTO>",
+    "methodName": "createFacility",
+    "params": "@Valid @RequestBody FacilityRequestDTO requestDTO"
+  },
+  {
+    "controller": "FacilityController.java",
+    "httpMethod": "GET",
+    "path": "/api/facilities/pending",
+    "returnType": "ResponseEntity<List<FacilityResponseDTO>>",
+    "methodName": "getPendingFacilities",
+    "params": ""
+  },
+  {
+    "controller": "FacilityController.java",
+    "httpMethod": "PATCH",
+    "path": "/api/facilities/{facilityId}/approve",
+    "returnType": "ResponseEntity<FacilityResponseDTO>",
+    "methodName": "approveFacility",
+    "params": "@PathVariable String facilityId"
+  },
+  {
+    "controller": "FacilityController.java",
+    "httpMethod": "PATCH",
+    "path": "/api/facilities/{facilityId}/reject",
+    "returnType": "ResponseEntity<FacilityResponseDTO>",
+    "methodName": "rejectFacility",
+    "params": "@PathVariable String facilityId"
+  },
+  {
+    "controller": "FacilityController.java",
+    "httpMethod": "GET",
+    "path": "/api/facilities",
+    "returnType": "ResponseEntity<List<FacilityResponseDTO>>",
+    "methodName": "getAllFacilities",
+    "params": ""
+  },
+  {
+    "controller": "FacilityController.java",
+    "httpMethod": "GET",
+    "path": "/api/facilities/{facilityId}",
+    "returnType": "ResponseEntity<FacilityResponseDTO>",
+    "methodName": "getFacilityById",
+    "params": "@PathVariable String facilityId"
+  },
+  {
+    "controller": "FacilityController.java",
+    "httpMethod": "GET",
+    "path": "/api/facilities/name/{name}",
+    "returnType": "ResponseEntity<List<FacilityResponseDTO>>",
+    "methodName": "getFacilitiesByName",
+    "params": "@PathVariable String name"
+  },
+  {
+    "controller": "FacilityController.java",
+    "httpMethod": "GET",
+    "path": "/api/facilities/city/{city}",
+    "returnType": "ResponseEntity<List<FacilityResponseDTO>>",
+    "methodName": "getFacilitiesByCity",
+    "params": "@PathVariable String city"
+  },
+  {
+    "controller": "FacilityController.java",
+    "httpMethod": "GET",
+    "path": "/api/facilities/state/{state}",
+    "returnType": "ResponseEntity<List<FacilityResponseDTO>>",
+    "methodName": "getFacilitiesByState",
+    "params": "@PathVariable String state"
+  },
+  {
+    "controller": "FacilityController.java",
+    "httpMethod": "GET",
+    "path": "/api/facilities/locality/{locality}",
+    "returnType": "ResponseEntity<List<FacilityResponseDTO>>",
+    "methodName": "getFacilitiesByLocality",
+    "params": "@PathVariable String locality"
+  },
+  {
+    "controller": "FacilityController.java",
+    "httpMethod": "GET",
+    "path": "/api/facilities/owner/{ownerId}",
+    "returnType": "ResponseEntity<List<FacilityResponseDTO>>",
+    "methodName": "getFacilitiesByOwnerId",
+    "params": "@PathVariable String ownerId"
+  },
+  {
+    "controller": "FacilityController.java",
+    "httpMethod": "GET",
+    "path": "/api/facilities/manager/{managerId}",
+    "returnType": "ResponseEntity<List<FacilityResponseDTO>>",
+    "methodName": "getFacilitiesByManagerId",
+    "params": "@PathVariable String managerId"
+  },
+  {
+    "controller": "FacilityController.java",
+    "httpMethod": "PUT",
+    "path": "/api/facilities/{facilityId}",
+    "returnType": "ResponseEntity<FacilityResponseDTO>",
+    "methodName": "updateFacility",
+    "params": "@PathVariable String facilityId, @Valid @RequestBody FacilityRequestDTO requestDTO"
+  },
+  {
+    "controller": "FacilityController.java",
+    "httpMethod": "PATCH",
+    "path": "/api/facilities/{facilityId}/deactivate",
+    "returnType": "ResponseEntity<Void>",
+    "methodName": "deactivateFacility",
+    "params": "@PathVariable String facilityId"
+  },
+  {
+    "controller": "FacilityImageController.java",
+    "httpMethod": "POST",
+    "path": "/api/facilities/{facilityId}/images",
+    "returnType": "ResponseEntity<FacilityImageResponseDTO>",
+    "methodName": "uploadImage",
+    "params": "@PathVariable String facilityId, @RequestParam(\"file\""
+  },
+  {
+    "controller": "FacilityImageController.java",
+    "httpMethod": "GET",
+    "path": "/api/facilities/{facilityId}/images",
+    "returnType": "ResponseEntity<List<FacilityImageResponseDTO>>",
+    "methodName": "getFacilityImages",
+    "params": "@PathVariable String facilityId"
+  },
+  {
+    "controller": "FacilityImageController.java",
+    "httpMethod": "GET",
+    "path": "/api/facilities/images/{imageId}",
+    "returnType": "ResponseEntity<Resource>",
+    "methodName": "getImage",
+    "params": "@PathVariable String imageId"
+  },
+  {
+    "controller": "FacilityImageController.java",
+    "httpMethod": "DELETE",
+    "path": "/api/facilities/images/{imageId}",
+    "returnType": "ResponseEntity<Void>",
+    "methodName": "deleteImage",
+    "params": "@PathVariable String imageId"
+  },
+  {
+    "controller": "FacilityImageController.java",
+    "httpMethod": "PUT",
+    "path": "/api/facilities/images/{imageId}/primary",
+    "returnType": "ResponseEntity<FacilityImageResponseDTO>",
+    "methodName": "setPrimaryImage",
+    "params": "@PathVariable String imageId"
+  },
+  {
+    "controller": "MockGatewayController.java",
+    "httpMethod": "POST",
+    "path": "/api/mock-gateway/create-order",
+    "returnType": "ResponseEntity<MockOrderResponseDTO>",
+    "methodName": "createOrder",
+    "params": "@Valid @RequestBody MockOrderRequestDTO requestDTO"
+  },
+  {
+    "controller": "MockGatewayController.java",
+    "httpMethod": "POST",
+    "path": "/api/mock-gateway/checkout",
+    "returnType": "ResponseEntity<PaymentResponseDTO>",
+    "methodName": "processCheckout",
+    "params": "@Valid @RequestBody MockCheckoutRequestDTO requestDTO"
+  },
+  {
+    "controller": "MockGatewayController.java",
+    "httpMethod": "GET",
+    "path": "/api/mock-gateway/orders/{orderId}",
+    "returnType": "ResponseEntity<MockOrderResponseDTO>",
+    "methodName": "getOrderById",
+    "params": "@PathVariable String orderId"
+  },
+  {
+    "controller": "NotificationController.java",
+    "httpMethod": "POST",
+    "path": "/api/notifications",
+    "returnType": "ResponseEntity<NotificationResponseDTO>",
+    "methodName": "createNotification",
+    "params": "@Valid @RequestBody NotificationRequestDTO requestDTO"
+  },
+  {
+    "controller": "NotificationController.java",
+    "httpMethod": "GET",
+    "path": "/api/notifications",
+    "returnType": "ResponseEntity<List<NotificationResponseDTO>>",
+    "methodName": "getAllNotifications",
+    "params": ""
+  },
+  {
+    "controller": "NotificationController.java",
+    "httpMethod": "GET",
+    "path": "/api/notifications/user/{userId}",
+    "returnType": "ResponseEntity<List<NotificationResponseDTO>>",
+    "methodName": "getNotificationsByUser",
+    "params": "@PathVariable String userId"
+  },
+  {
+    "controller": "NotificationController.java",
+    "httpMethod": "GET",
+    "path": "/api/notifications/user/{userId}/unread",
+    "returnType": "ResponseEntity<List<NotificationResponseDTO>>",
+    "methodName": "getUnreadNotificationsByUser",
+    "params": "@PathVariable String userId"
+  },
+  {
+    "controller": "NotificationController.java",
+    "httpMethod": "GET",
+    "path": "/api/notifications/{notificationId}",
+    "returnType": "ResponseEntity<NotificationResponseDTO>",
+    "methodName": "getNotificationById",
+    "params": "@PathVariable String notificationId"
+  },
+  {
+    "controller": "NotificationController.java",
+    "httpMethod": "PATCH",
+    "path": "/api/notifications/{notificationId}/read",
+    "returnType": "ResponseEntity<NotificationResponseDTO>",
+    "methodName": "markNotificationAsRead",
+    "params": "@PathVariable String notificationId"
+  },
+  {
+    "controller": "NotificationController.java",
+    "httpMethod": "PATCH",
+    "path": "/api/notifications/{notificationId}/unread",
+    "returnType": "ResponseEntity<NotificationResponseDTO>",
+    "methodName": "markNotificationAsUnread",
+    "params": "@PathVariable String notificationId"
+  },
+  {
+    "controller": "NotificationRequestController.java",
+    "httpMethod": "POST",
+    "path": "/api/notification-requests/player-invitation",
+    "returnType": "ResponseEntity<NotificationRequestResponseDTO>",
+    "methodName": "createPlayerInvitation",
+    "params": "@Valid @RequestBody NotificationRequestRequestDTO requestDTO"
+  },
+  {
+    "controller": "NotificationRequestController.java",
+    "httpMethod": "GET",
+    "path": "/api/notification-requests",
+    "returnType": "ResponseEntity<List<NotificationRequestResponseDTO>>",
+    "methodName": "getAllRequests",
+    "params": ""
+  },
+  {
+    "controller": "NotificationRequestController.java",
+    "httpMethod": "GET",
+    "path": "/api/notification-requests/{notificationRequestId}",
+    "returnType": "ResponseEntity<NotificationRequestResponseDTO>",
+    "methodName": "getRequestById",
+    "params": "@PathVariable String notificationRequestId"
+  },
+  {
+    "controller": "NotificationRequestController.java",
+    "httpMethod": "GET",
+    "path": "/api/notification-requests/user/{userId}",
+    "returnType": "ResponseEntity<List<NotificationRequestResponseDTO>>",
+    "methodName": "getRequestsByUser",
+    "params": "@PathVariable String userId"
+  },
+  {
+    "controller": "NotificationRequestController.java",
+    "httpMethod": "GET",
+    "path": "/api/notification-requests/user/{userId}/pending",
+    "returnType": "ResponseEntity<List<NotificationRequestResponseDTO>>",
+    "methodName": "getPendingRequestsByUser",
+    "params": "@PathVariable String userId"
+  },
+  {
+    "controller": "NotificationRequestController.java",
+    "httpMethod": "PATCH",
+    "path": "/api/notification-requests/{notificationRequestId}/accept-player",
+    "returnType": "ResponseEntity<NotificationRequestResponseDTO>",
+    "methodName": "acceptPlayerInvitation",
+    "params": "@PathVariable String notificationRequestId, @RequestParam String userId"
+  },
+  {
+    "controller": "NotificationRequestController.java",
+    "httpMethod": "PATCH",
+    "path": "/api/notification-requests/{notificationRequestId}/reject-player",
+    "returnType": "ResponseEntity<NotificationRequestResponseDTO>",
+    "methodName": "rejectPlayerInvitation",
+    "params": "@PathVariable String notificationRequestId, @RequestParam String userId"
+  },
+  {
+    "controller": "NotificationRequestController.java",
+    "httpMethod": "POST",
+    "path": "/api/notification-requests/coach/{bookingId}",
+    "returnType": "ResponseEntity<List<NotificationRequestResponseDTO>>",
+    "methodName": "createCoachRequestsForBooking",
+    "params": "@PathVariable String bookingId"
+  },
+  {
+    "controller": "NotificationRequestController.java",
+    "httpMethod": "PATCH",
+    "path": "/api/notification-requests/{notificationRequestId}/accept-coach",
+    "returnType": "ResponseEntity<NotificationRequestResponseDTO>",
+    "methodName": "acceptCoachRequest",
+    "params": "@PathVariable String notificationRequestId, @RequestParam String coachUserId"
+  },
+  {
+    "controller": "NotificationRequestController.java",
+    "httpMethod": "PATCH",
+    "path": "/api/notification-requests/{notificationRequestId}/reject-coach",
+    "returnType": "ResponseEntity<NotificationRequestResponseDTO>",
+    "methodName": "rejectCoachRequest",
+    "params": "@PathVariable String notificationRequestId, @RequestParam String coachUserId"
+  },
+  {
+    "controller": "PaymentController.java",
+    "httpMethod": "POST",
+    "path": "/api/payments",
+    "returnType": "ResponseEntity<PaymentResponseDTO>",
+    "methodName": "createPayment",
+    "params": "@Valid @RequestBody PaymentRequestDTO requestDTO"
+  },
+  {
+    "controller": "PaymentController.java",
+    "httpMethod": "GET",
+    "path": "/api/payments",
+    "returnType": "ResponseEntity<List<PaymentResponseDTO>>",
+    "methodName": "getAllPayments",
+    "params": ""
+  },
+  {
+    "controller": "PaymentController.java",
+    "httpMethod": "GET",
+    "path": "/api/payments/booking/{bookingId}",
+    "returnType": "ResponseEntity<List<PaymentResponseDTO>>",
+    "methodName": "getPaymentByBooking",
+    "params": "@PathVariable String bookingId"
+  },
+  {
+    "controller": "PaymentController.java",
+    "httpMethod": "GET",
+    "path": "/api/payments/status/{status}",
+    "returnType": "ResponseEntity<List<PaymentResponseDTO>>",
+    "methodName": "getPaymentsByStatus",
+    "params": "@PathVariable PaymentStatus status"
+  },
+  {
+    "controller": "PaymentController.java",
+    "httpMethod": "GET",
+    "path": "/api/payments/{paymentId}",
+    "returnType": "ResponseEntity<PaymentResponseDTO>",
+    "methodName": "getPaymentById",
+    "params": "@PathVariable String paymentId"
+  },
+  {
+    "controller": "PaymentController.java",
+    "httpMethod": "PATCH",
+    "path": "/api/payments/{paymentId}/success",
+    "returnType": "ResponseEntity<PaymentResponseDTO>",
+    "methodName": "markPaymentSuccess",
+    "params": "@PathVariable String paymentId"
+  },
+  {
+    "controller": "PaymentController.java",
+    "httpMethod": "PATCH",
+    "path": "/api/payments/{paymentId}/failed",
+    "returnType": "ResponseEntity<PaymentResponseDTO>",
+    "methodName": "markPaymentFailed",
+    "params": "@PathVariable String paymentId"
+  },
+  {
+    "controller": "PaymentController.java",
+    "httpMethod": "PATCH",
+    "path": "/api/payments/{paymentId}/refund",
+    "returnType": "ResponseEntity<PaymentResponseDTO>",
+    "methodName": "refundPayment",
+    "params": "@PathVariable String paymentId, @org.springframework.web.bind.annotation.RequestParam(required = false"
+  },
+  {
+    "controller": "PlayerController.java",
+    "httpMethod": "POST",
+    "path": "/api/players",
+    "returnType": "ResponseEntity<PlayerResponseDTO>",
+    "methodName": "createPlayer",
+    "params": "@Valid @RequestBody PlayerRequestDTO requestDTO"
+  },
+  {
+    "controller": "PlayerController.java",
+    "httpMethod": "GET",
+    "path": "/api/players",
+    "returnType": "ResponseEntity<List<PlayerResponseDTO>>",
+    "methodName": "getAllPlayers",
+    "params": ""
+  },
+  {
+    "controller": "PlayerController.java",
+    "httpMethod": "GET",
+    "path": "/api/players/{playerId}",
+    "returnType": "ResponseEntity<PlayerResponseDTO>",
+    "methodName": "getPlayerById",
+    "params": "@PathVariable String playerId"
+  },
+  {
+    "controller": "PlayerController.java",
+    "httpMethod": "GET",
+    "path": "/api/players/user/{userId}",
+    "returnType": "ResponseEntity<PlayerResponseDTO>",
+    "methodName": "getPlayerByUserId",
+    "params": "@PathVariable String userId"
+  },
+  {
+    "controller": "PlayerController.java",
+    "httpMethod": "PUT",
+    "path": "/api/players/{playerId}",
+    "returnType": "ResponseEntity<PlayerResponseDTO>",
+    "methodName": "updatePlayer",
+    "params": "@PathVariable String playerId, @Valid @RequestBody PlayerRequestDTO requestDTO"
+  },
+  {
+    "controller": "PlayerController.java",
+    "httpMethod": "PATCH",
+    "path": "/api/players/{playerId}/deactivate",
+    "returnType": "ResponseEntity<Void>",
+    "methodName": "deactivatePlayer",
+    "params": "@PathVariable String playerId"
+  },
+  {
+    "controller": "PlayerController.java",
+    "httpMethod": "GET",
+    "path": "/api/players/search",
+    "returnType": "ResponseEntity<List<PlayerResponseDTO>>",
+    "methodName": "getPlayersByName",
+    "params": "@RequestParam String name"
+  },
+  {
+    "controller": "PlayingAreaController.java",
+    "httpMethod": "POST",
+    "path": "/api/playing-areas",
+    "returnType": "ResponseEntity<PlayingAreaResponseDTO>",
+    "methodName": "createPlayingArea",
+    "params": "@Valid @RequestBody PlayingAreaRequestDTO requestDTO"
+  },
+  {
+    "controller": "PlayingAreaController.java",
+    "httpMethod": "GET",
+    "path": "/api/playing-areas",
+    "returnType": "ResponseEntity<List<PlayingAreaResponseDTO>>",
+    "methodName": "getAllPlayingAreas",
+    "params": ""
+  },
+  {
+    "controller": "PlayingAreaController.java",
+    "httpMethod": "GET",
+    "path": "/api/playing-areas/{playingAreaId}",
+    "returnType": "ResponseEntity<PlayingAreaResponseDTO>",
+    "methodName": "getPlayingAreaById",
+    "params": "@PathVariable String playingAreaId"
+  },
+  {
+    "controller": "PlayingAreaController.java",
+    "httpMethod": "GET",
+    "path": "/api/playing-areas/facility/{facilityId}",
+    "returnType": "ResponseEntity<List<PlayingAreaResponseDTO>>",
+    "methodName": "getPlayingAreasByFacilityId",
+    "params": "@PathVariable String facilityId"
+  },
+  {
+    "controller": "PlayingAreaController.java",
+    "httpMethod": "GET",
+    "path": "/api/playing-areas/turf-sport/{turfSportId}",
+    "returnType": "ResponseEntity<List<PlayingAreaResponseDTO>>",
+    "methodName": "getPlayingAreasByTurfSportId",
+    "params": "@PathVariable String turfSportId"
+  },
+  {
+    "controller": "PlayingAreaController.java",
+    "httpMethod": "PUT",
+    "path": "/api/playing-areas/{playingAreaId}",
+    "returnType": "ResponseEntity<PlayingAreaResponseDTO>",
+    "methodName": "updatePlayingArea",
+    "params": "@PathVariable String playingAreaId, @Valid @RequestBody PlayingAreaRequestDTO requestDTO"
+  },
+  {
+    "controller": "PlayingAreaController.java",
+    "httpMethod": "PATCH",
+    "path": "/api/playing-areas/{playingAreaId}/deactivate",
+    "returnType": "ResponseEntity<Void>",
+    "methodName": "deactivatePlayingArea",
+    "params": "@PathVariable String playingAreaId"
+  },
+  {
+    "controller": "PlayingAreaController.java",
+    "httpMethod": "GET",
+    "path": "/api/playing-areas/search",
+    "returnType": "ResponseEntity<List<PlayingAreaResponseDTO>>",
+    "methodName": "searchByName",
+    "params": "@RequestParam String name"
+  },
+  {
+    "controller": "ReviewController.java",
+    "httpMethod": "POST",
+    "path": "/api/reviews",
+    "returnType": "ResponseEntity<ReviewResponseDTO>",
+    "methodName": "createReview",
+    "params": "@Valid @RequestBody ReviewRequestDTO requestDTO"
+  },
+  {
+    "controller": "ReviewController.java",
+    "httpMethod": "GET",
+    "path": "/api/reviews/{reviewId}",
+    "returnType": "ResponseEntity<ReviewResponseDTO>",
+    "methodName": "getReviewById",
+    "params": "@PathVariable String reviewId"
+  },
+  {
+    "controller": "ReviewController.java",
+    "httpMethod": "GET",
+    "path": "/api/reviews/facility/{facilityId}",
+    "returnType": "ResponseEntity<List<ReviewResponseDTO>>",
+    "methodName": "getReviewsByFacility",
+    "params": "@PathVariable String facilityId"
+  },
+  {
+    "controller": "ReviewController.java",
+    "httpMethod": "GET",
+    "path": "/api/reviews/player/{playerId}",
+    "returnType": "ResponseEntity<List<ReviewResponseDTO>>",
+    "methodName": "getReviewsByPlayer",
+    "params": "@PathVariable String playerId"
+  },
+  {
+    "controller": "ReviewController.java",
+    "httpMethod": "PUT",
+    "path": "/api/reviews/{reviewId}",
+    "returnType": "ResponseEntity<ReviewResponseDTO>",
+    "methodName": "updateReview",
+    "params": "@PathVariable String reviewId, @Valid @RequestBody ReviewRequestDTO requestDTO"
+  },
+  {
+    "controller": "ReviewController.java",
+    "httpMethod": "DELETE",
+    "path": "/api/reviews/{reviewId}",
+    "returnType": "ResponseEntity<Void>",
+    "methodName": "deleteReview",
+    "params": "@PathVariable String reviewId"
+  },
+  {
+    "controller": "SlotBlockController.java",
+    "httpMethod": "POST",
+    "path": "/api/slot-blocks",
+    "returnType": "ResponseEntity<SlotBlockResponseDTO>",
+    "methodName": "createSlotBlock",
+    "params": "@RequestBody SlotBlockRequestDTO requestDTO"
+  },
+  {
+    "controller": "SlotBlockController.java",
+    "httpMethod": "GET",
+    "path": "/api/slot-blocks",
+    "returnType": "ResponseEntity<List<SlotBlockResponseDTO>>",
+    "methodName": "getAllSlotBlocks",
+    "params": ""
+  },
+  {
+    "controller": "SlotBlockController.java",
+    "httpMethod": "GET",
+    "path": "/api/slot-blocks/{slotBlockId}",
+    "returnType": "ResponseEntity<SlotBlockResponseDTO>",
+    "methodName": "getSlotBlockById",
+    "params": "@PathVariable String slotBlockId"
+  },
+  {
+    "controller": "SlotBlockController.java",
+    "httpMethod": "GET",
+    "path": "/api/slot-blocks/playing-area/{playingAreaId}",
+    "returnType": "ResponseEntity<List<SlotBlockResponseDTO>>",
+    "methodName": "getSlotBlocksByPlayingArea",
+    "params": "@PathVariable String playingAreaId"
+  },
+  {
+    "controller": "SlotBlockController.java",
+    "httpMethod": "GET",
+    "path": "/api/slot-blocks/date/{blockDate}",
+    "returnType": "ResponseEntity<List<SlotBlockResponseDTO>>",
+    "methodName": "getSlotBlocksByDate",
+    "params": "@PathVariable LocalDate blockDate"
+  },
+  {
+    "controller": "SlotBlockController.java",
+    "httpMethod": "GET",
+    "path": "/api/slot-blocks/playing-area/{playingAreaId}/date/{blockDate}",
+    "returnType": "ResponseEntity<List<SlotBlockResponseDTO>>",
+    "methodName": "getSlotBlocksByPlayingAreaAndDate",
+    "params": "@PathVariable String playingAreaId, @PathVariable LocalDate blockDate"
+  },
+  {
+    "controller": "SlotBlockController.java",
+    "httpMethod": "PUT",
+    "path": "/api/slot-blocks/{slotBlockId}",
+    "returnType": "ResponseEntity<SlotBlockResponseDTO>",
+    "methodName": "updateSlotBlock",
+    "params": "@PathVariable String slotBlockId, @RequestBody SlotBlockRequestDTO requestDTO"
+  },
+  {
+    "controller": "SlotBlockController.java",
+    "httpMethod": "PATCH",
+    "path": "/api/slot-blocks/{slotBlockId}/deactivate",
+    "returnType": "ResponseEntity<Void>",
+    "methodName": "deactivateSlotBlock",
+    "params": "@PathVariable String slotBlockId"
+  },
+  {
+    "controller": "SlotController.java",
+    "httpMethod": "POST",
+    "path": "/api/slots",
+    "returnType": "ResponseEntity<SlotResponseDTO>",
+    "methodName": "createSlot",
+    "params": "@Valid @RequestBody SlotRequestDTO requestDTO"
+  },
+  {
+    "controller": "SlotController.java",
+    "httpMethod": "GET",
+    "path": "/api/slots",
+    "returnType": "ResponseEntity<List<SlotResponseDTO>>",
+    "methodName": "getAllSlots",
+    "params": ""
+  },
+  {
+    "controller": "SlotController.java",
+    "httpMethod": "GET",
+    "path": "/api/slots/{slotId}",
+    "returnType": "ResponseEntity<SlotResponseDTO>",
+    "methodName": "getSlotById",
+    "params": "@PathVariable String slotId"
+  },
+  {
+    "controller": "SlotController.java",
+    "httpMethod": "GET",
+    "path": "/api/slots/playing-area/{playingAreaId}",
+    "returnType": "ResponseEntity<List<SlotResponseDTO>>",
+    "methodName": "getSlotsByPlayingArea",
+    "params": "@PathVariable String playingAreaId"
+  },
+  {
+    "controller": "SlotController.java",
+    "httpMethod": "GET",
+    "path": "/api/slots/date/{slotDate}",
+    "returnType": "ResponseEntity<List<SlotResponseDTO>>",
+    "methodName": "getSlotsByDate",
+    "params": "@PathVariable LocalDate slotDate"
+  },
+  {
+    "controller": "SlotController.java",
+    "httpMethod": "GET",
+    "path": "/api/slots/playing-area/{playingAreaId}/date/{slotDate}",
+    "returnType": "ResponseEntity<List<SlotResponseDTO>>",
+    "methodName": "getSlotsByPlayingAreaAndDate",
+    "params": "@PathVariable String playingAreaId, @PathVariable LocalDate slotDate"
+  },
+  {
+    "controller": "SlotController.java",
+    "httpMethod": "PUT",
+    "path": "/api/slots/{slotId}",
+    "returnType": "ResponseEntity<SlotResponseDTO>",
+    "methodName": "updateSlot",
+    "params": "@PathVariable String slotId, @Valid @RequestBody SlotRequestDTO requestDTO"
+  },
+  {
+    "controller": "SlotController.java",
+    "httpMethod": "PATCH",
+    "path": "/api/slots/{slotId}/deactivate",
+    "returnType": "ResponseEntity<Void>",
+    "methodName": "deactivateSlot",
+    "params": "@PathVariable String slotId"
+  },
+  {
+    "controller": "SportController.java",
+    "httpMethod": "POST",
+    "path": "/api/sports",
+    "returnType": "ResponseEntity<SportResponseDTO>",
+    "methodName": "createSport",
+    "params": "@Valid @RequestBody SportRequestDTO requestDTO"
+  },
+  {
+    "controller": "SportController.java",
+    "httpMethod": "GET",
+    "path": "/api/sports",
+    "returnType": "ResponseEntity<List<SportResponseDTO>>",
+    "methodName": "getAllSports",
+    "params": ""
+  },
+  {
+    "controller": "SportController.java",
+    "httpMethod": "GET",
+    "path": "/api/sports/{sportId}",
+    "returnType": "ResponseEntity<SportResponseDTO>",
+    "methodName": "getSportById",
+    "params": "@PathVariable String sportId"
+  },
+  {
+    "controller": "SportController.java",
+    "httpMethod": "GET",
+    "path": "/api/sports/name/{name}",
+    "returnType": "ResponseEntity<SportResponseDTO>",
+    "methodName": "getSportByName",
+    "params": "@PathVariable String name"
+  },
+  {
+    "controller": "SportController.java",
+    "httpMethod": "PUT",
+    "path": "/api/sports/{sportId}",
+    "returnType": "ResponseEntity<SportResponseDTO>",
+    "methodName": "updateSport",
+    "params": "@PathVariable String sportId, @Valid @RequestBody SportRequestDTO requestDTO"
+  },
+  {
+    "controller": "SportController.java",
+    "httpMethod": "PATCH",
+    "path": "/api/sports/{sportId}/deactivate",
+    "returnType": "ResponseEntity<Void>",
+    "methodName": "deactivateSport",
+    "params": "@PathVariable String sportId"
+  },
+  {
+    "controller": "TeamController.java",
+    "httpMethod": "POST",
+    "path": "/api/teams",
+    "returnType": "ResponseEntity<TeamResponseDTO>",
+    "methodName": "createTeam",
+    "params": "@Valid @RequestBody TeamRequestDTO requestDTO"
+  },
+  {
+    "controller": "TeamController.java",
+    "httpMethod": "GET",
+    "path": "/api/teams",
+    "returnType": "ResponseEntity<List<TeamResponseDTO>>",
+    "methodName": "getAllTeams",
+    "params": ""
+  },
+  {
+    "controller": "TeamController.java",
+    "httpMethod": "GET",
+    "path": "/api/teams/search",
+    "returnType": "ResponseEntity<List<TeamResponseDTO>>",
+    "methodName": "getTeamsByName",
+    "params": "@RequestParam String name"
+  },
+  {
+    "controller": "TeamController.java",
+    "httpMethod": "GET",
+    "path": "/api/teams/player/{playerId}",
+    "returnType": "ResponseEntity<List<TeamResponseDTO>>",
+    "methodName": "getTeamsByPlayer",
+    "params": "@PathVariable String playerId"
+  },
+  {
+    "controller": "TeamController.java",
+    "httpMethod": "GET",
+    "path": "/api/teams/sport/{sportId}",
+    "returnType": "ResponseEntity<List<TeamResponseDTO>>",
+    "methodName": "getTeamsBySport",
+    "params": "@PathVariable String sportId"
+  },
+  {
+    "controller": "TeamController.java",
+    "httpMethod": "GET",
+    "path": "/api/teams/{teamId}",
+    "returnType": "ResponseEntity<TeamResponseDTO>",
+    "methodName": "getTeamById",
+    "params": "@PathVariable String teamId"
+  },
+  {
+    "controller": "TeamController.java",
+    "httpMethod": "PUT",
+    "path": "/api/teams/{teamId}",
+    "returnType": "ResponseEntity<TeamResponseDTO>",
+    "methodName": "updateTeam",
+    "params": "@PathVariable String teamId, @Valid @RequestBody TeamRequestDTO requestDTO"
+  },
+  {
+    "controller": "TeamController.java",
+    "httpMethod": "PATCH",
+    "path": "/api/teams/{teamId}/deactivate",
+    "returnType": "ResponseEntity<Void>",
+    "methodName": "deactivateTeam",
+    "params": "@PathVariable String teamId"
+  },
+  {
+    "controller": "TeamPlayerController.java",
+    "httpMethod": "POST",
+    "path": "/api/team-players",
+    "returnType": "ResponseEntity<TeamPlayerResponseDTO>",
+    "methodName": "addPlayerToTeam",
+    "params": "@Valid @RequestBody TeamPlayerRequestDTO requestDTO"
+  },
+  {
+    "controller": "TeamPlayerController.java",
+    "httpMethod": "GET",
+    "path": "/api/team-players",
+    "returnType": "ResponseEntity<List<TeamPlayerResponseDTO>>",
+    "methodName": "getAllTeamPlayers",
+    "params": ""
+  },
+  {
+    "controller": "TeamPlayerController.java",
+    "httpMethod": "GET",
+    "path": "/api/team-players/{teamPlayerId}",
+    "returnType": "ResponseEntity<TeamPlayerResponseDTO>",
+    "methodName": "getTeamPlayerById",
+    "params": "@PathVariable String teamPlayerId"
+  },
+  {
+    "controller": "TeamPlayerController.java",
+    "httpMethod": "GET",
+    "path": "/api/team-players/team/{teamId}",
+    "returnType": "ResponseEntity<List<TeamPlayerResponseDTO>>",
+    "methodName": "getPlayersByTeam",
+    "params": "@PathVariable String teamId"
+  },
+  {
+    "controller": "TeamPlayerController.java",
+    "httpMethod": "GET",
+    "path": "/api/team-players/player/{playerId}",
+    "returnType": "ResponseEntity<List<TeamPlayerResponseDTO>>",
+    "methodName": "getTeamsByPlayer",
+    "params": "@PathVariable String playerId"
+  },
+  {
+    "controller": "TeamPlayerController.java",
+    "httpMethod": "PATCH",
+    "path": "/api/team-players/{teamPlayerId}/remove",
+    "returnType": "ResponseEntity<Void>",
+    "methodName": "removePlayerFromTeam",
+    "params": "@PathVariable String teamPlayerId"
+  },
+  {
+    "controller": "TurfAmenityController.java",
+    "httpMethod": "POST",
+    "path": "/api/turf-amenities",
+    "returnType": "ResponseEntity<TurfAmenityResponseDTO>",
+    "methodName": "createTurfAmenity",
+    "params": "@Valid @RequestBody TurfAmenityRequestDTO requestDTO"
+  },
+  {
+    "controller": "TurfAmenityController.java",
+    "httpMethod": "GET",
+    "path": "/api/turf-amenities",
+    "returnType": "ResponseEntity<List<TurfAmenityResponseDTO>>",
+    "methodName": "getAllTurfAmenities",
+    "params": ""
+  },
+  {
+    "controller": "TurfAmenityController.java",
+    "httpMethod": "GET",
+    "path": "/api/turf-amenities/{turfAmenityId}",
+    "returnType": "ResponseEntity<TurfAmenityResponseDTO>",
+    "methodName": "getTurfAmenityById",
+    "params": "@PathVariable String turfAmenityId"
+  },
+  {
+    "controller": "TurfAmenityController.java",
+    "httpMethod": "GET",
+    "path": "/api/turf-amenities/facility/{facilityId}",
+    "returnType": "ResponseEntity<List<TurfAmenityResponseDTO>>",
+    "methodName": "getTurfAmenitiesByFacilityId",
+    "params": "@PathVariable String facilityId"
+  },
+  {
+    "controller": "TurfAmenityController.java",
+    "httpMethod": "GET",
+    "path": "/api/turf-amenities/amenity/{amenityId}",
+    "returnType": "ResponseEntity<List<TurfAmenityResponseDTO>>",
+    "methodName": "getTurfAmenitiesByAmenityId",
+    "params": "@PathVariable String amenityId"
+  },
+  {
+    "controller": "TurfAmenityController.java",
+    "httpMethod": "PUT",
+    "path": "/api/turf-amenities/{turfAmenityId}",
+    "returnType": "ResponseEntity<TurfAmenityResponseDTO>",
+    "methodName": "updateTurfAmenity",
+    "params": "@PathVariable String turfAmenityId, @Valid @RequestBody TurfAmenityRequestDTO requestDTO"
+  },
+  {
+    "controller": "TurfAmenityController.java",
+    "httpMethod": "PATCH",
+    "path": "/api/turf-amenities/{turfAmenityId}/deactivate",
+    "returnType": "ResponseEntity<Void>",
+    "methodName": "deactivateTurfAmenity",
+    "params": "@PathVariable String turfAmenityId"
+  },
+  {
+    "controller": "TurfManagerController.java",
+    "httpMethod": "POST",
+    "path": "/api/turf-managers",
+    "returnType": "ResponseEntity<TurfManagerResponseDTO>",
+    "methodName": "createTurfManager",
+    "params": "@Valid @RequestBody TurfManagerRequestDTO requestDTO"
+  },
+  {
+    "controller": "TurfManagerController.java",
+    "httpMethod": "GET",
+    "path": "/api/turf-managers",
+    "returnType": "ResponseEntity<List<TurfManagerResponseDTO>>",
+    "methodName": "getAllTurfManagers",
+    "params": ""
+  },
+  {
+    "controller": "TurfManagerController.java",
+    "httpMethod": "GET",
+    "path": "/api/turf-managers/{turfManagerId}",
+    "returnType": "ResponseEntity<TurfManagerResponseDTO>",
+    "methodName": "getTurfManagerById",
+    "params": "@PathVariable String turfManagerId"
+  },
+  {
+    "controller": "TurfManagerController.java",
+    "httpMethod": "GET",
+    "path": "/api/turf-managers/user/{userId}",
+    "returnType": "ResponseEntity<TurfManagerResponseDTO>",
+    "methodName": "getTurfManagerByUserId",
+    "params": "@PathVariable String userId"
+  },
+  {
+    "controller": "TurfManagerController.java",
+    "httpMethod": "GET",
+    "path": "/api/turf-managers/name/{name}",
+    "returnType": "ResponseEntity<List<TurfManagerResponseDTO>>",
+    "methodName": "getTurfManagersByName",
+    "params": "@PathVariable String name"
+  },
+  {
+    "controller": "TurfManagerController.java",
+    "httpMethod": "PUT",
+    "path": "/api/turf-managers/{turfManagerId}",
+    "returnType": "ResponseEntity<TurfManagerResponseDTO>",
+    "methodName": "updateTurfManager",
+    "params": "@PathVariable String turfManagerId, @Valid @RequestBody TurfManagerRequestDTO requestDTO"
+  },
+  {
+    "controller": "TurfManagerController.java",
+    "httpMethod": "PATCH",
+    "path": "/api/turf-managers/{turfManagerId}/deactivate",
+    "returnType": "ResponseEntity<Void>",
+    "methodName": "deactivateTurfManager",
+    "params": "@PathVariable String turfManagerId"
+  },
+  {
+    "controller": "TurfOwnerController.java",
+    "httpMethod": "POST",
+    "path": "/api/turf-owners",
+    "returnType": "ResponseEntity<TurfOwnerResponseDTO>",
+    "methodName": "createTurfOwner",
+    "params": "@Valid @RequestBody TurfOwnerRequestDTO requestDTO"
+  },
+  {
+    "controller": "TurfOwnerController.java",
+    "httpMethod": "GET",
+    "path": "/api/turf-owners",
+    "returnType": "ResponseEntity<List<TurfOwnerResponseDTO>>",
+    "methodName": "getAllTurfOwners",
+    "params": ""
+  },
+  {
+    "controller": "TurfOwnerController.java",
+    "httpMethod": "GET",
+    "path": "/api/turf-owners/{turfOwnerId}",
+    "returnType": "ResponseEntity<TurfOwnerResponseDTO>",
+    "methodName": "getTurfOwnerById",
+    "params": "@PathVariable String turfOwnerId"
+  },
+  {
+    "controller": "TurfOwnerController.java",
+    "httpMethod": "GET",
+    "path": "/api/turf-owners/user/{userId}",
+    "returnType": "ResponseEntity<TurfOwnerResponseDTO>",
+    "methodName": "getTurfOwnerByUserId",
+    "params": "@PathVariable String userId"
+  },
+  {
+    "controller": "TurfOwnerController.java",
+    "httpMethod": "PUT",
+    "path": "/api/turf-owners/{turfOwnerId}",
+    "returnType": "ResponseEntity<TurfOwnerResponseDTO>",
+    "methodName": "updateTurfOwner",
+    "params": "@PathVariable String turfOwnerId, @Valid @RequestBody TurfOwnerRequestDTO requestDTO"
+  },
+  {
+    "controller": "TurfOwnerController.java",
+    "httpMethod": "PATCH",
+    "path": "/api/turf-owners/{turfOwnerId}/deactivate",
+    "returnType": "ResponseEntity<Void>",
+    "methodName": "deactivateTurfOwner",
+    "params": "@PathVariable String turfOwnerId"
+  },
+  {
+    "controller": "TurfOwnerController.java",
+    "httpMethod": "GET",
+    "path": "/api/turf-owners/name/{name}",
+    "returnType": "ResponseEntity<List<TurfOwnerResponseDTO>>",
+    "methodName": "getTurfOwnersByName",
+    "params": "@PathVariable String name"
+  },
+  {
+    "controller": "TurfOwnerDashboardController.java",
+    "httpMethod": "GET",
+    "path": "/api/turf-owner-dashboard/{ownerId}",
+    "returnType": "ResponseEntity<TurfOwnerDashboardResponseDTO>",
+    "methodName": "getDashboard",
+    "params": "@PathVariable String ownerId"
+  },
+  {
+    "controller": "TurfSportController.java",
+    "httpMethod": "POST",
+    "path": "/api/turf-sports",
+    "returnType": "ResponseEntity<TurfSportResponseDTO>",
+    "methodName": "createTurfSport",
+    "params": "@Valid @RequestBody TurfSportRequestDTO requestDTO"
+  },
+  {
+    "controller": "TurfSportController.java",
+    "httpMethod": "GET",
+    "path": "/api/turf-sports",
+    "returnType": "ResponseEntity<List<TurfSportResponseDTO>>",
+    "methodName": "getAllTurfSports",
+    "params": ""
+  },
+  {
+    "controller": "TurfSportController.java",
+    "httpMethod": "GET",
+    "path": "/api/turf-sports/{turfSportId}",
+    "returnType": "ResponseEntity<TurfSportResponseDTO>",
+    "methodName": "getTurfSportById",
+    "params": "@PathVariable String turfSportId"
+  },
+  {
+    "controller": "TurfSportController.java",
+    "httpMethod": "GET",
+    "path": "/api/turf-sports/facility/{facilityId}",
+    "returnType": "ResponseEntity<List<TurfSportResponseDTO>>",
+    "methodName": "getTurfSportsByFacilityId",
+    "params": "@PathVariable String facilityId"
+  },
+  {
+    "controller": "TurfSportController.java",
+    "httpMethod": "GET",
+    "path": "/api/turf-sports/sport/{sportId}",
+    "returnType": "ResponseEntity<List<TurfSportResponseDTO>>",
+    "methodName": "getTurfSportsBySportId",
+    "params": "@PathVariable String sportId"
+  },
+  {
+    "controller": "TurfSportController.java",
+    "httpMethod": "PUT",
+    "path": "/api/turf-sports/{turfSportId}",
+    "returnType": "ResponseEntity<TurfSportResponseDTO>",
+    "methodName": "updateTurfSport",
+    "params": "@PathVariable String turfSportId, @Valid @RequestBody TurfSportRequestDTO requestDTO"
+  },
+  {
+    "controller": "TurfSportController.java",
+    "httpMethod": "PATCH",
+    "path": "/api/turf-sports/{turfSportId}/deactivate",
+    "returnType": "ResponseEntity<Void>",
+    "methodName": "deactivateTurfSport",
+    "params": "@PathVariable String turfSportId"
+  },
+  {
+    "controller": "UserController.java",
+    "httpMethod": "POST",
+    "path": "/api/users",
+    "returnType": "ResponseEntity<UserResponseDTO>",
+    "methodName": "createUser",
+    "params": "@Valid @RequestBody UserRequestDTO requestDTO"
+  },
+  {
+    "controller": "UserController.java",
+    "httpMethod": "GET",
+    "path": "/api/users",
+    "returnType": "ResponseEntity<List<UserResponseDTO>>",
+    "methodName": "getAllUsers",
+    "params": ""
+  },
+  {
+    "controller": "UserController.java",
+    "httpMethod": "GET",
+    "path": "/api/users/{userId}",
+    "returnType": "ResponseEntity<UserResponseDTO>",
+    "methodName": "getUserById",
+    "params": "@PathVariable String userId"
+  },
+  {
+    "controller": "UserController.java",
+    "httpMethod": "PUT",
+    "path": "/api/users/{userId}",
+    "returnType": "ResponseEntity<UserResponseDTO>",
+    "methodName": "updateUser",
+    "params": "@PathVariable String userId, @Valid @RequestBody UserRequestDTO requestDTO"
+  },
+  {
+    "controller": "UserController.java",
+    "httpMethod": "PATCH",
+    "path": "/api/users/{userId}/deactivate",
+    "returnType": "ResponseEntity<Void>",
+    "methodName": "deactivateUser",
+    "params": "@PathVariable String userId"
+  },
+  {
+    "controller": "UserRoleController.java",
+    "httpMethod": "POST",
+    "path": "/api/user-roles",
+    "returnType": "ResponseEntity<UserRoleResponseDTO>",
+    "methodName": "assignRole",
+    "params": "@Valid @RequestBody UserRoleRequestDTO requestDTO"
+  },
+  {
+    "controller": "UserRoleController.java",
+    "httpMethod": "GET",
+    "path": "/api/user-roles",
+    "returnType": "ResponseEntity<List<UserRoleResponseDTO>>",
+    "methodName": "getAllUserRoles",
+    "params": ""
+  },
+  {
+    "controller": "UserRoleController.java",
+    "httpMethod": "GET",
+    "path": "/api/user-roles/{userRoleId}",
+    "returnType": "ResponseEntity<UserRoleResponseDTO>",
+    "methodName": "getUserRoleById",
+    "params": "@PathVariable String userRoleId"
+  },
+  {
+    "controller": "UserRoleController.java",
+    "httpMethod": "GET",
+    "path": "/api/user-roles/user/{userId}",
+    "returnType": "ResponseEntity<List<UserRoleResponseDTO>>",
+    "methodName": "getRolesByUserId",
+    "params": "@PathVariable String userId"
+  },
+  {
+    "controller": "UserRoleController.java",
+    "httpMethod": "DELETE",
+    "path": "/api/user-roles/{userRoleId}",
+    "returnType": "ResponseEntity<Void>",
+    "methodName": "removeRole",
+    "params": "@PathVariable String userRoleId"
+  },
+  {
+    "controller": "UserRoleController.java",
+    "httpMethod": "GET",
+    "path": "/api/user-roles/user/name/{name}",
+    "returnType": "ResponseEntity<List<UserRoleResponseDTO>>",
+    "methodName": "getRolesByUserName",
+    "params": "@PathVariable String name"
+  }
+]

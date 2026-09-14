@@ -14,6 +14,10 @@ import com.crimsonlogic.turfmanagementsystem.repository.UserRoleRepository;
 import com.crimsonlogic.turfmanagementsystem.service.interfaces.ITurfOwnerService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import com.crimsonlogic.turfmanagementsystem.security.CustomUserDetails;
 
 import java.util.List;
 import java.util.Optional;
@@ -134,6 +138,8 @@ public class TurfOwnerServiceImpl implements ITurfOwnerService {
     @Transactional(readOnly = true)
     public TurfOwnerResponseDTO getTurfOwnerByUserId(String userId) {
 
+        verifyOwnerSelfOrAdmin(userId);
+
         TurfOwner turfOwner = turfOwnerRepository.findByUserUserId(userId)
                 .orElseThrow(() ->
                         new IllegalArgumentException(
@@ -231,5 +237,25 @@ public class TurfOwnerServiceImpl implements ITurfOwnerService {
         responseDTO.setStatus(turfOwner.getStatus());
 
         return responseDTO;
+    }
+
+    private CustomUserDetails getAuthenticatedUserDetails() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !(auth.getPrincipal() instanceof CustomUserDetails)) {
+            throw new AccessDeniedException("Unable to verify user identity.");
+        }
+        return (CustomUserDetails) auth.getPrincipal();
+    }
+
+    private void verifyOwnerSelfOrAdmin(String targetUserId) {
+        CustomUserDetails userDetails = getAuthenticatedUserDetails();
+        boolean isAdmin = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        if (isAdmin) {
+            return;
+        }
+        if (!userDetails.getUser().getUserId().equals(targetUserId)) {
+            throw new AccessDeniedException("Access denied. You can only access your own turf owner profile.");
+        }
     }
 }

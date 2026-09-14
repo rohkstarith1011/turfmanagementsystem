@@ -1,0 +1,109 @@
+<div class="container mt-4">
+  <div class="row">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+          <h2>Turf Manager Operations</h2>
+          <p class="text-muted mb-0">Operational dashboard for assigned facility oversight and slot management</p>
+        </div>
+        <span class="badge bg-secondary p-2" *ngIf="manager">Manager ID: {{ manager.turfManagerId }}</span>
+      </div>
+
+      <div *ngIf="errorMessage" class="alert alert-danger" role="alert">
+        {{ errorMessage }}
+      </div>
+
+      <div *ngIf="loading" class="text-center my-4">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Loading manager operations...</span>
+        </div>
+      </div>
+
+      <div *ngIf="!loading">
+        <!-- Quick stats -->
+        <div class="row mb-4">
+          <div class="col-md-6 col-lg-4">
+            <div class="card bg-primary text-white mb-3 shadow-sm">
+              <div class="card-body">
+                <h6 class="card-subtitle mb-2 text-white-50">Assigned Facilities</h6>
+                <p class="card-text display-5 fw-bold">{{ facilities.length }}</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-6 col-lg-4">
+            <div class="card bg-success text-white mb-3 shadow-sm">
+              <div class="card-body">
+                <h6 class="card-subtitle mb-2 text-white-50">Operational Status</h6>
+                <p class="card-text display-5 fw-bold" *ngIf="manager">{{ manager.status }}</p>
+                <p class="card-text display-5 fw-bold" *ngIf="!manager">--</p>
+              </div>
+            </div>
+          </div>
+          <div class="col-md-12 col-lg-4">
+            <div class="card bg-info text-white mb-3 shadow-sm">
+              <div class="card-body">
+                <h6 class="card-subtitle mb-2 text-white-50">Operational Scope</h6>
+                <p class="card-text fs-4 fw-bold">Slot & Turf Operations</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Assigned Facilities Table -->
+        <div class="card shadow-sm mb-4">
+          <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Assigned Facilities</h5>
+            <span class="badge bg-primary">{{ facilities.length }} Facility{{ facilities.length === 1 ? '' : 'ies' }}</span>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive" *ngIf="facilities.length > 0">
+              <table class="table table-hover table-striped mb-0">
+                <thead class="table-light">
+                  <tr>
+                    <th>Facility Name</th>
+                    <th>City / State</th>
+                    <th>Base Price</th>
+                    <th>Status</th>
+                    <th>Operational Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let facility of facilities">
+                    <td class="fw-semibold">{{ facility.name }}</td>
+                    <td>{{ facility.city }}, {{ facility.state }}</td>
+                    <td>{{ facility.basePrice | currency }}</td>
+                    <td>
+                      <span class="badge" [ngClass]="{
+                        'bg-success': facility.status === 'ACTIVE',
+                        'bg-warning text-dark': facility.status === 'PENDING_APPROVAL',
+                        'bg-danger': facility.status === 'REJECTED' || facility.status === 'INACTIVE'
+                      }">{{ facility.status }}</span>
+                    </td>
+                    <td>
+                      <a class="btn btn-sm btn-outline-primary me-2" [routerLink]="['/facilities', facility.facilityId, 'slots']">
+                        Manage Slots
+                      </a>
+                      <a class="btn btn-sm btn-outline-secondary me-2" [routerLink]="['/facilities', facility.facilityId, 'images']">
+                        Photos
+                      </a>
+                      <a class="btn btn-sm btn-outline-info" routerLink="/ai/demand-forecast">
+                        Demand AI
+                      </a>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Empty state -->
+            <div class="text-center py-5" *ngIf="facilities.length === 0">
+              <p class="text-muted mb-2">No facilities are currently assigned to your manager profile.</p>
+              <small class="text-secondary">Assigned facilities will appear here once an Owner allocates turf management responsibilities.</small>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>

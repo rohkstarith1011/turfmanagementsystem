@@ -1,0 +1,22 @@
+{
+  "package": "Phase 6 Gate 1",
+  "scope": "P6-01 through P6-20",
+  "subphases": ["6A Discovery & Facility Detail", "6B Availability & Booking"],
+  "ui_reference": "Playo interaction patterns only; no cloning",
+  "authoritative_backend": true,
+  "facility_image_upload": "existing multipart FacilityImage backend contract",
+  "facility_description_policy": "Option A — use existing authoritative information; do not add description in Gate 1",
+  "initial_city": "Bangalore",
+  "palette": {
+    "deepInk": "#0B132B",
+    "primaryNavy": "#123B5D",
+    "primaryDark": "#0B2940",
+    "sportLime": "#C7F000",
+    "background": "#F6F8FB",
+    "surface": "#FFFFFF",
+    "border": "#D8E0E8",
+    "text": "#182230",
+    "muted": "#667386"
+  },
+  "stop_after": "P6-20"
+}

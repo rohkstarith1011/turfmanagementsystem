@@ -1,1 +1,140 @@
-<p>coach-list works!</p>
+<div class="container mt-4 mb-5">
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+      <h2 class="fw-bold mb-1 text-dark">Coaching & Training</h2>
+      <p class="text-muted small mb-0">Learn from certified instructors and join skill-building masterclasses</p>
+    </div>
+  </div>
+
+  <div *ngIf="errorMessage" class="alert alert-danger alert-dismissible fade show" role="alert">
+    <i class="bi bi-exclamation-triangle-fill me-2"></i> {{ errorMessage }}
+    <button type="button" class="btn-close" (click)="errorMessage = ''"></button>
+  </div>
+
+  <!-- Navigation Tabs -->
+  <ul class="nav nav-pills mb-4">
+    <li class="nav-item">
+      <button
+        class="nav-link"
+        [class.active]="activeTab === 'classes'"
+        [class.btn-navy]="activeTab === 'classes'"
+        type="button"
+        (click)="switchTab('classes')"
+      >
+        <i class="bi bi-mortarboard me-1"></i> Coaching Classes ({{ coachingClasses.length }})
+      </button>
+    </li>
+    <li class="nav-item">
+      <button
+        class="nav-link"
+        [class.active]="activeTab === 'coaches'"
+        [class.btn-navy]="activeTab === 'coaches'"
+        type="button"
+        (click)="switchTab('coaches')"
+      >
+        <i class="bi bi-person-badge me-1"></i> Certified Coaches ({{ coaches.length }})
+      </button>
+    </li>
+  </ul>
+
+  <!-- Filter & Search Bar -->
+  <div class="card border-0 shadow-sm p-3 mb-4 bg-white rounded-4">
+    <div class="row g-2 align-items-center">
+      <div class="col-md-7">
+        <div class="input-group input-group-sm">
+          <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
+          <input
+            type="text"
+            class="form-control"
+            placeholder="Search classes or coaches..."
+            [(ngModel)]="searchQuery"
+          />
+        </div>
+      </div>
+      <div class="col-md-5" *ngIf="activeTab === 'classes'">
+        <select class="form-select form-select-sm" [(ngModel)]="selectedTypeFilter">
+          <option value="ALL">All Class Formats</option>
+          <option value="Group">Group Training</option>
+          <option value="Individual">Individual 1-on-1</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="text-center py-5">
+    <div class="spinner-border text-primary" role="status"></div>
+    <div class="small text-muted mt-2">Loading coaching academy...</div>
+  </div>
+
+  <!-- Tab 1: Coaching Classes (P6-36) -->
+  <div *ngIf="!loading && activeTab === 'classes'">
+    <div *ngIf="filteredClasses.length === 0" class="alert alert-info text-center p-4 rounded-4">
+      No coaching classes found matching your criteria.
+    </div>
+
+    <div class="row g-4" *ngIf="filteredClasses.length > 0">
+      <div class="col-md-6 col-lg-4" *ngFor="let cls of filteredClasses">
+        <div class="card h-100 border-0 shadow-sm rounded-4 p-3 bg-white class-card">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <span class="badge bg-navy text-white px-2 py-1 small">{{ cls.classType }}</span>
+            <span class="badge bg-success" *ngIf="cls.status === 'ACTIVE'">Open</span>
+          </div>
+
+          <h5 class="fw-bold text-dark mb-1">{{ cls.name }}</h5>
+          <p class="text-muted small mb-3 flex-grow-1" *ngIf="cls.description">{{ cls.description }}</p>
+
+          <div class="p-2 bg-light rounded-3 mb-3 border small">
+            <div class="d-flex justify-content-between mb-1">
+              <span class="text-muted"><i class="bi bi-cash me-1"></i> Fee:</span>
+              <strong class="text-primary fs-6">₹{{ cls.fee | number:'1.2-2' }}</strong>
+            </div>
+            <div class="d-flex justify-content-between mb-1">
+              <span class="text-muted"><i class="bi bi-people me-1"></i> Max Capacity:</span>
+              <span class="fw-semibold text-dark">{{ cls.registrationLimit }} participants</span>
+            </div>
+            <div class="d-flex justify-content-between">
+              <span class="text-muted"><i class="bi bi-calendar-range me-1"></i> Duration:</span>
+              <span class="text-dark">{{ cls.startDate | slice:0:10 }} - {{ cls.endDate | slice:0:10 }}</span>
+            </div>
+          </div>
+
+          <a
+            [routerLink]="['/coaching-classes', cls.coachingClassId]"
+            class="btn btn-sport-lime btn-sm w-100 fw-bold shadow-sm"
+          >
+            <i class="bi bi-arrow-right-circle me-1"></i> View & Register
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab 2: Coaches List (P6-36) -->
+  <div *ngIf="!loading && activeTab === 'coaches'">
+    <div *ngIf="filteredCoaches.length === 0" class="alert alert-info text-center p-4 rounded-4">
+      No coaches found matching your criteria.
+    </div>
+
+    <div class="row g-4" *ngIf="filteredCoaches.length > 0">
+      <div class="col-md-6 col-lg-4" *ngFor="let coach of filteredCoaches">
+        <div class="card h-100 border-0 shadow-sm rounded-4 p-4 bg-white coach-card text-center">
+          <div class="coach-avatar mx-auto mb-3 rounded-circle d-flex align-items-center justify-content-center bg-navy text-lime">
+            <i class="bi bi-person-fill display-5"></i>
+          </div>
+
+          <h5 class="fw-bold text-dark mb-1">{{ coach.name }}</h5>
+          <p class="text-primary small fw-semibold mb-3">{{ coach.specialization }}</p>
+
+          <div class="p-2 bg-light rounded-3 mb-3 border small text-start">
+            <div class="mb-1"><span class="text-muted">Contact:</span> {{ coach.phone || 'N/A' }}</div>
+            <div class="mb-1"><span class="text-muted">Email:</span> {{ coach.email }}</div>
+            <div>
+              <span class="text-muted">Status:</span>
+              <span class="badge bg-success-subtle text-success ms-1">{{ coach.status }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

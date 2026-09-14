@@ -1,0 +1,2417 @@
+{
+  "total": 185,
+  "matchedCount": 185,
+  "unmatchedCount": 0,
+  "unmatched": [],
+  "matched": [
+    {
+      "serviceFile": "admin.ts",
+      "httpMethod": "GET",
+      "returnType": "AdminDashboardResponseDTO",
+      "rawUrlExpr": "this.dashboardUrl",
+      "resolvedUrl": "/api/admin-dashboard",
+      "pathPart": "/api/admin-dashboard",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/admin-dashboard (AdminDashboardController.java::getDashboard)"
+      ]
+    },
+    {
+      "serviceFile": "admin.ts",
+      "httpMethod": "GET",
+      "returnType": "AdminResponseDTO[]",
+      "rawUrlExpr": "this.adminsUrl",
+      "resolvedUrl": "/api/admins",
+      "pathPart": "/api/admins",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/admins (AdminController.java::getAllAdmins)"
+      ]
+    },
+    {
+      "serviceFile": "admin.ts",
+      "httpMethod": "GET",
+      "returnType": "AdminResponseDTO",
+      "rawUrlExpr": "`${this.adminsUrl}/${adminId}`",
+      "resolvedUrl": "/api/admins/${adminId}",
+      "pathPart": "/api/admins/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/admins/{adminId} (AdminController.java::getAdminById)"
+      ]
+    },
+    {
+      "serviceFile": "admin.ts",
+      "httpMethod": "GET",
+      "returnType": "AdminResponseDTO",
+      "rawUrlExpr": "`${this.adminsUrl}/user/${userId}`",
+      "resolvedUrl": "/api/admins/user/${userId}",
+      "pathPart": "/api/admins/user/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/admins/user/{userId} (AdminController.java::getAdminByUserId)"
+      ]
+    },
+    {
+      "serviceFile": "admin.ts",
+      "httpMethod": "POST",
+      "returnType": "AdminResponseDTO",
+      "rawUrlExpr": "this.adminsUrl",
+      "resolvedUrl": "/api/admins",
+      "pathPart": "/api/admins",
+      "rawBodyExpr": "requestDTO",
+      "matched": true,
+      "matches": [
+        "POST /api/admins (AdminController.java::createAdmin)"
+      ]
+    },
+    {
+      "serviceFile": "admin.ts",
+      "httpMethod": "PUT",
+      "returnType": "AdminResponseDTO",
+      "rawUrlExpr": "`${this.adminsUrl}/${adminId}`",
+      "resolvedUrl": "/api/admins/${adminId}",
+      "pathPart": "/api/admins/PARAM_VAL",
+      "rawBodyExpr": "requestDTO",
+      "matched": true,
+      "matches": [
+        "PUT /api/admins/{adminId} (AdminController.java::updateAdmin)"
+      ]
+    },
+    {
+      "serviceFile": "admin.ts",
+      "httpMethod": "PATCH",
+      "returnType": "void",
+      "rawUrlExpr": "`${this.adminsUrl}/${adminId}/deactivate`",
+      "resolvedUrl": "/api/admins/${adminId}/deactivate",
+      "pathPart": "/api/admins/PARAM_VAL/deactivate",
+      "rawBodyExpr": "{}",
+      "matched": true,
+      "matches": [
+        "PATCH /api/admins/{adminId}/deactivate (AdminController.java::deactivateAdmin)"
+      ]
+    },
+    {
+      "serviceFile": "ai.ts",
+      "httpMethod": "POST",
+      "returnType": "AiTurfRecommendationResponseDTO",
+      "rawUrlExpr": "`${this.baseUrl}/recommendations/turf`",
+      "resolvedUrl": "/api/ai/recommendations/turf",
+      "pathPart": "/api/ai/recommendations/turf",
+      "rawBodyExpr": "request",
+      "matched": true,
+      "matches": [
+        "POST /api/ai/recommendations/turf (AiRecommendationController.java::recommendTurfs)"
+      ]
+    },
+    {
+      "serviceFile": "ai.ts",
+      "httpMethod": "POST",
+      "returnType": "AiSlotRecommendationResponseDTO",
+      "rawUrlExpr": "`${this.baseUrl}/recommendations/slot`",
+      "resolvedUrl": "/api/ai/recommendations/slot",
+      "pathPart": "/api/ai/recommendations/slot",
+      "rawBodyExpr": "request",
+      "matched": true,
+      "matches": [
+        "POST /api/ai/recommendations/slot (AiRecommendationController.java::recommendSlots)"
+      ]
+    },
+    {
+      "serviceFile": "ai.ts",
+      "httpMethod": "POST",
+      "returnType": "AiDemandForecastResponseDTO",
+      "rawUrlExpr": "`${this.baseUrl}/forecast/demand`",
+      "resolvedUrl": "/api/ai/forecast/demand",
+      "pathPart": "/api/ai/forecast/demand",
+      "rawBodyExpr": "request",
+      "matched": true,
+      "matches": [
+        "POST /api/ai/forecast/demand (AiRecommendationController.java::forecastDemand)"
+      ]
+    },
+    {
+      "serviceFile": "ai.ts",
+      "httpMethod": "POST",
+      "returnType": "AiPricingSimulationResponseDTO",
+      "rawUrlExpr": "`${this.baseUrl}/pricing/simulate`",
+      "resolvedUrl": "/api/ai/pricing/simulate",
+      "pathPart": "/api/ai/pricing/simulate",
+      "rawBodyExpr": "request",
+      "matched": true,
+      "matches": [
+        "POST /api/ai/pricing/simulate (AiRecommendationController.java::simulatePricing)"
+      ]
+    },
+    {
+      "serviceFile": "ai.ts",
+      "httpMethod": "POST",
+      "returnType": "any",
+      "rawUrlExpr": "`${this.baseUrl}/pricing/approve`",
+      "resolvedUrl": "/api/ai/pricing/approve",
+      "pathPart": "/api/ai/pricing/approve",
+      "rawBodyExpr": "request",
+      "matched": true,
+      "matches": [
+        "POST /api/ai/pricing/approve (AiRecommendationController.java::approvePricing)"
+      ]
+    },
+    {
+      "serviceFile": "auth.ts",
+      "httpMethod": "POST",
+      "returnType": "AuthResponseDTO",
+      "rawUrlExpr": "`${this.apiUrl}/auth/login`",
+      "resolvedUrl": "/api/auth/login",
+      "pathPart": "/api/auth/login",
+      "rawBodyExpr": "credentials",
+      "matched": true,
+      "matches": [
+        "POST /api/auth/login (AuthController.java::login)"
+      ]
+    },
+    {
+      "serviceFile": "auth.ts",
+      "httpMethod": "POST",
+      "returnType": "UserResponseDTO",
+      "rawUrlExpr": "`${this.apiUrl}/users`",
+      "resolvedUrl": "/api/users",
+      "pathPart": "/api/users",
+      "rawBodyExpr": "user",
+      "matched": true,
+      "matches": [
+        "POST /api/users (UserController.java::createUser)"
+      ]
+    },
+    {
+      "serviceFile": "booking.ts",
+      "httpMethod": "POST",
+      "returnType": "BookingResponseDTO",
+      "rawUrlExpr": "this.apiUrl",
+      "resolvedUrl": "/api/bookings",
+      "pathPart": "/api/bookings",
+      "rawBodyExpr": "payload",
+      "matched": true,
+      "matches": [
+        "POST /api/bookings (BookingController.java::createBooking)"
+      ]
+    },
+    {
+      "serviceFile": "booking.ts",
+      "httpMethod": "GET",
+      "returnType": "BookingResponseDTO",
+      "rawUrlExpr": "`${this.apiUrl}/${bookingId}`",
+      "resolvedUrl": "/api/bookings/${bookingId}",
+      "pathPart": "/api/bookings/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/bookings/{bookingId} (BookingController.java::getBookingById)"
+      ]
+    },
+    {
+      "serviceFile": "booking.ts",
+      "httpMethod": "GET",
+      "returnType": "BookingResponseDTO[]",
+      "rawUrlExpr": "`${this.apiUrl}/player/${playerId}`",
+      "resolvedUrl": "/api/bookings/player/${playerId}",
+      "pathPart": "/api/bookings/player/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/bookings/player/{playerId} (BookingController.java::getBookingsByPlayer)"
+      ]
+    },
+    {
+      "serviceFile": "booking.ts",
+      "httpMethod": "GET",
+      "returnType": "BookingResponseDTO[]",
+      "rawUrlExpr": "this.apiUrl",
+      "resolvedUrl": "/api/bookings",
+      "pathPart": "/api/bookings",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/bookings (BookingController.java::getAllBookings)"
+      ]
+    },
+    {
+      "serviceFile": "booking.ts",
+      "httpMethod": "PATCH",
+      "returnType": "CancellationResponseDTO",
+      "rawUrlExpr": "`${this.apiUrl}/${bookingId}/cancel`",
+      "resolvedUrl": "/api/bookings/${bookingId}/cancel",
+      "pathPart": "/api/bookings/PARAM_VAL/cancel",
+      "rawBodyExpr": "requestDTO",
+      "matched": true,
+      "matches": [
+        "PATCH /api/bookings/{bookingId}/cancel (BookingController.java::cancelBooking)"
+      ]
+    },
+    {
+      "serviceFile": "booking.ts",
+      "httpMethod": "POST",
+      "returnType": "BookingResponseDTO",
+      "rawUrlExpr": "`${this.apiUrl}/${bookingId}/reschedule`",
+      "resolvedUrl": "/api/bookings/${bookingId}/reschedule",
+      "pathPart": "/api/bookings/PARAM_VAL/reschedule",
+      "rawBodyExpr": "requestDTO",
+      "matched": true,
+      "matches": [
+        "POST /api/bookings/{bookingId}/reschedule (BookingController.java::rescheduleBooking)"
+      ]
+    },
+    {
+      "serviceFile": "booking.ts",
+      "httpMethod": "POST",
+      "returnType": "BookingResponseDTO",
+      "rawUrlExpr": "`${this.apiUrl}/${bookingId}/complete`",
+      "resolvedUrl": "/api/bookings/${bookingId}/complete",
+      "pathPart": "/api/bookings/PARAM_VAL/complete",
+      "rawBodyExpr": "{}",
+      "matched": true,
+      "matches": [
+        "POST /api/bookings/{bookingId}/complete (BookingController.java::completeBooking)"
+      ]
+    },
+    {
+      "serviceFile": "booking.ts",
+      "httpMethod": "POST",
+      "returnType": "BookingResponseDTO",
+      "rawUrlExpr": "`${this.apiUrl}/${bookingId}/no-show`",
+      "resolvedUrl": "/api/bookings/${bookingId}/no-show",
+      "pathPart": "/api/bookings/PARAM_VAL/no-show",
+      "rawBodyExpr": "{}",
+      "matched": true,
+      "matches": [
+        "POST /api/bookings/{bookingId}/no-show (BookingController.java::noShowBooking)"
+      ]
+    },
+    {
+      "serviceFile": "coach\\coach.ts",
+      "httpMethod": "POST",
+      "returnType": "CoachResponseDTO",
+      "rawUrlExpr": "this.coachesUrl",
+      "resolvedUrl": "/api/coaches",
+      "pathPart": "/api/coaches",
+      "rawBodyExpr": "requestDTO",
+      "matched": true,
+      "matches": [
+        "POST /api/coaches (CoachController.java::createCoach)"
+      ]
+    },
+    {
+      "serviceFile": "coach\\coach.ts",
+      "httpMethod": "GET",
+      "returnType": "CoachResponseDTO[]",
+      "rawUrlExpr": "this.coachesUrl",
+      "resolvedUrl": "/api/coaches",
+      "pathPart": "/api/coaches",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/coaches (CoachController.java::getAllCoaches)"
+      ]
+    },
+    {
+      "serviceFile": "coach\\coach.ts",
+      "httpMethod": "GET",
+      "returnType": "CoachResponseDTO",
+      "rawUrlExpr": "`${this.coachesUrl}/${coachId}`",
+      "resolvedUrl": "/api/coaches/${coachId}",
+      "pathPart": "/api/coaches/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/coaches/{coachId} (CoachController.java::getCoachById)"
+      ]
+    },
+    {
+      "serviceFile": "coach\\coach.ts",
+      "httpMethod": "GET",
+      "returnType": "CoachResponseDTO",
+      "rawUrlExpr": "`${this.coachesUrl}/user/${userId}`",
+      "resolvedUrl": "/api/coaches/user/${userId}",
+      "pathPart": "/api/coaches/user/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/coaches/user/{userId} (CoachController.java::getCoachByUserId)"
+      ]
+    },
+    {
+      "serviceFile": "coach\\coach.ts",
+      "httpMethod": "GET",
+      "returnType": "CoachResponseDTO[]",
+      "rawUrlExpr": "`${this.coachesUrl}/turf-sport/${turfSportId}`",
+      "resolvedUrl": "/api/coaches/turf-sport/${turfSportId}",
+      "pathPart": "/api/coaches/turf-sport/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/coaches/turf-sport/{turfSportId} (CoachController.java::getCoachesByTurfSport)"
+      ]
+    },
+    {
+      "serviceFile": "coach\\coach.ts",
+      "httpMethod": "PUT",
+      "returnType": "CoachResponseDTO",
+      "rawUrlExpr": "`${this.coachesUrl}/${coachId}`",
+      "resolvedUrl": "/api/coaches/${coachId}",
+      "pathPart": "/api/coaches/PARAM_VAL",
+      "rawBodyExpr": "requestDTO",
+      "matched": true,
+      "matches": [
+        "PUT /api/coaches/{coachId} (CoachController.java::updateCoach)"
+      ]
+    },
+    {
+      "serviceFile": "coach\\coach.ts",
+      "httpMethod": "PATCH",
+      "returnType": "void",
+      "rawUrlExpr": "`${this.coachesUrl}/${coachId}/deactivate`",
+      "resolvedUrl": "/api/coaches/${coachId}/deactivate",
+      "pathPart": "/api/coaches/PARAM_VAL/deactivate",
+      "rawBodyExpr": "{}",
+      "matched": true,
+      "matches": [
+        "PATCH /api/coaches/{coachId}/deactivate (CoachController.java::deactivateCoach)"
+      ]
+    },
+    {
+      "serviceFile": "coach\\coach.ts",
+      "httpMethod": "POST",
+      "returnType": "CoachingClassResponseDTO",
+      "rawUrlExpr": "this.classesUrl",
+      "resolvedUrl": "/api/coaching-classes",
+      "pathPart": "/api/coaching-classes",
+      "rawBodyExpr": "requestDTO",
+      "matched": true,
+      "matches": [
+        "POST /api/coaching-classes (CoachingClassController.java::createCoachingClass)"
+      ]
+    },
+    {
+      "serviceFile": "coach\\coach.ts",
+      "httpMethod": "GET",
+      "returnType": "CoachingClassResponseDTO[]",
+      "rawUrlExpr": "this.classesUrl",
+      "resolvedUrl": "/api/coaching-classes",
+      "pathPart": "/api/coaching-classes",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/coaching-classes (CoachingClassController.java::getAllCoachingClasses)"
+      ]
+    },
+    {
+      "serviceFile": "coach\\coach.ts",
+      "httpMethod": "GET",
+      "returnType": "CoachingClassResponseDTO",
+      "rawUrlExpr": "`${this.classesUrl}/${coachingClassId}`",
+      "resolvedUrl": "/api/coaching-classes/${coachingClassId}",
+      "pathPart": "/api/coaching-classes/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/coaching-classes/{coachingClassId} (CoachingClassController.java::getCoachingClassById)"
+      ]
+    },
+    {
+      "serviceFile": "coach\\coach.ts",
+      "httpMethod": "GET",
+      "returnType": "CoachingClassResponseDTO[]",
+      "rawUrlExpr": "`${this.classesUrl}/coach/${coachId}`",
+      "resolvedUrl": "/api/coaching-classes/coach/${coachId}",
+      "pathPart": "/api/coaching-classes/coach/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/coaching-classes/coach/{coachId} (CoachingClassController.java::getCoachingClassesByCoach)"
+      ]
+    },
+    {
+      "serviceFile": "coach\\coach.ts",
+      "httpMethod": "GET",
+      "returnType": "CoachingClassResponseDTO[]",
+      "rawUrlExpr": "`${this.classesUrl}/turf-sport/${turfSportId}`",
+      "resolvedUrl": "/api/coaching-classes/turf-sport/${turfSportId}",
+      "pathPart": "/api/coaching-classes/turf-sport/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/coaching-classes/turf-sport/{turfSportId} (CoachingClassController.java::getCoachingClassesByTurfSport)"
+      ]
+    },
+    {
+      "serviceFile": "coach\\coach.ts",
+      "httpMethod": "PUT",
+      "returnType": "CoachingClassResponseDTO",
+      "rawUrlExpr": "`${this.classesUrl}/${coachingClassId}`",
+      "resolvedUrl": "/api/coaching-classes/${coachingClassId}",
+      "pathPart": "/api/coaching-classes/PARAM_VAL",
+      "rawBodyExpr": "requestDTO",
+      "matched": true,
+      "matches": [
+        "PUT /api/coaching-classes/{coachingClassId} (CoachingClassController.java::updateCoachingClass)"
+      ]
+    },
+    {
+      "serviceFile": "coach\\coach.ts",
+      "httpMethod": "PATCH",
+      "returnType": "void",
+      "rawUrlExpr": "`${this.classesUrl}/${coachingClassId}/deactivate`",
+      "resolvedUrl": "/api/coaching-classes/${coachingClassId}/deactivate",
+      "pathPart": "/api/coaching-classes/PARAM_VAL/deactivate",
+      "rawBodyExpr": "{}",
+      "matched": true,
+      "matches": [
+        "PATCH /api/coaching-classes/{coachingClassId}/deactivate (CoachingClassController.java::deactivateCoachingClass)"
+      ]
+    },
+    {
+      "serviceFile": "coach\\coach.ts",
+      "httpMethod": "PATCH",
+      "returnType": "void",
+      "rawUrlExpr": "`${this.classesUrl}/${coachingClassId}/activate`",
+      "resolvedUrl": "/api/coaching-classes/${coachingClassId}/activate",
+      "pathPart": "/api/coaching-classes/PARAM_VAL/activate",
+      "rawBodyExpr": "{}",
+      "matched": true,
+      "matches": [
+        "PATCH /api/coaching-classes/{coachingClassId}/activate (CoachingClassController.java::activateCoachingClass)"
+      ]
+    },
+    {
+      "serviceFile": "coach\\coach.ts",
+      "httpMethod": "GET",
+      "returnType": "CoachingClassResponseDTO[]",
+      "rawUrlExpr": "`${this.classesUrl}/search`",
+      "resolvedUrl": "/api/coaching-classes/search",
+      "pathPart": "/api/coaching-classes/search",
+      "rawBodyExpr": "{\n      params: { name }\n    }",
+      "matched": true,
+      "matches": [
+        "GET /api/coaching-classes/{coachingClassId} (CoachingClassController.java::getCoachingClassById)",
+        "GET /api/coaching-classes/search (CoachingClassController.java::searchCoachingClassesByName)"
+      ]
+    },
+    {
+      "serviceFile": "coach\\coach.ts",
+      "httpMethod": "GET",
+      "returnType": "CoachingClassResponseDTO[]",
+      "rawUrlExpr": "`${this.classesUrl}/search/coach`",
+      "resolvedUrl": "/api/coaching-classes/search/coach",
+      "pathPart": "/api/coaching-classes/search/coach",
+      "rawBodyExpr": "{\n      params: { name }\n    }",
+      "matched": true,
+      "matches": [
+        "GET /api/coaching-classes/search/coach (CoachingClassController.java::searchCoachingClassesByCoachName)"
+      ]
+    },
+    {
+      "serviceFile": "coach\\coach.ts",
+      "httpMethod": "GET",
+      "returnType": "CoachingClassResponseDTO[]",
+      "rawUrlExpr": "`${this.classesUrl}/search/turf`",
+      "resolvedUrl": "/api/coaching-classes/search/turf",
+      "pathPart": "/api/coaching-classes/search/turf",
+      "rawBodyExpr": "{\n      params: { name }\n    }",
+      "matched": true,
+      "matches": [
+        "GET /api/coaching-classes/search/turf (CoachingClassController.java::searchCoachingClassesByTurfName)"
+      ]
+    },
+    {
+      "serviceFile": "coach\\coach.ts",
+      "httpMethod": "POST",
+      "returnType": "CoachingClassRegistrationResponseDTO",
+      "rawUrlExpr": "this.registrationsUrl",
+      "resolvedUrl": "/api/coaching-class-registrations",
+      "pathPart": "/api/coaching-class-registrations",
+      "rawBodyExpr": "requestDTO",
+      "matched": true,
+      "matches": [
+        "POST /api/coaching-class-registrations (CoachingClassRegistrationController.java::createRegistration)"
+      ]
+    },
+    {
+      "serviceFile": "coach\\coach.ts",
+      "httpMethod": "GET",
+      "returnType": "CoachingClassRegistrationResponseDTO[]",
+      "rawUrlExpr": "this.registrationsUrl",
+      "resolvedUrl": "/api/coaching-class-registrations",
+      "pathPart": "/api/coaching-class-registrations",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/coaching-class-registrations (CoachingClassRegistrationController.java::getAllRegistrations)"
+      ]
+    },
+    {
+      "serviceFile": "coach\\coach.ts",
+      "httpMethod": "GET",
+      "returnType": "CoachingClassRegistrationResponseDTO",
+      "rawUrlExpr": "`${this.registrationsUrl}/${registrationId}`",
+      "resolvedUrl": "/api/coaching-class-registrations/${registrationId}",
+      "pathPart": "/api/coaching-class-registrations/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/coaching-class-registrations/{registrationId} (CoachingClassRegistrationController.java::getRegistrationById)"
+      ]
+    },
+    {
+      "serviceFile": "coach\\coach.ts",
+      "httpMethod": "GET",
+      "returnType": "CoachingClassRegistrationResponseDTO[]",
+      "rawUrlExpr": "`${this.registrationsUrl}/player/${playerId}`",
+      "resolvedUrl": "/api/coaching-class-registrations/player/${playerId}",
+      "pathPart": "/api/coaching-class-registrations/player/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/coaching-class-registrations/player/{playerId} (CoachingClassRegistrationController.java::getByPlayer)"
+      ]
+    },
+    {
+      "serviceFile": "coach\\coach.ts",
+      "httpMethod": "GET",
+      "returnType": "CoachingClassRegistrationResponseDTO[]",
+      "rawUrlExpr": "`${this.registrationsUrl}/coaching-class/${coachingClassId}`",
+      "resolvedUrl": "/api/coaching-class-registrations/coaching-class/${coachingClassId}",
+      "pathPart": "/api/coaching-class-registrations/coaching-class/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/coaching-class-registrations/coaching-class/{coachingClassId} (CoachingClassRegistrationController.java::getByCoachingClass)"
+      ]
+    },
+    {
+      "serviceFile": "coach\\coach.ts",
+      "httpMethod": "GET",
+      "returnType": "CoachingClassRegistrationResponseDTO[]",
+      "rawUrlExpr": "`${this.registrationsUrl}/search/coaching-class`",
+      "resolvedUrl": "/api/coaching-class-registrations/search/coaching-class",
+      "pathPart": "/api/coaching-class-registrations/search/coaching-class",
+      "rawBodyExpr": "{\n      params: { name }\n    }",
+      "matched": true,
+      "matches": [
+        "GET /api/coaching-class-registrations/search/coaching-class (CoachingClassRegistrationController.java::searchByCoachingClassName)"
+      ]
+    },
+    {
+      "serviceFile": "coach\\coach.ts",
+      "httpMethod": "GET",
+      "returnType": "CoachingClassRegistrationResponseDTO[]",
+      "rawUrlExpr": "`${this.registrationsUrl}/search/player`",
+      "resolvedUrl": "/api/coaching-class-registrations/search/player",
+      "pathPart": "/api/coaching-class-registrations/search/player",
+      "rawBodyExpr": "{\n      params: { name }\n    }",
+      "matched": true,
+      "matches": [
+        "GET /api/coaching-class-registrations/search/player (CoachingClassRegistrationController.java::searchByPlayerName)"
+      ]
+    },
+    {
+      "serviceFile": "coach\\coach.ts",
+      "httpMethod": "PUT",
+      "returnType": "CoachingClassRegistrationResponseDTO",
+      "rawUrlExpr": "`${this.registrationsUrl}/${registrationId}`",
+      "resolvedUrl": "/api/coaching-class-registrations/${registrationId}",
+      "pathPart": "/api/coaching-class-registrations/PARAM_VAL",
+      "rawBodyExpr": "requestDTO",
+      "matched": true,
+      "matches": [
+        "PUT /api/coaching-class-registrations/{registrationId} (CoachingClassRegistrationController.java::updateRegistration)"
+      ]
+    },
+    {
+      "serviceFile": "coach\\coach.ts",
+      "httpMethod": "PATCH",
+      "returnType": "void",
+      "rawUrlExpr": "`${this.registrationsUrl}/${registrationId}/deactivate`",
+      "resolvedUrl": "/api/coaching-class-registrations/${registrationId}/deactivate",
+      "pathPart": "/api/coaching-class-registrations/PARAM_VAL/deactivate",
+      "rawBodyExpr": "{}",
+      "matched": true,
+      "matches": [
+        "PATCH /api/coaching-class-registrations/{registrationId}/deactivate (CoachingClassRegistrationController.java::deactivateRegistration)"
+      ]
+    },
+    {
+      "serviceFile": "facility.ts",
+      "httpMethod": "GET",
+      "returnType": "FacilityResponseDTO[]",
+      "rawUrlExpr": "this.apiUrl",
+      "resolvedUrl": "/api/facilities",
+      "pathPart": "/api/facilities",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/facilities (FacilityController.java::getAllFacilities)"
+      ]
+    },
+    {
+      "serviceFile": "facility.ts",
+      "httpMethod": "GET",
+      "returnType": "FacilityResponseDTO",
+      "rawUrlExpr": "`${this.apiUrl}/${id}`",
+      "resolvedUrl": "/api/facilities/${id}",
+      "pathPart": "/api/facilities/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/facilities/{facilityId} (FacilityController.java::getFacilityById)"
+      ]
+    },
+    {
+      "serviceFile": "facility.ts",
+      "httpMethod": "GET",
+      "returnType": "FacilityResponseDTO[]",
+      "rawUrlExpr": "`${this.apiUrl}/pending`",
+      "resolvedUrl": "/api/facilities/pending",
+      "pathPart": "/api/facilities/pending",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/facilities/pending (FacilityController.java::getPendingFacilities)",
+        "GET /api/facilities/{facilityId} (FacilityController.java::getFacilityById)"
+      ]
+    },
+    {
+      "serviceFile": "facility.ts",
+      "httpMethod": "PATCH",
+      "returnType": "FacilityResponseDTO",
+      "rawUrlExpr": "`${this.apiUrl}/${id}/approve`",
+      "resolvedUrl": "/api/facilities/${id}/approve",
+      "pathPart": "/api/facilities/PARAM_VAL/approve",
+      "rawBodyExpr": "{}",
+      "matched": true,
+      "matches": [
+        "PATCH /api/facilities/{facilityId}/approve (FacilityController.java::approveFacility)"
+      ]
+    },
+    {
+      "serviceFile": "facility.ts",
+      "httpMethod": "PATCH",
+      "returnType": "FacilityResponseDTO",
+      "rawUrlExpr": "`${this.apiUrl}/${id}/reject`",
+      "resolvedUrl": "/api/facilities/${id}/reject",
+      "pathPart": "/api/facilities/PARAM_VAL/reject",
+      "rawBodyExpr": "{}",
+      "matched": true,
+      "matches": [
+        "PATCH /api/facilities/{facilityId}/reject (FacilityController.java::rejectFacility)"
+      ]
+    },
+    {
+      "serviceFile": "facility.ts",
+      "httpMethod": "GET",
+      "returnType": "FacilityResponseDTO[]",
+      "rawUrlExpr": "`${this.apiUrl}/owner/${ownerId}`",
+      "resolvedUrl": "/api/facilities/owner/${ownerId}",
+      "pathPart": "/api/facilities/owner/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/facilities/owner/{ownerId} (FacilityController.java::getFacilitiesByOwnerId)"
+      ]
+    },
+    {
+      "serviceFile": "facility.ts",
+      "httpMethod": "GET",
+      "returnType": "FacilityResponseDTO[]",
+      "rawUrlExpr": "`${this.apiUrl}/manager/${managerId}`",
+      "resolvedUrl": "/api/facilities/manager/${managerId}",
+      "pathPart": "/api/facilities/manager/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/facilities/manager/{managerId} (FacilityController.java::getFacilitiesByManagerId)"
+      ]
+    },
+    {
+      "serviceFile": "facility.ts",
+      "httpMethod": "GET",
+      "returnType": "FacilityResponseDTO[]",
+      "rawUrlExpr": "`${this.apiUrl}/name/${encodeURIComponent(name",
+      "resolvedUrl": "/api/facilities/name/${encodeURIComponent(name",
+      "pathPart": "/api/facilities/name/${encodeURIComponent(name",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/facilities/name/{name} (FacilityController.java::getFacilitiesByName)"
+      ]
+    },
+    {
+      "serviceFile": "facility.ts",
+      "httpMethod": "GET",
+      "returnType": "FacilityResponseDTO[]",
+      "rawUrlExpr": "`${this.apiUrl}/city/${encodeURIComponent(city",
+      "resolvedUrl": "/api/facilities/city/${encodeURIComponent(city",
+      "pathPart": "/api/facilities/city/${encodeURIComponent(city",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/facilities/city/{city} (FacilityController.java::getFacilitiesByCity)"
+      ]
+    },
+    {
+      "serviceFile": "facility.ts",
+      "httpMethod": "GET",
+      "returnType": "FacilityResponseDTO[]",
+      "rawUrlExpr": "`${this.apiUrl}/state/${encodeURIComponent(state",
+      "resolvedUrl": "/api/facilities/state/${encodeURIComponent(state",
+      "pathPart": "/api/facilities/state/${encodeURIComponent(state",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/facilities/state/{state} (FacilityController.java::getFacilitiesByState)"
+      ]
+    },
+    {
+      "serviceFile": "facility.ts",
+      "httpMethod": "GET",
+      "returnType": "FacilityResponseDTO[]",
+      "rawUrlExpr": "`${this.apiUrl}/locality/${encodeURIComponent(locality",
+      "resolvedUrl": "/api/facilities/locality/${encodeURIComponent(locality",
+      "pathPart": "/api/facilities/locality/${encodeURIComponent(locality",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/facilities/locality/{locality} (FacilityController.java::getFacilitiesByLocality)"
+      ]
+    },
+    {
+      "serviceFile": "facility.ts",
+      "httpMethod": "POST",
+      "returnType": "FacilityResponseDTO",
+      "rawUrlExpr": "this.apiUrl",
+      "resolvedUrl": "/api/facilities",
+      "pathPart": "/api/facilities",
+      "rawBodyExpr": "facility",
+      "matched": true,
+      "matches": [
+        "POST /api/facilities (FacilityController.java::createFacility)"
+      ]
+    },
+    {
+      "serviceFile": "facility.ts",
+      "httpMethod": "PUT",
+      "returnType": "FacilityResponseDTO",
+      "rawUrlExpr": "`${this.apiUrl}/${id}`",
+      "resolvedUrl": "/api/facilities/${id}",
+      "pathPart": "/api/facilities/PARAM_VAL",
+      "rawBodyExpr": "facility",
+      "matched": true,
+      "matches": [
+        "PUT /api/facilities/{facilityId} (FacilityController.java::updateFacility)"
+      ]
+    },
+    {
+      "serviceFile": "facility.ts",
+      "httpMethod": "POST",
+      "returnType": "FacilityImageResponseDTO",
+      "rawUrlExpr": "`${this.apiUrl}/${facilityId}/images`",
+      "resolvedUrl": "/api/facilities/${facilityId}/images",
+      "pathPart": "/api/facilities/PARAM_VAL/images",
+      "rawBodyExpr": "formData",
+      "matched": true,
+      "matches": [
+        "POST /api/facilities/{facilityId}/images (FacilityImageController.java::uploadImage)"
+      ]
+    },
+    {
+      "serviceFile": "facility.ts",
+      "httpMethod": "DELETE",
+      "returnType": "void",
+      "rawUrlExpr": "`${this.apiUrl}/images/${imageId}`",
+      "resolvedUrl": "/api/facilities/images/${imageId}",
+      "pathPart": "/api/facilities/images/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "DELETE /api/facilities/images/{imageId} (FacilityImageController.java::deleteImage)"
+      ]
+    },
+    {
+      "serviceFile": "facility.ts",
+      "httpMethod": "PUT",
+      "returnType": "FacilityImageResponseDTO",
+      "rawUrlExpr": "`${this.apiUrl}/images/${imageId}/primary`",
+      "resolvedUrl": "/api/facilities/images/${imageId}/primary",
+      "pathPart": "/api/facilities/images/PARAM_VAL/primary",
+      "rawBodyExpr": "{}",
+      "matched": true,
+      "matches": [
+        "PUT /api/facilities/images/{imageId}/primary (FacilityImageController.java::setPrimaryImage)"
+      ]
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "httpMethod": "POST",
+      "returnType": "SportResponseDTO",
+      "rawUrlExpr": "this.sportsUrl",
+      "resolvedUrl": "/api/sports",
+      "pathPart": "/api/sports",
+      "rawBodyExpr": "requestDTO",
+      "matched": true,
+      "matches": [
+        "POST /api/sports (SportController.java::createSport)"
+      ]
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "httpMethod": "GET",
+      "returnType": "SportResponseDTO[]",
+      "rawUrlExpr": "this.sportsUrl",
+      "resolvedUrl": "/api/sports",
+      "pathPart": "/api/sports",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/sports (SportController.java::getAllSports)"
+      ]
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "httpMethod": "GET",
+      "returnType": "SportResponseDTO",
+      "rawUrlExpr": "`${this.sportsUrl}/${sportId}`",
+      "resolvedUrl": "/api/sports/${sportId}",
+      "pathPart": "/api/sports/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/sports/{sportId} (SportController.java::getSportById)"
+      ]
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "httpMethod": "GET",
+      "returnType": "SportResponseDTO",
+      "rawUrlExpr": "`${this.sportsUrl}/name/${name}`",
+      "resolvedUrl": "/api/sports/name/${name}",
+      "pathPart": "/api/sports/name/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/sports/name/{name} (SportController.java::getSportByName)"
+      ]
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "httpMethod": "PUT",
+      "returnType": "SportResponseDTO",
+      "rawUrlExpr": "`${this.sportsUrl}/${sportId}`",
+      "resolvedUrl": "/api/sports/${sportId}",
+      "pathPart": "/api/sports/PARAM_VAL",
+      "rawBodyExpr": "requestDTO",
+      "matched": true,
+      "matches": [
+        "PUT /api/sports/{sportId} (SportController.java::updateSport)"
+      ]
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "httpMethod": "PATCH",
+      "returnType": "void",
+      "rawUrlExpr": "`${this.sportsUrl}/${sportId}/deactivate`",
+      "resolvedUrl": "/api/sports/${sportId}/deactivate",
+      "pathPart": "/api/sports/PARAM_VAL/deactivate",
+      "rawBodyExpr": "{}",
+      "matched": true,
+      "matches": [
+        "PATCH /api/sports/{sportId}/deactivate (SportController.java::deactivateSport)"
+      ]
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "httpMethod": "POST",
+      "returnType": "TurfSportResponseDTO",
+      "rawUrlExpr": "this.turfSportsUrl",
+      "resolvedUrl": "/api/turf-sports",
+      "pathPart": "/api/turf-sports",
+      "rawBodyExpr": "requestDTO",
+      "matched": true,
+      "matches": [
+        "POST /api/turf-sports (TurfSportController.java::createTurfSport)"
+      ]
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "httpMethod": "GET",
+      "returnType": "TurfSportResponseDTO[]",
+      "rawUrlExpr": "this.turfSportsUrl",
+      "resolvedUrl": "/api/turf-sports",
+      "pathPart": "/api/turf-sports",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/turf-sports (TurfSportController.java::getAllTurfSports)"
+      ]
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "httpMethod": "GET",
+      "returnType": "TurfSportResponseDTO",
+      "rawUrlExpr": "`${this.turfSportsUrl}/${turfSportId}`",
+      "resolvedUrl": "/api/turf-sports/${turfSportId}",
+      "pathPart": "/api/turf-sports/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/turf-sports/{turfSportId} (TurfSportController.java::getTurfSportById)"
+      ]
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "httpMethod": "GET",
+      "returnType": "TurfSportResponseDTO[]",
+      "rawUrlExpr": "`${this.turfSportsUrl}/facility/${facilityId}`",
+      "resolvedUrl": "/api/turf-sports/facility/${facilityId}",
+      "pathPart": "/api/turf-sports/facility/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/turf-sports/facility/{facilityId} (TurfSportController.java::getTurfSportsByFacilityId)"
+      ]
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "httpMethod": "GET",
+      "returnType": "TurfSportResponseDTO[]",
+      "rawUrlExpr": "`${this.turfSportsUrl}/sport/${sportId}`",
+      "resolvedUrl": "/api/turf-sports/sport/${sportId}",
+      "pathPart": "/api/turf-sports/sport/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/turf-sports/sport/{sportId} (TurfSportController.java::getTurfSportsBySportId)"
+      ]
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "httpMethod": "PUT",
+      "returnType": "TurfSportResponseDTO",
+      "rawUrlExpr": "`${this.turfSportsUrl}/${turfSportId}`",
+      "resolvedUrl": "/api/turf-sports/${turfSportId}",
+      "pathPart": "/api/turf-sports/PARAM_VAL",
+      "rawBodyExpr": "requestDTO",
+      "matched": true,
+      "matches": [
+        "PUT /api/turf-sports/{turfSportId} (TurfSportController.java::updateTurfSport)"
+      ]
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "httpMethod": "PATCH",
+      "returnType": "void",
+      "rawUrlExpr": "`${this.turfSportsUrl}/${turfSportId}/deactivate`",
+      "resolvedUrl": "/api/turf-sports/${turfSportId}/deactivate",
+      "pathPart": "/api/turf-sports/PARAM_VAL/deactivate",
+      "rawBodyExpr": "{}",
+      "matched": true,
+      "matches": [
+        "PATCH /api/turf-sports/{turfSportId}/deactivate (TurfSportController.java::deactivateTurfSport)"
+      ]
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "httpMethod": "POST",
+      "returnType": "AmenityResponseDTO",
+      "rawUrlExpr": "this.amenitiesUrl",
+      "resolvedUrl": "/api/amenities",
+      "pathPart": "/api/amenities",
+      "rawBodyExpr": "requestDTO",
+      "matched": true,
+      "matches": [
+        "POST /api/amenities (AmenityController.java::createAmenity)"
+      ]
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "httpMethod": "GET",
+      "returnType": "AmenityResponseDTO[]",
+      "rawUrlExpr": "this.amenitiesUrl",
+      "resolvedUrl": "/api/amenities",
+      "pathPart": "/api/amenities",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/amenities (AmenityController.java::getAllAmenities)"
+      ]
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "httpMethod": "GET",
+      "returnType": "AmenityResponseDTO",
+      "rawUrlExpr": "`${this.amenitiesUrl}/${amenityId}`",
+      "resolvedUrl": "/api/amenities/${amenityId}",
+      "pathPart": "/api/amenities/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/amenities/{amenityId} (AmenityController.java::getAmenityById)"
+      ]
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "httpMethod": "GET",
+      "returnType": "AmenityResponseDTO",
+      "rawUrlExpr": "`${this.amenitiesUrl}/name/${name}`",
+      "resolvedUrl": "/api/amenities/name/${name}",
+      "pathPart": "/api/amenities/name/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/amenities/name/{name} (AmenityController.java::getAmenityByName)"
+      ]
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "httpMethod": "PUT",
+      "returnType": "AmenityResponseDTO",
+      "rawUrlExpr": "`${this.amenitiesUrl}/${amenityId}`",
+      "resolvedUrl": "/api/amenities/${amenityId}",
+      "pathPart": "/api/amenities/PARAM_VAL",
+      "rawBodyExpr": "requestDTO",
+      "matched": true,
+      "matches": [
+        "PUT /api/amenities/{amenityId} (AmenityController.java::updateAmenity)"
+      ]
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "httpMethod": "PATCH",
+      "returnType": "void",
+      "rawUrlExpr": "`${this.amenitiesUrl}/${amenityId}/deactivate`",
+      "resolvedUrl": "/api/amenities/${amenityId}/deactivate",
+      "pathPart": "/api/amenities/PARAM_VAL/deactivate",
+      "rawBodyExpr": "{}",
+      "matched": true,
+      "matches": [
+        "PATCH /api/amenities/{amenityId}/deactivate (AmenityController.java::deactivateAmenity)"
+      ]
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "httpMethod": "POST",
+      "returnType": "TurfAmenityResponseDTO",
+      "rawUrlExpr": "this.turfAmenitiesUrl",
+      "resolvedUrl": "/api/turf-amenities",
+      "pathPart": "/api/turf-amenities",
+      "rawBodyExpr": "requestDTO",
+      "matched": true,
+      "matches": [
+        "POST /api/turf-amenities (TurfAmenityController.java::createTurfAmenity)"
+      ]
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "httpMethod": "GET",
+      "returnType": "TurfAmenityResponseDTO[]",
+      "rawUrlExpr": "this.turfAmenitiesUrl",
+      "resolvedUrl": "/api/turf-amenities",
+      "pathPart": "/api/turf-amenities",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/turf-amenities (TurfAmenityController.java::getAllTurfAmenities)"
+      ]
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "httpMethod": "GET",
+      "returnType": "TurfAmenityResponseDTO",
+      "rawUrlExpr": "`${this.turfAmenitiesUrl}/${turfAmenityId}`",
+      "resolvedUrl": "/api/turf-amenities/${turfAmenityId}",
+      "pathPart": "/api/turf-amenities/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/turf-amenities/{turfAmenityId} (TurfAmenityController.java::getTurfAmenityById)"
+      ]
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "httpMethod": "GET",
+      "returnType": "TurfAmenityResponseDTO[]",
+      "rawUrlExpr": "`${this.turfAmenitiesUrl}/facility/${facilityId}`",
+      "resolvedUrl": "/api/turf-amenities/facility/${facilityId}",
+      "pathPart": "/api/turf-amenities/facility/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/turf-amenities/facility/{facilityId} (TurfAmenityController.java::getTurfAmenitiesByFacilityId)"
+      ]
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "httpMethod": "GET",
+      "returnType": "TurfAmenityResponseDTO[]",
+      "rawUrlExpr": "`${this.turfAmenitiesUrl}/amenity/${amenityId}`",
+      "resolvedUrl": "/api/turf-amenities/amenity/${amenityId}",
+      "pathPart": "/api/turf-amenities/amenity/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/turf-amenities/amenity/{amenityId} (TurfAmenityController.java::getTurfAmenitiesByAmenityId)"
+      ]
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "httpMethod": "PUT",
+      "returnType": "TurfAmenityResponseDTO",
+      "rawUrlExpr": "`${this.turfAmenitiesUrl}/${turfAmenityId}`",
+      "resolvedUrl": "/api/turf-amenities/${turfAmenityId}",
+      "pathPart": "/api/turf-amenities/PARAM_VAL",
+      "rawBodyExpr": "requestDTO",
+      "matched": true,
+      "matches": [
+        "PUT /api/turf-amenities/{turfAmenityId} (TurfAmenityController.java::updateTurfAmenity)"
+      ]
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "httpMethod": "PATCH",
+      "returnType": "void",
+      "rawUrlExpr": "`${this.turfAmenitiesUrl}/${turfAmenityId}/deactivate`",
+      "resolvedUrl": "/api/turf-amenities/${turfAmenityId}/deactivate",
+      "pathPart": "/api/turf-amenities/PARAM_VAL/deactivate",
+      "rawBodyExpr": "{}",
+      "matched": true,
+      "matches": [
+        "PATCH /api/turf-amenities/{turfAmenityId}/deactivate (TurfAmenityController.java::deactivateTurfAmenity)"
+      ]
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "httpMethod": "POST",
+      "returnType": "UserRoleResponseDTO",
+      "rawUrlExpr": "this.userRolesUrl",
+      "resolvedUrl": "/api/user-roles",
+      "pathPart": "/api/user-roles",
+      "rawBodyExpr": "requestDTO",
+      "matched": true,
+      "matches": [
+        "POST /api/user-roles (UserRoleController.java::assignRole)"
+      ]
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "httpMethod": "GET",
+      "returnType": "UserRoleResponseDTO[]",
+      "rawUrlExpr": "this.userRolesUrl",
+      "resolvedUrl": "/api/user-roles",
+      "pathPart": "/api/user-roles",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/user-roles (UserRoleController.java::getAllUserRoles)"
+      ]
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "httpMethod": "GET",
+      "returnType": "UserRoleResponseDTO",
+      "rawUrlExpr": "`${this.userRolesUrl}/${userRoleId}`",
+      "resolvedUrl": "/api/user-roles/${userRoleId}",
+      "pathPart": "/api/user-roles/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/user-roles/{userRoleId} (UserRoleController.java::getUserRoleById)"
+      ]
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "httpMethod": "GET",
+      "returnType": "UserRoleResponseDTO[]",
+      "rawUrlExpr": "`${this.userRolesUrl}/user/${userId}`",
+      "resolvedUrl": "/api/user-roles/user/${userId}",
+      "pathPart": "/api/user-roles/user/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/user-roles/user/{userId} (UserRoleController.java::getRolesByUserId)"
+      ]
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "httpMethod": "DELETE",
+      "returnType": "void",
+      "rawUrlExpr": "`${this.userRolesUrl}/${userRoleId}`",
+      "resolvedUrl": "/api/user-roles/${userRoleId}",
+      "pathPart": "/api/user-roles/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "DELETE /api/user-roles/{userRoleId} (UserRoleController.java::removeRole)"
+      ]
+    },
+    {
+      "serviceFile": "master-data.ts",
+      "httpMethod": "GET",
+      "returnType": "UserRoleResponseDTO[]",
+      "rawUrlExpr": "`${this.userRolesUrl}/user/name/${name}`",
+      "resolvedUrl": "/api/user-roles/user/name/${name}",
+      "pathPart": "/api/user-roles/user/name/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/user-roles/user/name/{name} (UserRoleController.java::getRolesByUserName)"
+      ]
+    },
+    {
+      "serviceFile": "notification.ts",
+      "httpMethod": "POST",
+      "returnType": "NotificationResponseDTO",
+      "rawUrlExpr": "this.notificationsUrl",
+      "resolvedUrl": "/api/notifications",
+      "pathPart": "/api/notifications",
+      "rawBodyExpr": "requestDTO",
+      "matched": true,
+      "matches": [
+        "POST /api/notifications (NotificationController.java::createNotification)"
+      ]
+    },
+    {
+      "serviceFile": "notification.ts",
+      "httpMethod": "GET",
+      "returnType": "NotificationResponseDTO[]",
+      "rawUrlExpr": "this.notificationsUrl",
+      "resolvedUrl": "/api/notifications",
+      "pathPart": "/api/notifications",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/notifications (NotificationController.java::getAllNotifications)"
+      ]
+    },
+    {
+      "serviceFile": "notification.ts",
+      "httpMethod": "GET",
+      "returnType": "NotificationResponseDTO[]",
+      "rawUrlExpr": "`${this.notificationsUrl}/user/${userId}`",
+      "resolvedUrl": "/api/notifications/user/${userId}",
+      "pathPart": "/api/notifications/user/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/notifications/user/{userId} (NotificationController.java::getNotificationsByUser)"
+      ]
+    },
+    {
+      "serviceFile": "notification.ts",
+      "httpMethod": "GET",
+      "returnType": "NotificationResponseDTO[]",
+      "rawUrlExpr": "`${this.notificationsUrl}/user/${userId}/unread`",
+      "resolvedUrl": "/api/notifications/user/${userId}/unread",
+      "pathPart": "/api/notifications/user/PARAM_VAL/unread",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/notifications/user/{userId}/unread (NotificationController.java::getUnreadNotificationsByUser)"
+      ]
+    },
+    {
+      "serviceFile": "notification.ts",
+      "httpMethod": "GET",
+      "returnType": "NotificationResponseDTO",
+      "rawUrlExpr": "`${this.notificationsUrl}/${notificationId}`",
+      "resolvedUrl": "/api/notifications/${notificationId}",
+      "pathPart": "/api/notifications/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/notifications/{notificationId} (NotificationController.java::getNotificationById)"
+      ]
+    },
+    {
+      "serviceFile": "notification.ts",
+      "httpMethod": "PATCH",
+      "returnType": "NotificationResponseDTO",
+      "rawUrlExpr": "`${this.notificationsUrl}/${notificationId}/read`",
+      "resolvedUrl": "/api/notifications/${notificationId}/read",
+      "pathPart": "/api/notifications/PARAM_VAL/read",
+      "rawBodyExpr": "{}",
+      "matched": true,
+      "matches": [
+        "PATCH /api/notifications/{notificationId}/read (NotificationController.java::markNotificationAsRead)"
+      ]
+    },
+    {
+      "serviceFile": "notification.ts",
+      "httpMethod": "PATCH",
+      "returnType": "NotificationResponseDTO",
+      "rawUrlExpr": "`${this.notificationsUrl}/${notificationId}/unread`",
+      "resolvedUrl": "/api/notifications/${notificationId}/unread",
+      "pathPart": "/api/notifications/PARAM_VAL/unread",
+      "rawBodyExpr": "{}",
+      "matched": true,
+      "matches": [
+        "PATCH /api/notifications/{notificationId}/unread (NotificationController.java::markNotificationAsUnread)"
+      ]
+    },
+    {
+      "serviceFile": "notification.ts",
+      "httpMethod": "POST",
+      "returnType": "NotificationRequestResponseDTO",
+      "rawUrlExpr": "`${this.notificationRequestsUrl}/player-invitation`",
+      "resolvedUrl": "/api/notification-requests/player-invitation",
+      "pathPart": "/api/notification-requests/player-invitation",
+      "rawBodyExpr": "requestDTO",
+      "matched": true,
+      "matches": [
+        "POST /api/notification-requests/player-invitation (NotificationRequestController.java::createPlayerInvitation)"
+      ]
+    },
+    {
+      "serviceFile": "notification.ts",
+      "httpMethod": "GET",
+      "returnType": "NotificationRequestResponseDTO[]",
+      "rawUrlExpr": "this.notificationRequestsUrl",
+      "resolvedUrl": "/api/notification-requests",
+      "pathPart": "/api/notification-requests",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/notification-requests (NotificationRequestController.java::getAllRequests)"
+      ]
+    },
+    {
+      "serviceFile": "notification.ts",
+      "httpMethod": "GET",
+      "returnType": "NotificationRequestResponseDTO",
+      "rawUrlExpr": "`${this.notificationRequestsUrl}/${notificationRequestId}`",
+      "resolvedUrl": "/api/notification-requests/${notificationRequestId}",
+      "pathPart": "/api/notification-requests/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/notification-requests/{notificationRequestId} (NotificationRequestController.java::getRequestById)"
+      ]
+    },
+    {
+      "serviceFile": "notification.ts",
+      "httpMethod": "GET",
+      "returnType": "NotificationRequestResponseDTO[]",
+      "rawUrlExpr": "`${this.notificationRequestsUrl}/user/${userId}`",
+      "resolvedUrl": "/api/notification-requests/user/${userId}",
+      "pathPart": "/api/notification-requests/user/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/notification-requests/user/{userId} (NotificationRequestController.java::getRequestsByUser)"
+      ]
+    },
+    {
+      "serviceFile": "notification.ts",
+      "httpMethod": "GET",
+      "returnType": "NotificationRequestResponseDTO[]",
+      "rawUrlExpr": "`${this.notificationRequestsUrl}/user/${userId}/pending`",
+      "resolvedUrl": "/api/notification-requests/user/${userId}/pending",
+      "pathPart": "/api/notification-requests/user/PARAM_VAL/pending",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/notification-requests/user/{userId}/pending (NotificationRequestController.java::getPendingRequestsByUser)"
+      ]
+    },
+    {
+      "serviceFile": "notification.ts",
+      "httpMethod": "PATCH",
+      "returnType": "NotificationRequestResponseDTO",
+      "rawUrlExpr": "`${this.notificationRequestsUrl}/${notificationRequestId}/accept-player`",
+      "resolvedUrl": "/api/notification-requests/${notificationRequestId}/accept-player",
+      "pathPart": "/api/notification-requests/PARAM_VAL/accept-player",
+      "rawBodyExpr": "{}",
+      "matched": true,
+      "matches": [
+        "PATCH /api/notification-requests/{notificationRequestId}/accept-player (NotificationRequestController.java::acceptPlayerInvitation)"
+      ]
+    },
+    {
+      "serviceFile": "notification.ts",
+      "httpMethod": "PATCH",
+      "returnType": "NotificationRequestResponseDTO",
+      "rawUrlExpr": "`${this.notificationRequestsUrl}/${notificationRequestId}/reject-player`",
+      "resolvedUrl": "/api/notification-requests/${notificationRequestId}/reject-player",
+      "pathPart": "/api/notification-requests/PARAM_VAL/reject-player",
+      "rawBodyExpr": "{}",
+      "matched": true,
+      "matches": [
+        "PATCH /api/notification-requests/{notificationRequestId}/reject-player (NotificationRequestController.java::rejectPlayerInvitation)"
+      ]
+    },
+    {
+      "serviceFile": "notification.ts",
+      "httpMethod": "POST",
+      "returnType": "NotificationRequestResponseDTO[]",
+      "rawUrlExpr": "`${this.notificationRequestsUrl}/coach/${bookingId}`",
+      "resolvedUrl": "/api/notification-requests/coach/${bookingId}",
+      "pathPart": "/api/notification-requests/coach/PARAM_VAL",
+      "rawBodyExpr": "{}",
+      "matched": true,
+      "matches": [
+        "POST /api/notification-requests/coach/{bookingId} (NotificationRequestController.java::createCoachRequestsForBooking)"
+      ]
+    },
+    {
+      "serviceFile": "notification.ts",
+      "httpMethod": "PATCH",
+      "returnType": "NotificationRequestResponseDTO",
+      "rawUrlExpr": "`${this.notificationRequestsUrl}/${notificationRequestId}/accept-coach`",
+      "resolvedUrl": "/api/notification-requests/${notificationRequestId}/accept-coach",
+      "pathPart": "/api/notification-requests/PARAM_VAL/accept-coach",
+      "rawBodyExpr": "{}",
+      "matched": true,
+      "matches": [
+        "PATCH /api/notification-requests/{notificationRequestId}/accept-coach (NotificationRequestController.java::acceptCoachRequest)"
+      ]
+    },
+    {
+      "serviceFile": "notification.ts",
+      "httpMethod": "PATCH",
+      "returnType": "NotificationRequestResponseDTO",
+      "rawUrlExpr": "`${this.notificationRequestsUrl}/${notificationRequestId}/reject-coach`",
+      "resolvedUrl": "/api/notification-requests/${notificationRequestId}/reject-coach",
+      "pathPart": "/api/notification-requests/PARAM_VAL/reject-coach",
+      "rawBodyExpr": "{}",
+      "matched": true,
+      "matches": [
+        "PATCH /api/notification-requests/{notificationRequestId}/reject-coach (NotificationRequestController.java::rejectCoachRequest)"
+      ]
+    },
+    {
+      "serviceFile": "payment.ts",
+      "httpMethod": "POST",
+      "returnType": "PaymentResponseDTO",
+      "rawUrlExpr": "this.apiUrl",
+      "resolvedUrl": "/api/payments",
+      "pathPart": "/api/payments",
+      "rawBodyExpr": "requestDTO",
+      "matched": true,
+      "matches": [
+        "POST /api/payments (PaymentController.java::createPayment)"
+      ]
+    },
+    {
+      "serviceFile": "payment.ts",
+      "httpMethod": "GET",
+      "returnType": "PaymentResponseDTO",
+      "rawUrlExpr": "`${this.apiUrl}/${paymentId}`",
+      "resolvedUrl": "/api/payments/${paymentId}",
+      "pathPart": "/api/payments/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/payments/{paymentId} (PaymentController.java::getPaymentById)"
+      ]
+    },
+    {
+      "serviceFile": "payment.ts",
+      "httpMethod": "GET",
+      "returnType": "PaymentResponseDTO[]",
+      "rawUrlExpr": "`${this.apiUrl}/booking/${bookingId}`",
+      "resolvedUrl": "/api/payments/booking/${bookingId}",
+      "pathPart": "/api/payments/booking/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/payments/booking/{bookingId} (PaymentController.java::getPaymentByBooking)"
+      ]
+    },
+    {
+      "serviceFile": "payment.ts",
+      "httpMethod": "GET",
+      "returnType": "PaymentResponseDTO[]",
+      "rawUrlExpr": "this.apiUrl",
+      "resolvedUrl": "/api/payments",
+      "pathPart": "/api/payments",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/payments (PaymentController.java::getAllPayments)"
+      ]
+    },
+    {
+      "serviceFile": "payment.ts",
+      "httpMethod": "PATCH",
+      "returnType": "PaymentResponseDTO",
+      "rawUrlExpr": "`${this.apiUrl}/${paymentId}/success`",
+      "resolvedUrl": "/api/payments/${paymentId}/success",
+      "pathPart": "/api/payments/PARAM_VAL/success",
+      "rawBodyExpr": "{}",
+      "matched": true,
+      "matches": [
+        "PATCH /api/payments/{paymentId}/success (PaymentController.java::markPaymentSuccess)"
+      ]
+    },
+    {
+      "serviceFile": "payment.ts",
+      "httpMethod": "PATCH",
+      "returnType": "PaymentResponseDTO",
+      "rawUrlExpr": "`${this.apiUrl}/${paymentId}/failed`",
+      "resolvedUrl": "/api/payments/${paymentId}/failed",
+      "pathPart": "/api/payments/PARAM_VAL/failed",
+      "rawBodyExpr": "{}",
+      "matched": true,
+      "matches": [
+        "PATCH /api/payments/{paymentId}/failed (PaymentController.java::markPaymentFailed)"
+      ]
+    },
+    {
+      "serviceFile": "payment.ts",
+      "httpMethod": "PATCH",
+      "returnType": "PaymentResponseDTO",
+      "rawUrlExpr": "`${this.apiUrl}/${paymentId}/refund${query}`",
+      "resolvedUrl": "/api/payments/${paymentId}/refund${query}",
+      "pathPart": "/api/payments/PARAM_VAL/refund",
+      "rawBodyExpr": "{}",
+      "matched": true,
+      "matches": [
+        "PATCH /api/payments/{paymentId}/refund (PaymentController.java::refundPayment)"
+      ]
+    },
+    {
+      "serviceFile": "payment.ts",
+      "httpMethod": "POST",
+      "returnType": "MockOrderResponseDTO",
+      "rawUrlExpr": "`${this.mockGatewayUrl}/create-order`",
+      "resolvedUrl": "/api/mock-gateway/create-order",
+      "pathPart": "/api/mock-gateway/create-order",
+      "rawBodyExpr": "requestDTO",
+      "matched": true,
+      "matches": [
+        "POST /api/mock-gateway/create-order (MockGatewayController.java::createOrder)"
+      ]
+    },
+    {
+      "serviceFile": "payment.ts",
+      "httpMethod": "POST",
+      "returnType": "PaymentResponseDTO",
+      "rawUrlExpr": "`${this.mockGatewayUrl}/checkout`",
+      "resolvedUrl": "/api/mock-gateway/checkout",
+      "pathPart": "/api/mock-gateway/checkout",
+      "rawBodyExpr": "requestDTO",
+      "matched": true,
+      "matches": [
+        "POST /api/mock-gateway/checkout (MockGatewayController.java::processCheckout)"
+      ]
+    },
+    {
+      "serviceFile": "payment.ts",
+      "httpMethod": "GET",
+      "returnType": "MockOrderResponseDTO",
+      "rawUrlExpr": "`${this.mockGatewayUrl}/orders/${orderId}`",
+      "resolvedUrl": "/api/mock-gateway/orders/${orderId}",
+      "pathPart": "/api/mock-gateway/orders/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/mock-gateway/orders/{orderId} (MockGatewayController.java::getOrderById)"
+      ]
+    },
+    {
+      "serviceFile": "player.ts",
+      "httpMethod": "POST",
+      "returnType": "PlayerResponseDTO",
+      "rawUrlExpr": "this.playersUrl",
+      "resolvedUrl": "/api/players",
+      "pathPart": "/api/players",
+      "rawBodyExpr": "requestDTO",
+      "matched": true,
+      "matches": [
+        "POST /api/players (PlayerController.java::createPlayer)"
+      ]
+    },
+    {
+      "serviceFile": "player.ts",
+      "httpMethod": "GET",
+      "returnType": "PlayerResponseDTO[]",
+      "rawUrlExpr": "this.playersUrl",
+      "resolvedUrl": "/api/players",
+      "pathPart": "/api/players",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/players (PlayerController.java::getAllPlayers)"
+      ]
+    },
+    {
+      "serviceFile": "player.ts",
+      "httpMethod": "GET",
+      "returnType": "PlayerResponseDTO",
+      "rawUrlExpr": "`${this.playersUrl}/${playerId}`",
+      "resolvedUrl": "/api/players/${playerId}",
+      "pathPart": "/api/players/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/players/{playerId} (PlayerController.java::getPlayerById)"
+      ]
+    },
+    {
+      "serviceFile": "player.ts",
+      "httpMethod": "GET",
+      "returnType": "PlayerResponseDTO",
+      "rawUrlExpr": "`${this.playersUrl}/user/${userId}`",
+      "resolvedUrl": "/api/players/user/${userId}",
+      "pathPart": "/api/players/user/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/players/user/{userId} (PlayerController.java::getPlayerByUserId)"
+      ]
+    },
+    {
+      "serviceFile": "player.ts",
+      "httpMethod": "PUT",
+      "returnType": "PlayerResponseDTO",
+      "rawUrlExpr": "`${this.playersUrl}/${playerId}`",
+      "resolvedUrl": "/api/players/${playerId}",
+      "pathPart": "/api/players/PARAM_VAL",
+      "rawBodyExpr": "requestDTO",
+      "matched": true,
+      "matches": [
+        "PUT /api/players/{playerId} (PlayerController.java::updatePlayer)"
+      ]
+    },
+    {
+      "serviceFile": "player.ts",
+      "httpMethod": "PATCH",
+      "returnType": "void",
+      "rawUrlExpr": "`${this.playersUrl}/${playerId}/deactivate`",
+      "resolvedUrl": "/api/players/${playerId}/deactivate",
+      "pathPart": "/api/players/PARAM_VAL/deactivate",
+      "rawBodyExpr": "{}",
+      "matched": true,
+      "matches": [
+        "PATCH /api/players/{playerId}/deactivate (PlayerController.java::deactivatePlayer)"
+      ]
+    },
+    {
+      "serviceFile": "player.ts",
+      "httpMethod": "GET",
+      "returnType": "PlayerResponseDTO[]",
+      "rawUrlExpr": "`${this.playersUrl}/search?name=${encodeURIComponent(name",
+      "resolvedUrl": "/api/players/search?name=${encodeURIComponent(name",
+      "pathPart": "/api/players/search",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/players/{playerId} (PlayerController.java::getPlayerById)",
+        "GET /api/players/search (PlayerController.java::getPlayersByName)"
+      ]
+    },
+    {
+      "serviceFile": "player.ts",
+      "httpMethod": "POST",
+      "returnType": "BookingPlayerResponseDTO",
+      "rawUrlExpr": "this.bookingPlayersUrl",
+      "resolvedUrl": "/api/booking-players",
+      "pathPart": "/api/booking-players",
+      "rawBodyExpr": "requestDTO",
+      "matched": true,
+      "matches": [
+        "POST /api/booking-players (BookingPlayerController.java::createBookingPlayer)"
+      ]
+    },
+    {
+      "serviceFile": "player.ts",
+      "httpMethod": "GET",
+      "returnType": "BookingPlayerResponseDTO[]",
+      "rawUrlExpr": "`${this.bookingPlayersUrl}/booking/${bookingId}`",
+      "resolvedUrl": "/api/booking-players/booking/${bookingId}",
+      "pathPart": "/api/booking-players/booking/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/booking-players/booking/{bookingId} (BookingPlayerController.java::getBookingPlayersByBooking)"
+      ]
+    },
+    {
+      "serviceFile": "player.ts",
+      "httpMethod": "GET",
+      "returnType": "BookingPlayerResponseDTO[]",
+      "rawUrlExpr": "`${this.bookingPlayersUrl}/player/${playerId}`",
+      "resolvedUrl": "/api/booking-players/player/${playerId}",
+      "pathPart": "/api/booking-players/player/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/booking-players/player/{playerId} (BookingPlayerController.java::getBookingPlayersByPlayer)"
+      ]
+    },
+    {
+      "serviceFile": "playing-area.ts",
+      "httpMethod": "GET",
+      "returnType": "PlayingAreaResponseDTO[]",
+      "rawUrlExpr": "this.apiUrl",
+      "resolvedUrl": "/api/playing-areas",
+      "pathPart": "/api/playing-areas",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/playing-areas (PlayingAreaController.java::getAllPlayingAreas)"
+      ]
+    },
+    {
+      "serviceFile": "playing-area.ts",
+      "httpMethod": "GET",
+      "returnType": "PlayingAreaResponseDTO",
+      "rawUrlExpr": "`${this.apiUrl}/${playingAreaId}`",
+      "resolvedUrl": "/api/playing-areas/${playingAreaId}",
+      "pathPart": "/api/playing-areas/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/playing-areas/{playingAreaId} (PlayingAreaController.java::getPlayingAreaById)"
+      ]
+    },
+    {
+      "serviceFile": "playing-area.ts",
+      "httpMethod": "GET",
+      "returnType": "PlayingAreaResponseDTO[]",
+      "rawUrlExpr": "`${this.apiUrl}/facility/${facilityId}`",
+      "resolvedUrl": "/api/playing-areas/facility/${facilityId}",
+      "pathPart": "/api/playing-areas/facility/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/playing-areas/facility/{facilityId} (PlayingAreaController.java::getPlayingAreasByFacilityId)"
+      ]
+    },
+    {
+      "serviceFile": "playing-area.ts",
+      "httpMethod": "GET",
+      "returnType": "PlayingAreaResponseDTO[]",
+      "rawUrlExpr": "`${this.apiUrl}/turf-sport/${turfSportId}`",
+      "resolvedUrl": "/api/playing-areas/turf-sport/${turfSportId}",
+      "pathPart": "/api/playing-areas/turf-sport/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/playing-areas/turf-sport/{turfSportId} (PlayingAreaController.java::getPlayingAreasByTurfSportId)"
+      ]
+    },
+    {
+      "serviceFile": "playing-area.ts",
+      "httpMethod": "POST",
+      "returnType": "PlayingAreaResponseDTO",
+      "rawUrlExpr": "this.apiUrl",
+      "resolvedUrl": "/api/playing-areas",
+      "pathPart": "/api/playing-areas",
+      "rawBodyExpr": "requestDTO",
+      "matched": true,
+      "matches": [
+        "POST /api/playing-areas (PlayingAreaController.java::createPlayingArea)"
+      ]
+    },
+    {
+      "serviceFile": "playing-area.ts",
+      "httpMethod": "PUT",
+      "returnType": "PlayingAreaResponseDTO",
+      "rawUrlExpr": "`${this.apiUrl}/${playingAreaId}`",
+      "resolvedUrl": "/api/playing-areas/${playingAreaId}",
+      "pathPart": "/api/playing-areas/PARAM_VAL",
+      "rawBodyExpr": "requestDTO",
+      "matched": true,
+      "matches": [
+        "PUT /api/playing-areas/{playingAreaId} (PlayingAreaController.java::updatePlayingArea)"
+      ]
+    },
+    {
+      "serviceFile": "playing-area.ts",
+      "httpMethod": "PATCH",
+      "returnType": "void",
+      "rawUrlExpr": "`${this.apiUrl}/${playingAreaId}/deactivate`",
+      "resolvedUrl": "/api/playing-areas/${playingAreaId}/deactivate",
+      "pathPart": "/api/playing-areas/PARAM_VAL/deactivate",
+      "rawBodyExpr": "{}",
+      "matched": true,
+      "matches": [
+        "PATCH /api/playing-areas/{playingAreaId}/deactivate (PlayingAreaController.java::deactivatePlayingArea)"
+      ]
+    },
+    {
+      "serviceFile": "playing-area.ts",
+      "httpMethod": "GET",
+      "returnType": "PlayingAreaResponseDTO[]",
+      "rawUrlExpr": "`${this.apiUrl}/search?name=${encodeURIComponent(name",
+      "resolvedUrl": "/api/playing-areas/search?name=${encodeURIComponent(name",
+      "pathPart": "/api/playing-areas/search",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/playing-areas/{playingAreaId} (PlayingAreaController.java::getPlayingAreaById)",
+        "GET /api/playing-areas/search (PlayingAreaController.java::searchByName)"
+      ]
+    },
+    {
+      "serviceFile": "review\\review.ts",
+      "httpMethod": "POST",
+      "returnType": "ReviewResponseDTO",
+      "rawUrlExpr": "this.apiUrl",
+      "resolvedUrl": "/api/reviews",
+      "pathPart": "/api/reviews",
+      "rawBodyExpr": "requestDTO",
+      "matched": true,
+      "matches": [
+        "POST /api/reviews (ReviewController.java::createReview)"
+      ]
+    },
+    {
+      "serviceFile": "review\\review.ts",
+      "httpMethod": "GET",
+      "returnType": "ReviewResponseDTO",
+      "rawUrlExpr": "`${this.apiUrl}/${reviewId}`",
+      "resolvedUrl": "/api/reviews/${reviewId}",
+      "pathPart": "/api/reviews/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/reviews/{reviewId} (ReviewController.java::getReviewById)"
+      ]
+    },
+    {
+      "serviceFile": "review\\review.ts",
+      "httpMethod": "GET",
+      "returnType": "ReviewResponseDTO[]",
+      "rawUrlExpr": "`${this.apiUrl}/facility/${facilityId}`",
+      "resolvedUrl": "/api/reviews/facility/${facilityId}",
+      "pathPart": "/api/reviews/facility/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/reviews/facility/{facilityId} (ReviewController.java::getReviewsByFacility)"
+      ]
+    },
+    {
+      "serviceFile": "review\\review.ts",
+      "httpMethod": "GET",
+      "returnType": "ReviewResponseDTO[]",
+      "rawUrlExpr": "`${this.apiUrl}/player/${playerId}`",
+      "resolvedUrl": "/api/reviews/player/${playerId}",
+      "pathPart": "/api/reviews/player/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/reviews/player/{playerId} (ReviewController.java::getReviewsByPlayer)"
+      ]
+    },
+    {
+      "serviceFile": "review\\review.ts",
+      "httpMethod": "PUT",
+      "returnType": "ReviewResponseDTO",
+      "rawUrlExpr": "`${this.apiUrl}/${reviewId}`",
+      "resolvedUrl": "/api/reviews/${reviewId}",
+      "pathPart": "/api/reviews/PARAM_VAL",
+      "rawBodyExpr": "requestDTO",
+      "matched": true,
+      "matches": [
+        "PUT /api/reviews/{reviewId} (ReviewController.java::updateReview)"
+      ]
+    },
+    {
+      "serviceFile": "review\\review.ts",
+      "httpMethod": "DELETE",
+      "returnType": "void",
+      "rawUrlExpr": "`${this.apiUrl}/${reviewId}`",
+      "resolvedUrl": "/api/reviews/${reviewId}",
+      "pathPart": "/api/reviews/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "DELETE /api/reviews/{reviewId} (ReviewController.java::deleteReview)"
+      ]
+    },
+    {
+      "serviceFile": "slot.ts",
+      "httpMethod": "GET",
+      "returnType": "SlotResponseDTO[]",
+      "rawUrlExpr": "`${this.apiUrl}/playing-area/${playingAreaId}/date/${date}`",
+      "resolvedUrl": "/api/slots/playing-area/${playingAreaId}/date/${date}",
+      "pathPart": "/api/slots/playing-area/PARAM_VAL/date/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/slots/playing-area/{playingAreaId}/date/{slotDate} (SlotController.java::getSlotsByPlayingAreaAndDate)"
+      ]
+    },
+    {
+      "serviceFile": "slot.ts",
+      "httpMethod": "GET",
+      "returnType": "SlotResponseDTO[]",
+      "rawUrlExpr": "`${this.apiUrl}/date/${date}`",
+      "resolvedUrl": "/api/slots/date/${date}",
+      "pathPart": "/api/slots/date/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/slots/date/{slotDate} (SlotController.java::getSlotsByDate)"
+      ]
+    },
+    {
+      "serviceFile": "slot.ts",
+      "httpMethod": "GET",
+      "returnType": "SlotResponseDTO[]",
+      "rawUrlExpr": "`${this.apiUrl}/playing-area/${playingAreaId}`",
+      "resolvedUrl": "/api/slots/playing-area/${playingAreaId}",
+      "pathPart": "/api/slots/playing-area/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/slots/playing-area/{playingAreaId} (SlotController.java::getSlotsByPlayingArea)"
+      ]
+    },
+    {
+      "serviceFile": "slot.ts",
+      "httpMethod": "GET",
+      "returnType": "SlotResponseDTO",
+      "rawUrlExpr": "`${this.apiUrl}/${slotId}`",
+      "resolvedUrl": "/api/slots/${slotId}",
+      "pathPart": "/api/slots/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/slots/{slotId} (SlotController.java::getSlotById)"
+      ]
+    },
+    {
+      "serviceFile": "slot.ts",
+      "httpMethod": "GET",
+      "returnType": "SlotResponseDTO[]",
+      "rawUrlExpr": "this.apiUrl",
+      "resolvedUrl": "/api/slots",
+      "pathPart": "/api/slots",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/slots (SlotController.java::getAllSlots)"
+      ]
+    },
+    {
+      "serviceFile": "slot.ts",
+      "httpMethod": "POST",
+      "returnType": "SlotResponseDTO",
+      "rawUrlExpr": "this.apiUrl",
+      "resolvedUrl": "/api/slots",
+      "pathPart": "/api/slots",
+      "rawBodyExpr": "slot",
+      "matched": true,
+      "matches": [
+        "POST /api/slots (SlotController.java::createSlot)"
+      ]
+    },
+    {
+      "serviceFile": "slot.ts",
+      "httpMethod": "PUT",
+      "returnType": "SlotResponseDTO",
+      "rawUrlExpr": "`${this.apiUrl}/${slotId}`",
+      "resolvedUrl": "/api/slots/${slotId}",
+      "pathPart": "/api/slots/PARAM_VAL",
+      "rawBodyExpr": "slot",
+      "matched": true,
+      "matches": [
+        "PUT /api/slots/{slotId} (SlotController.java::updateSlot)"
+      ]
+    },
+    {
+      "serviceFile": "slot.ts",
+      "httpMethod": "PATCH",
+      "returnType": "void",
+      "rawUrlExpr": "`${this.apiUrl}/${slotId}/deactivate`",
+      "resolvedUrl": "/api/slots/${slotId}/deactivate",
+      "pathPart": "/api/slots/PARAM_VAL/deactivate",
+      "rawBodyExpr": "{}",
+      "matched": true,
+      "matches": [
+        "PATCH /api/slots/{slotId}/deactivate (SlotController.java::deactivateSlot)"
+      ]
+    },
+    {
+      "serviceFile": "slot.ts",
+      "httpMethod": "GET",
+      "returnType": "PlayingAreaResponseDTO[]",
+      "rawUrlExpr": "`${this.playingAreasUrl}/facility/${facilityId}`",
+      "resolvedUrl": "/api/playing-areas/facility/${facilityId}",
+      "pathPart": "/api/playing-areas/facility/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/playing-areas/facility/{facilityId} (PlayingAreaController.java::getPlayingAreasByFacilityId)"
+      ]
+    },
+    {
+      "serviceFile": "team\\team.ts",
+      "httpMethod": "POST",
+      "returnType": "TeamResponseDTO",
+      "rawUrlExpr": "this.apiUrl",
+      "resolvedUrl": "/api/teams",
+      "pathPart": "/api/teams",
+      "rawBodyExpr": "requestDTO",
+      "matched": true,
+      "matches": [
+        "POST /api/teams (TeamController.java::createTeam)"
+      ]
+    },
+    {
+      "serviceFile": "team\\team.ts",
+      "httpMethod": "GET",
+      "returnType": "TeamResponseDTO[]",
+      "rawUrlExpr": "this.apiUrl",
+      "resolvedUrl": "/api/teams",
+      "pathPart": "/api/teams",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/teams (TeamController.java::getAllTeams)"
+      ]
+    },
+    {
+      "serviceFile": "team\\team.ts",
+      "httpMethod": "GET",
+      "returnType": "TeamResponseDTO",
+      "rawUrlExpr": "`${this.apiUrl}/${teamId}`",
+      "resolvedUrl": "/api/teams/${teamId}",
+      "pathPart": "/api/teams/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/teams/{teamId} (TeamController.java::getTeamById)"
+      ]
+    },
+    {
+      "serviceFile": "team\\team.ts",
+      "httpMethod": "GET",
+      "returnType": "TeamResponseDTO[]",
+      "rawUrlExpr": "`${this.apiUrl}/player/${playerId}`",
+      "resolvedUrl": "/api/teams/player/${playerId}",
+      "pathPart": "/api/teams/player/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/teams/player/{playerId} (TeamController.java::getTeamsByPlayer)"
+      ]
+    },
+    {
+      "serviceFile": "team\\team.ts",
+      "httpMethod": "GET",
+      "returnType": "TeamResponseDTO[]",
+      "rawUrlExpr": "`${this.apiUrl}/sport/${sportId}`",
+      "resolvedUrl": "/api/teams/sport/${sportId}",
+      "pathPart": "/api/teams/sport/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/teams/sport/{sportId} (TeamController.java::getTeamsBySport)"
+      ]
+    },
+    {
+      "serviceFile": "team\\team.ts",
+      "httpMethod": "PUT",
+      "returnType": "TeamResponseDTO",
+      "rawUrlExpr": "`${this.apiUrl}/${teamId}`",
+      "resolvedUrl": "/api/teams/${teamId}",
+      "pathPart": "/api/teams/PARAM_VAL",
+      "rawBodyExpr": "requestDTO",
+      "matched": true,
+      "matches": [
+        "PUT /api/teams/{teamId} (TeamController.java::updateTeam)"
+      ]
+    },
+    {
+      "serviceFile": "team\\team.ts",
+      "httpMethod": "PATCH",
+      "returnType": "void",
+      "rawUrlExpr": "`${this.apiUrl}/${teamId}/deactivate`",
+      "resolvedUrl": "/api/teams/${teamId}/deactivate",
+      "pathPart": "/api/teams/PARAM_VAL/deactivate",
+      "rawBodyExpr": "{}",
+      "matched": true,
+      "matches": [
+        "PATCH /api/teams/{teamId}/deactivate (TeamController.java::deactivateTeam)"
+      ]
+    },
+    {
+      "serviceFile": "team\\team.ts",
+      "httpMethod": "POST",
+      "returnType": "TeamPlayerResponseDTO",
+      "rawUrlExpr": "this.teamPlayersUrl",
+      "resolvedUrl": "/api/team-players",
+      "pathPart": "/api/team-players",
+      "rawBodyExpr": "requestDTO",
+      "matched": true,
+      "matches": [
+        "POST /api/team-players (TeamPlayerController.java::addPlayerToTeam)"
+      ]
+    },
+    {
+      "serviceFile": "team\\team.ts",
+      "httpMethod": "GET",
+      "returnType": "TeamPlayerResponseDTO[]",
+      "rawUrlExpr": "`${this.teamPlayersUrl}/team/${teamId}`",
+      "resolvedUrl": "/api/team-players/team/${teamId}",
+      "pathPart": "/api/team-players/team/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/team-players/team/{teamId} (TeamPlayerController.java::getPlayersByTeam)"
+      ]
+    },
+    {
+      "serviceFile": "team\\team.ts",
+      "httpMethod": "PATCH",
+      "returnType": "void",
+      "rawUrlExpr": "`${this.teamPlayersUrl}/${teamPlayerId}/remove`",
+      "resolvedUrl": "/api/team-players/${teamPlayerId}/remove",
+      "pathPart": "/api/team-players/PARAM_VAL/remove",
+      "rawBodyExpr": "{}",
+      "matched": true,
+      "matches": [
+        "PATCH /api/team-players/{teamPlayerId}/remove (TeamPlayerController.java::removePlayerFromTeam)"
+      ]
+    },
+    {
+      "serviceFile": "turf-manager.ts",
+      "httpMethod": "GET",
+      "returnType": "TurfManagerResponseDTO",
+      "rawUrlExpr": "`${this.managersUrl}/user/${userId}`",
+      "resolvedUrl": "/api/turf-managers/user/${userId}",
+      "pathPart": "/api/turf-managers/user/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/turf-managers/user/{userId} (TurfManagerController.java::getTurfManagerByUserId)"
+      ]
+    },
+    {
+      "serviceFile": "turf-manager.ts",
+      "httpMethod": "GET",
+      "returnType": "TurfManagerResponseDTO",
+      "rawUrlExpr": "`${this.managersUrl}/${turfManagerId}`",
+      "resolvedUrl": "/api/turf-managers/${turfManagerId}",
+      "pathPart": "/api/turf-managers/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/turf-managers/{turfManagerId} (TurfManagerController.java::getTurfManagerById)"
+      ]
+    },
+    {
+      "serviceFile": "turf-manager.ts",
+      "httpMethod": "GET",
+      "returnType": "TurfManagerResponseDTO[]",
+      "rawUrlExpr": "this.managersUrl",
+      "resolvedUrl": "/api/turf-managers",
+      "pathPart": "/api/turf-managers",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/turf-managers (TurfManagerController.java::getAllTurfManagers)"
+      ]
+    },
+    {
+      "serviceFile": "turf-manager.ts",
+      "httpMethod": "POST",
+      "returnType": "TurfManagerResponseDTO",
+      "rawUrlExpr": "this.managersUrl",
+      "resolvedUrl": "/api/turf-managers",
+      "pathPart": "/api/turf-managers",
+      "rawBodyExpr": "requestDTO",
+      "matched": true,
+      "matches": [
+        "POST /api/turf-managers (TurfManagerController.java::createTurfManager)"
+      ]
+    },
+    {
+      "serviceFile": "turf-manager.ts",
+      "httpMethod": "PUT",
+      "returnType": "TurfManagerResponseDTO",
+      "rawUrlExpr": "`${this.managersUrl}/${turfManagerId}`",
+      "resolvedUrl": "/api/turf-managers/${turfManagerId}",
+      "pathPart": "/api/turf-managers/PARAM_VAL",
+      "rawBodyExpr": "requestDTO",
+      "matched": true,
+      "matches": [
+        "PUT /api/turf-managers/{turfManagerId} (TurfManagerController.java::updateTurfManager)"
+      ]
+    },
+    {
+      "serviceFile": "turf-manager.ts",
+      "httpMethod": "PATCH",
+      "returnType": "void",
+      "rawUrlExpr": "`${this.managersUrl}/${turfManagerId}/deactivate`",
+      "resolvedUrl": "/api/turf-managers/${turfManagerId}/deactivate",
+      "pathPart": "/api/turf-managers/PARAM_VAL/deactivate",
+      "rawBodyExpr": "{}",
+      "matched": true,
+      "matches": [
+        "PATCH /api/turf-managers/{turfManagerId}/deactivate (TurfManagerController.java::deactivateTurfManager)"
+      ]
+    },
+    {
+      "serviceFile": "turf-owner.ts",
+      "httpMethod": "GET",
+      "returnType": "TurfOwnerResponseDTO",
+      "rawUrlExpr": "`${this.ownersUrl}/user/${userId}`",
+      "resolvedUrl": "/api/turf-owners/user/${userId}",
+      "pathPart": "/api/turf-owners/user/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/turf-owners/user/{userId} (TurfOwnerController.java::getTurfOwnerByUserId)"
+      ]
+    },
+    {
+      "serviceFile": "turf-owner.ts",
+      "httpMethod": "GET",
+      "returnType": "TurfOwnerResponseDTO",
+      "rawUrlExpr": "`${this.ownersUrl}/${turfOwnerId}`",
+      "resolvedUrl": "/api/turf-owners/${turfOwnerId}",
+      "pathPart": "/api/turf-owners/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/turf-owners/{turfOwnerId} (TurfOwnerController.java::getTurfOwnerById)"
+      ]
+    },
+    {
+      "serviceFile": "turf-owner.ts",
+      "httpMethod": "GET",
+      "returnType": "TurfOwnerResponseDTO[]",
+      "rawUrlExpr": "this.ownersUrl",
+      "resolvedUrl": "/api/turf-owners",
+      "pathPart": "/api/turf-owners",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/turf-owners (TurfOwnerController.java::getAllTurfOwners)"
+      ]
+    },
+    {
+      "serviceFile": "turf-owner.ts",
+      "httpMethod": "POST",
+      "returnType": "TurfOwnerResponseDTO",
+      "rawUrlExpr": "this.ownersUrl",
+      "resolvedUrl": "/api/turf-owners",
+      "pathPart": "/api/turf-owners",
+      "rawBodyExpr": "requestDTO",
+      "matched": true,
+      "matches": [
+        "POST /api/turf-owners (TurfOwnerController.java::createTurfOwner)"
+      ]
+    },
+    {
+      "serviceFile": "turf-owner.ts",
+      "httpMethod": "PUT",
+      "returnType": "TurfOwnerResponseDTO",
+      "rawUrlExpr": "`${this.ownersUrl}/${turfOwnerId}`",
+      "resolvedUrl": "/api/turf-owners/${turfOwnerId}",
+      "pathPart": "/api/turf-owners/PARAM_VAL",
+      "rawBodyExpr": "requestDTO",
+      "matched": true,
+      "matches": [
+        "PUT /api/turf-owners/{turfOwnerId} (TurfOwnerController.java::updateTurfOwner)"
+      ]
+    },
+    {
+      "serviceFile": "turf-owner.ts",
+      "httpMethod": "PATCH",
+      "returnType": "void",
+      "rawUrlExpr": "`${this.ownersUrl}/${turfOwnerId}/deactivate`",
+      "resolvedUrl": "/api/turf-owners/${turfOwnerId}/deactivate",
+      "pathPart": "/api/turf-owners/PARAM_VAL/deactivate",
+      "rawBodyExpr": "{}",
+      "matched": true,
+      "matches": [
+        "PATCH /api/turf-owners/{turfOwnerId}/deactivate (TurfOwnerController.java::deactivateTurfOwner)"
+      ]
+    },
+    {
+      "serviceFile": "turf-owner.ts",
+      "httpMethod": "GET",
+      "returnType": "TurfOwnerDashboardResponseDTO",
+      "rawUrlExpr": "`${this.dashboardUrl}/${ownerId}`",
+      "resolvedUrl": "/api/turf-owner-dashboard/${ownerId}",
+      "pathPart": "/api/turf-owner-dashboard/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/turf-owner-dashboard/{ownerId} (TurfOwnerDashboardController.java::getDashboard)"
+      ]
+    },
+    {
+      "serviceFile": "user\\user.ts",
+      "httpMethod": "GET",
+      "returnType": "UserResponseDTO[]",
+      "rawUrlExpr": "this.apiUrl",
+      "resolvedUrl": "/api/users",
+      "pathPart": "/api/users",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/users (UserController.java::getAllUsers)"
+      ]
+    },
+    {
+      "serviceFile": "user\\user.ts",
+      "httpMethod": "GET",
+      "returnType": "UserResponseDTO",
+      "rawUrlExpr": "`${this.apiUrl}/${userId}`",
+      "resolvedUrl": "/api/users/${userId}",
+      "pathPart": "/api/users/PARAM_VAL",
+      "rawBodyExpr": null,
+      "matched": true,
+      "matches": [
+        "GET /api/users/{userId} (UserController.java::getUserById)"
+      ]
+    },
+    {
+      "serviceFile": "user\\user.ts",
+      "httpMethod": "POST",
+      "returnType": "UserResponseDTO",
+      "rawUrlExpr": "this.apiUrl",
+      "resolvedUrl": "/api/users",
+      "pathPart": "/api/users",
+      "rawBodyExpr": "requestDTO",
+      "matched": true,
+      "matches": [
+        "POST /api/users (UserController.java::createUser)"
+      ]
+    },
+    {
+      "serviceFile": "user\\user.ts",
+      "httpMethod": "PUT",
+      "returnType": "UserResponseDTO",
+      "rawUrlExpr": "`${this.apiUrl}/${userId}`",
+      "resolvedUrl": "/api/users/${userId}",
+      "pathPart": "/api/users/PARAM_VAL",
+      "rawBodyExpr": "requestDTO",
+      "matched": true,
+      "matches": [
+        "PUT /api/users/{userId} (UserController.java::updateUser)"
+      ]
+    },
+    {
+      "serviceFile": "user\\user.ts",
+      "httpMethod": "PATCH",
+      "returnType": "void",
+      "rawUrlExpr": "`${this.apiUrl}/${userId}/deactivate`",
+      "resolvedUrl": "/api/users/${userId}/deactivate",
+      "pathPart": "/api/users/PARAM_VAL/deactivate",
+      "rawBodyExpr": "{}",
+      "matched": true,
+      "matches": [
+        "PATCH /api/users/{userId}/deactivate (UserController.java::deactivateUser)"
+      ]
+    }
+  ]
+}

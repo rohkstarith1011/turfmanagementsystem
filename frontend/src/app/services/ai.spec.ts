@@ -1,13 +1,16 @@
 import { TestBed } from '@angular/core/testing';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { AiService } from './ai';
 
-import { Ai } from './ai';
-
-describe('Ai', () => {
-  let service: Ai;
+describe('AiService', () => {
+  let service: AiService;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
-    service = TestBed.inject(Ai);
+    TestBed.configureTestingModule({
+      imports: [HttpClientTestingModule],
+      providers: [AiService]
+    });
+    service = TestBed.inject(AiService);
   });
 
   it('should be created', () => {

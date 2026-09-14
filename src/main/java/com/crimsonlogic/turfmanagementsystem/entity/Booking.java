@@ -16,6 +16,7 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToOne;
+import jakarta.persistence.OneToMany;
 import jakarta.persistence.PrePersist;
 import jakarta.persistence.Table;
  
@@ -59,8 +60,8 @@ public class Booking {
     @Column(nullable = false)
     private Double totalAmount;
  
-    @OneToOne(mappedBy = "booking", fetch = FetchType.LAZY)
-    private Payment payment;
+    @OneToMany(mappedBy = "booking", fetch = FetchType.LAZY, cascade = jakarta.persistence.CascadeType.ALL)
+    private java.util.List<Payment> payments = new java.util.ArrayList<>();
     
     @Column(name = "need_coach", nullable = false)
     private Boolean needCoach;
@@ -114,7 +115,7 @@ public class Booking {
  
     public Booking(String bookingId, Player player, Slot slot, LocalDate bookingDate, LocalTime startTime,
 		LocalTime endTime, Integer numberOfPlayers, Double price, Double discount, Double tax, Double totalAmount,
-		Payment payment, Boolean needCoach, BookingStatus status, LocalDateTime createdAt, LocalDateTime updatedAt,
+		java.util.List<Payment> payments, Boolean needCoach, BookingStatus status, LocalDateTime createdAt, LocalDateTime updatedAt,
 		Coach coach) {
 	super();
 	this.bookingId = bookingId;
@@ -128,7 +129,7 @@ public class Booking {
 	this.discount = discount;
 	this.tax = tax;
 	this.totalAmount = totalAmount;
-	this.payment = payment;
+	this.payments = payments;
 	this.needCoach = needCoach;
 	this.status = status;
 	this.createdAt = createdAt;
@@ -220,12 +221,12 @@ public class Booking {
         this.totalAmount = totalAmount;
     }
  
-    public Payment getPayment() {
-        return payment;
+    public java.util.List<Payment> getPayments() {
+        return payments;
     }
  
-    public void setPayment(Payment payment) {
-        this.payment = payment;
+    public void setPayments(java.util.List<Payment> payments) {
+        this.payments = payments;
     }
  
     public BookingStatus getStatus() {

@@ -13,39 +13,34 @@
         <div class="card-body">
           <form (ngSubmit)="getRecommendations()" #aiForm="ngForm">
             <div class="mb-3">
-              <label class="form-label">Preferred Sport</label>
-              <select class="form-select" name="sport" [(ngModel)]="request.preferredSport" required>
-                <option value="Football">Football</option>
-                <option value="Cricket">Cricket</option>
-                <option value="Tennis">Tennis</option>
-                <option value="Basketball">Basketball</option>
-              </select>
-            </div>
-            
-            <div class="mb-3">
-              <label class="form-label">Maximum Distance (km)</label>
-              <input type="number" class="form-control" name="distance" [(ngModel)]="request.maxDistanceKm" required min="1">
+              <label class="form-label">City *</label>
+              <input type="text" class="form-control" name="city" [(ngModel)]="request.city" required placeholder="e.g. Bangalore">
             </div>
 
             <div class="row">
               <div class="col-6 mb-3">
-                <label class="form-label">Min Budget</label>
-                <input type="number" class="form-control" name="budgetMin" [(ngModel)]="request.budgetMin" required min="0">
+                <label class="form-label">Max Budget</label>
+                <input type="number" class="form-control" name="maxBudget" [(ngModel)]="request.maxBudget" min="0" placeholder="Optional">
               </div>
               <div class="col-6 mb-3">
-                <label class="form-label">Max Budget</label>
-                <input type="number" class="form-control" name="budgetMax" [(ngModel)]="request.budgetMax" required min="1">
+                <label class="form-label">Group Size</label>
+                <input type="number" class="form-control" name="groupSize" [(ngModel)]="request.groupSize" min="1" placeholder="Players count">
               </div>
             </div>
 
             <div class="mb-3">
               <label class="form-label">Preferred Date</label>
-              <input type="date" class="form-control" name="date" [(ngModel)]="request.preferredDate" required>
+              <input type="date" class="form-control" name="date" [(ngModel)]="request.preferredDate">
             </div>
 
             <div class="mb-4">
-              <label class="form-label">Preferred Time (Optional)</label>
-              <input type="time" class="form-control" name="time" [(ngModel)]="request.preferredTime">
+              <label class="form-label">Preferred Time Window</label>
+              <select class="form-select" name="time" [(ngModel)]="request.preferredTime">
+                <option value="Morning">Morning</option>
+                <option value="Afternoon">Afternoon</option>
+                <option value="Evening">Evening</option>
+                <option value="Night">Night</option>
+              </select>
             </div>
 
             <button type="submit" class="btn btn-primary w-100" [disabled]="aiForm.invalid || isLoading">
@@ -75,10 +70,15 @@
       </div>
 
       <div *ngIf="hasSearched && !isLoading">
-        <h4 class="mb-3">AI Recommendations</h4>
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h4>AI Recommendations</h4>
+          <span *ngIf="isFallback" class="badge bg-warning text-dark">
+            Deterministic Fallback: {{ fallbackReason || 'Default Availability' }}
+          </span>
+        </div>
         
         <div *ngIf="recommendations.length === 0" class="alert alert-info">
-          No turfs match your exact criteria. Try increasing your budget or distance.
+          No turfs match your exact criteria. Try adjusting your city or budget.
         </div>
 
         <div *ngFor="let rec of recommendations; let i = index" class="card shadow-sm border-0 mb-3" [class.border-primary]="i === 0" [class.border]="i === 0" [style.border-width]="i === 0 ? '2px !important' : ''">
@@ -90,8 +90,9 @@
                   {{ rec.facilityName }}
                 </h5>
                 <p class="text-muted small mb-2">
-                  <i class="bi bi-geo-alt me-1"></i> {{ rec.distanceKm }} km away | 
-                  <i class="bi bi-currency-dollar me-1"></i> ${{ rec.price }} / hour
+                  <i class="bi bi-geo-alt me-1"></i> {{ rec.locality ? rec.locality + ', ' : '' }}{{ rec.location || 'Location available' }}
+                  <span *ngIf="rec.basePrice != null"> | <i class="bi bi-currency-dollar me-1"></i> ${{ rec.basePrice }} / hour</span>
+                  <span *ngIf="rec.rating != null"> | <i class="bi bi-star-fill text-warning me-1"></i> {{ rec.rating }}</span>
                 </p>
               </div>
               <div class="text-end">
@@ -101,7 +102,7 @@
               </div>
             </div>
             
-            <div class="mt-3 bg-light p-3 rounded">
+            <div class="mt-3 bg-light p-3 rounded" *ngIf="rec.reasons && rec.reasons.length > 0">
               <h6 class="text-muted mb-2"><i class="bi bi-chat-right-quote text-primary me-2"></i>Why AI recommends this:</h6>
               <ul class="mb-0">
                 <li *ngFor="let reason of rec.reasons">{{ reason }}</li>
@@ -109,7 +110,7 @@
             </div>
             
             <div class="mt-3 text-end">
-              <a [routerLink]="['/facilities', rec.facilityId]" class="btn btn-outline-primary">View Facility</a>
+              <a [routerLink]="['/player/facilities', rec.facilityId]" class="btn btn-outline-primary">View Facility</a>
             </div>
           </div>
         </div>

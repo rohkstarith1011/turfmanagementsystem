@@ -1,9 +1,10 @@
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
-import { DemandForecastRequestDTO, DemandForecast } from '../../../models/ai.model';
+import { DemandForecastRequestDTO, AiDemandForecastResponseDTO } from '../../../models/ai.model';
 import { AiService } from '../../../services/ai';
 import { Facility } from '../../../services/facility';
 import { FacilityResponseDTO } from '../../../models/facility.model';
+import { extractErrorMessage } from '../../../models/error.model';
 
 @Component({
   selector: 'app-ai-demand-forecast',
@@ -18,11 +19,12 @@ export class AiDemandForecast implements OnInit {
   
   request: DemandForecastRequestDTO = {
     facilityId: '',
-    forecastDate: '',
-    sport: 'Football'
+    targetDate: '',
+    sport: 'Football',
+    timeWindow: 'Evening'
   };
 
-  forecasts: DemandForecast[] = [];
+  forecastResult: AiDemandForecastResponseDTO | null = null;
   isLoading = false;
   hasSearched = false;
   error = '';
@@ -36,7 +38,7 @@ export class AiDemandForecast implements OnInit {
   ngOnInit(): void {
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
-    this.request.forecastDate = tomorrow.toISOString().split('T')[0];
+    this.request.targetDate = tomorrow.toISOString().split('T')[0];
 
     this.route.queryParams.subscribe(params => {
       if (params['facilityId']) {
@@ -55,7 +57,7 @@ export class AiDemandForecast implements OnInit {
         this.facility = res;
       },
       error: (err) => {
-        this.error = 'Failed to load facility details.';
+        this.error = 'Failed to load facility details: ' + extractErrorMessage(err);
       }
     });
   }
@@ -66,14 +68,15 @@ export class AiDemandForecast implements OnInit {
     this.isLoading = true;
     this.hasSearched = true;
     this.error = '';
+    this.forecastResult = null;
     
     this.aiService.forecastDemand(this.request).subscribe({
       next: (res) => {
-        this.forecasts = res.forecasts || [];
+        this.forecastResult = res;
         this.isLoading = false;
       },
       error: (err) => {
-        this.error = 'Failed to get AI demand forecast: ' + (err.error?.message || err.message);
+        this.error = 'Failed to get AI demand forecast: ' + extractErrorMessage(err);
         this.isLoading = false;
       }
     });

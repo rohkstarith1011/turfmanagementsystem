@@ -23,6 +23,8 @@ public interface FacilityRepository extends JpaRepository<Facility, String> {
 
     boolean existsByOwnerTurfOwnerId(String ownerId);
 
+    List<Facility> findByStatusIgnoreCase(String status);
+
     long countByStatusIgnoreCase(String status);
     
     boolean existsByManagerTurfManagerId(String managerId);

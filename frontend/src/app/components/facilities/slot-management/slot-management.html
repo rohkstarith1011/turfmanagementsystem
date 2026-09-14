@@ -15,6 +15,13 @@
           <div *ngIf="successMsg" class="alert alert-success">{{ successMsg }}</div>
 
           <form (ngSubmit)="onSubmit()" #slotForm="ngForm">
+            <div class="mb-3" *ngIf="playingAreas.length > 0">
+              <label for="playingAreaId" class="form-label">Playing Area</label>
+              <select class="form-select" id="playingAreaId" required [(ngModel)]="model.playingAreaId" name="playingAreaId">
+                <option *ngFor="let pa of playingAreas" [value]="pa.playingAreaId">{{ pa.name }}</option>
+              </select>
+            </div>
+
             <div class="mb-3">
               <label for="slotDate" class="form-label">Date</label>
               <input type="date" class="form-control" id="slotDate" required [(ngModel)]="model.slotDate" name="slotDate">
@@ -25,14 +32,9 @@
               <input type="time" class="form-control" id="startTime" required [(ngModel)]="model.startTime" name="startTime">
             </div>
 
-            <div class="mb-3">
+            <div class="mb-4">
               <label for="endTime" class="form-label">End Time</label>
               <input type="time" class="form-control" id="endTime" required [(ngModel)]="model.endTime" name="endTime">
-            </div>
-
-            <div class="mb-4">
-              <label for="price" class="form-label">Price ($)</label>
-              <input type="number" class="form-control" id="price" required [(ngModel)]="model.price" name="price" min="0">
             </div>
 
             <button type="submit" class="btn btn-success w-100" [disabled]="!slotForm.form.valid || loading">
@@ -64,7 +66,6 @@
               <thead class="table-light">
                 <tr>
                   <th>Time</th>
-                  <th>Price</th>
                   <th>Status</th>
                   <th>Action</th>
                 </tr>
@@ -72,7 +73,6 @@
               <tbody>
                 <tr *ngFor="let slot of slots">
                   <td>{{ slot.startTime }} - {{ slot.endTime }}</td>
-                  <td>${{ slot.price }}</td>
                   <td>
                     <span class="badge" [ngClass]="slot.status === 'AVAILABLE' ? 'bg-success' : 'bg-danger'">
                       {{ slot.status }}

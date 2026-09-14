@@ -1,0 +1,72 @@
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+      <h2>System Payment Transactions</h2>
+      <p class="text-muted mb-0">Platform booking payments and transaction audit</p>
+    </div>
+    <div>
+      <a routerLink="/admin-dashboard" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left"></i> Back to Dashboard
+      </a>
+    </div>
+  </div>
+
+  <div class="card shadow-sm">
+    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+      <h5 class="mb-0">All Transactions</h5>
+      <span class="badge bg-info text-dark" *ngIf="!loading">{{ payments.length }} Transactions</span>
+    </div>
+    <div class="card-body p-0">
+      <div *ngIf="loading" class="text-center py-4">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Loading payments...</span>
+        </div>
+      </div>
+
+      <div *ngIf="!loading && errorMessage" class="alert alert-warning m-3 d-flex justify-content-between align-items-center">
+        <span>{{ errorMessage }}</span>
+        <button class="btn btn-sm btn-outline-dark" (click)="loadPayments()">Retry</button>
+      </div>
+
+      <div class="table-responsive" *ngIf="!loading && !errorMessage && payments.length > 0">
+        <table class="table table-hover table-striped mb-0 align-middle">
+          <thead class="table-light">
+            <tr>
+              <th>Payment ID</th>
+              <th>Booking ID</th>
+              <th>Amount</th>
+              <th>Method</th>
+              <th>Reference</th>
+              <th>Date</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let p of payments">
+              <td><span class="font-monospace small">{{ p.paymentId }}</span></td>
+              <td><span class="font-monospace small">{{ p.bookingId }}</span></td>
+              <td class="fw-semibold">{{ p.amount | currency }}</td>
+              <td>{{ p.paymentMethod }}</td>
+              <td><span class="font-monospace small text-muted">{{ p.transactionReference || 'N/A' }}</span></td>
+              <td class="small">{{ p.paymentDate }}</td>
+              <td>
+                <span class="badge" [ngClass]="{
+                  'bg-success': p.status === 'SUCCESS',
+                  'bg-danger': p.status === 'FAILED',
+                  'bg-warning text-dark': p.status === 'INITIATED',
+                  'bg-secondary': p.status === 'REFUNDED' || p.status === 'PARTIALLY_REFUNDED'
+                }">
+                  {{ p.status }}
+                </span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="text-center py-4" *ngIf="!loading && !errorMessage && payments.length === 0">
+        <p class="text-muted mb-0">No payment transactions found in the system.</p>
+      </div>
+    </div>
+  </div>
+</div>

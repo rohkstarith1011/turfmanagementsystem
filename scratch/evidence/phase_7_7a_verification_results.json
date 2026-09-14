@@ -1,0 +1,42 @@
+{
+  "P7A-01": {
+    "status": "PASS",
+    "evidence": "Owner authenticated successfully against real backend. URL: /owner-dashboard, Role: ROLE_OWNER,ROLE_PLAYER, Email: demo.owner@turfmanagement.local, User ID: USR638876. Verified ACTIVE status in MySQL."
+  },
+  "P7A-03": {
+    "status": "PASS",
+    "evidence": "Owner dashboard loaded with real facility metrics and status. Owned facilities count: 1, Facilities table rows: 1 (Primary: \"Demo Sports Arena\"). Screenshot: 32_owner_dashboard.png."
+  },
+  "P7A-05": {
+    "status": "PASS",
+    "evidence": "Owner facility management list verified with full operations: \"Add New Facility\" button present, card rendered for \"Demo Sports Arena\", Edit & Deactivate actions enabled. Detail modal successfully surfaced operating hours, capacity, base price, and manager info. Screenshot: 33_owner_facilities_detail.png."
+  },
+  "P7A-02": {
+    "status": "PASS",
+    "evidence": "Manager authenticated successfully against real backend. URL: /manager-dashboard, Role: ROLE_MANAGER,ROLE_PLAYER, Email: demo.manager@turfmanagement.local, User ID: USR659332. Verified ACTIVE status and TurfManager profile TFM487104 in MySQL."
+  },
+  "P7A-04": {
+    "status": "PASS",
+    "evidence": "Manager operational dashboard loaded assigned facilities correctly. Assigned facilities count: 1, Facility: \"Demo Sports Arena\". Screenshot: 36_manager_dashboard_assigned.png."
+  },
+  "P7A-06": {
+    "status": "PASS",
+    "evidence": "Manager assigned facilities view is strictly read-only for metadata. Verified: Add Facility button hidden, Edit button count = 0, Deactivate button count = 0. Operational actions (Slots, Photos, View Details) preserved. Screenshot: 36_manager_dashboard_assigned.png."
+  },
+  "P7A-07": {
+    "status": "PASS",
+    "evidence": "Facility \"FAC441429\" successfully created with valid FacilityRequestDTO contract. Navigated to image upload. MySQL verified: status = 'PENDING_APPROVAL', availability = 0, turf_owner_id = 'TFO_7A_NEW', turf_manager_id = 'TFM_7A_NEW'. Screenshot: 34_facility_create_pending.png."
+  },
+  "P7A-08": {
+    "status": "PASS",
+    "evidence": "Facility lifecycle updates and deactivation verified. Update via PUT /api/facilities/FAC441429 persisted capacity: 35, base_price: 1850. Owner deactivation triggered PATCH /api/facilities/FAC441429/deactivate. MySQL verified status = 'INACTIVE' and availability = 0."
+  },
+  "P7A-09": {
+    "status": "PASS",
+    "evidence": "Facility images lifecycle verified. Uploaded 2 images (HTTP 201). Designated image \"da13d28e-9f43-4181-99b3-700a116da3a9\" as primary via PUT /api/facilities/images/da13d28e-9f43-4181-99b3-700a116da3a9/primary (MySQL is_primary = 1). Deleted image \"3263f814-757c-4dc6-995b-493681fb8141\" via DELETE (HTTP 204 No Content, purged from MySQL). Screenshot: 35_facility_images_management.png."
+  },
+  "P7A-10": {
+    "status": "PASS",
+    "evidence": "Authorization boundaries verified with strict fail-closed enforcement: Cross-owner update (HTTP 403), Cross-owner deactivation (HTTP 403), Manager facility create (HTTP 403), Manager facility update (HTTP 403), Manager deactivation (HTTP 403), Unauthenticated admin/owner endpoint access (HTTP 401). Screenshot: 37_cross_scope_authorization_rejection.png."
+  }
+}

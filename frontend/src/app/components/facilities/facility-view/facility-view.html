@@ -1,105 +1,592 @@
-<div class="container mt-4 mb-5" *ngIf="facility">
-  <div class="row">
-    <div class="col-md-4 mb-4">
-      <div class="card shadow-sm border-0">
-        <div class="card-body">
-          <h2 class="card-title text-primary">{{ facility.name }}</h2>
-          <p class="text-muted"><i class="bi bi-geo-alt"></i> {{ facility.address }}, {{ facility.city }}, {{ facility.state }} {{ facility.zipCode }}</p>
-          
-          <div *ngIf="facility.images && facility.images.length > 0" id="facilityCarousel" class="carousel slide mt-3 mb-3" data-bs-ride="carousel">
-            <div class="carousel-indicators">
-              <button *ngFor="let img of facility.images; let i = index" type="button" data-bs-target="#facilityCarousel" [attr.data-bs-slide-to]="i" [class.active]="i === 0"></button>
-            </div>
-            <div class="carousel-inner rounded">
-              <div class="carousel-item" *ngFor="let img of facility.images; let i = index" [class.active]="i === 0">
-                <img [src]="img.imageUrl" class="d-block w-100" style="height: 250px; object-fit: cover;" alt="Facility Image">
-              </div>
-            </div>
-            <button class="carousel-control-prev" type="button" data-bs-target="#facilityCarousel" data-bs-slide="prev">
-              <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-              <span class="visually-hidden">Previous</span>
-            </button>
-            <button class="carousel-control-next" type="button" data-bs-target="#facilityCarousel" data-bs-slide="next">
-              <span class="carousel-control-next-icon" aria-hidden="true"></span>
-              <span class="visually-hidden">Next</span>
-            </button>
+<div class="facility-view-page py-4">
+  <div class="container" *ngIf="loading">
+    <div class="text-center py-5">
+      <div class="spinner-border text-navy" role="status" style="width: 3rem; height: 3rem;">
+        <span class="visually-hidden">Loading venue details...</span>
+      </div>
+      <p class="text-muted mt-3 fw-semibold">Loading authoritative venue details...</p>
+    </div>
+  </div>
+
+  <div class="container" *ngIf="!loading && pageError">
+    <div class="alert alert-danger p-5 text-center rounded-4 shadow-sm my-4">
+      <i class="bi bi-exclamation-circle-fill display-5 text-danger mb-3"></i>
+      <h4 class="fw-bold">Venue Not Found</h4>
+      <p class="text-muted mb-4">{{ pageError }}</p>
+      <a routerLink="/player/search" class="btn btn-primary px-4">
+        <i class="bi bi-arrow-left me-1"></i> Back to Discovery
+      </a>
+    </div>
+  </div>
+
+  <div class="container" *ngIf="!loading && facility">
+    <!-- Breadcrumb Navigation -->
+    <nav aria-label="breadcrumb" class="mb-3">
+      <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a routerLink="/player-home" class="text-decoration-none text-muted">Home</a></li>
+        <li class="breadcrumb-item"><a routerLink="/player/search" class="text-decoration-none text-muted">Bangalore</a></li>
+        <li class="breadcrumb-item active text-dark fw-semibold" aria-current="page">{{ facility.name }}</li>
+      </ol>
+    </nav>
+
+    <!-- Venue Header Section -->
+    <div class="venue-header-card card border-0 shadow-sm p-4 mb-4">
+      <div class="row align-items-center">
+        <div class="col-lg-8">
+          <div class="d-flex align-items-center gap-2 mb-2 flex-wrap">
+            <span class="badge badge-lime px-2 py-1">
+              <i class="bi bi-star-fill text-dark small me-1"></i>
+              {{ (facility.rating != null && facility.rating > 0) ? (facility.rating | number:'1.1-1') : 'New' }}
+            </span>
+            <span class="badge bg-success px-2 py-1">{{ facility.status }}</span>
+            <span class="badge bg-light text-dark border px-2 py-1" *ngIf="facility.availability">Available for Booking</span>
           </div>
 
-          <hr>
-          <p>{{ facility.description }}</p>
-          <hr>
-          <ul class="list-unstyled">
-            <li><strong>Opening:</strong> {{ facility.openingTime }}</li>
-            <li><strong>Closing:</strong> {{ facility.closingTime }}</li>
-            <li><strong>Contact:</strong> {{ facility.contactNumber }}</li>
-            <li><strong>Rating:</strong> <span class="badge bg-success">{{ facility.averageRating | number:'1.1-1' }}</span></li>
-          </ul>
+          <h1 class="display-6 fw-bold text-dark mb-2">{{ facility.name }}</h1>
+
+          <div class="text-muted d-flex align-items-center gap-2 flex-wrap">
+            <span><i class="bi bi-geo-alt-fill text-danger me-1"></i>{{ facility.locality }}, {{ facility.city }}, {{ facility.state }}</span>
+            <span class="text-secondary">•</span>
+            <span><i class="bi bi-clock me-1 text-primary"></i>Hours: {{ facility.openingTime }} - {{ facility.closingTime }}</span>
+          </div>
+        </div>
+
+        <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+          <div class="d-inline-block text-lg-end">
+            <small class="text-muted d-block">Starting from</small>
+            <span class="display-6 fw-bold text-dark">₹{{ facility.basePrice }}</span>
+            <small class="text-muted"> / slot</small>
+          </div>
         </div>
       </div>
     </div>
-    
-    <div class="col-md-8">
-      <div class="card shadow-sm border-0">
-        <div class="card-body">
-          <div class="d-flex justify-content-between align-items-center mb-4">
-            <h4 class="mb-0">Book a Slot</h4>
-            <a [routerLink]="['/ai/slot-recommendation']" [queryParams]="{ facilityId: facility.facilityId }" class="btn btn-outline-primary btn-sm">
-              <i class="bi bi-magic me-1"></i> Ask AI
-            </a>
-          </div>
-          
-          <div class="row mb-4">
-            <div class="col-md-6">
-              <label for="datePicker" class="form-label fw-bold">Select Date</label>
-              <input type="date" id="datePicker" class="form-control form-control-lg" [(ngModel)]="selectedDate" (change)="loadSlots()">
+
+    <!-- Main Content Layout -->
+    <div class="row g-4">
+      <!-- Left Column: Gallery & Authoritative Details (Option A) -->
+      <div class="col-lg-5">
+        <!-- Photo Carousel / Gallery (P6-08) -->
+        <div class="card border-0 shadow-sm overflow-hidden mb-4">
+          <div class="card-header bg-white border-bottom-0 pt-3 pb-0">
+            <div class="d-flex justify-content-between align-items-center">
+              <h6 class="fw-bold text-dark mb-0">Venue Photos</h6>
+              <small class="text-muted" *ngIf="facilityImages.length > 0">
+                {{ activeImageIndex + 1 }} of {{ facilityImages.length }}
+              </small>
             </div>
           </div>
 
-          <div *ngIf="loadingSlots" class="text-center p-4">
-            <div class="spinner-border text-primary" role="status"></div>
+          <div class="card-body p-3">
+            <!-- Active Image Preview -->
+            <div class="gallery-preview-container position-relative rounded-3 overflow-hidden" *ngIf="facilityImages.length > 0">
+              <img
+                [src]="facilityImages[activeImageIndex].imageUrl"
+                [alt]="facility.name + ' photo'"
+                class="img-fluid w-100 gallery-main-img"
+              >
+
+              <!-- Carousel Controls -->
+              <button
+                *ngIf="facilityImages.length > 1"
+                class="carousel-nav-btn prev-btn"
+                type="button"
+                (click)="prevImage()"
+                aria-label="Previous photo"
+              >
+                <i class="bi bi-chevron-left"></i>
+              </button>
+              <button
+                *ngIf="facilityImages.length > 1"
+                class="carousel-nav-btn next-btn"
+                type="button"
+                (click)="nextImage()"
+                aria-label="Next photo"
+              >
+                <i class="bi bi-chevron-right"></i>
+              </button>
+            </div>
+
+            <!-- Thumbnail Selector Row -->
+            <div class="thumbnail-strip d-flex gap-2 mt-2 overflow-x-auto pb-1" *ngIf="facilityImages.length > 1">
+              <button
+                *ngFor="let img of facilityImages; let i = index"
+                class="thumbnail-btn p-0 border rounded-2 overflow-hidden flex-shrink-0"
+                [class.active-thumb]="i === activeImageIndex"
+                type="button"
+                (click)="setImageIndex(i)"
+              >
+                <img [src]="img.imageUrl" class="thumb-img" [alt]="'Thumbnail ' + (i + 1)">
+              </button>
+            </div>
+
+            <!-- Honest Neutral Fallback Placeholder (P6-08: No generic stock photo) -->
+            <div *ngIf="facilityImages.length === 0" class="no-images-placeholder text-center p-4 rounded-3">
+              <i class="bi bi-camera text-muted display-5 mb-2"></i>
+              <h6 class="text-muted fw-bold mb-1">No Photos Uploaded</h6>
+              <small class="text-muted">The facility owner has not yet uploaded runtime venue photography.</small>
+            </div>
+          </div>
+        </div>
+
+        <!-- Option A Authoritative Info Card (Strictly NO description field) -->
+        <div class="card border-0 shadow-sm p-4 mb-4">
+          <h5 class="fw-bold text-dark mb-3">Facility Information</h5>
+
+          <ul class="list-unstyled mb-0">
+            <li class="py-2 border-bottom d-flex justify-content-between">
+              <span class="text-muted"><i class="bi bi-people text-primary me-2"></i>Capacity</span>
+              <strong class="text-dark">{{ facility.capacity }} players</strong>
+            </li>
+            <li class="py-2 border-bottom d-flex justify-content-between">
+              <span class="text-muted"><i class="bi bi-cash-stack text-primary me-2"></i>Base Rate</span>
+              <strong class="text-dark">₹{{ facility.basePrice }} / slot</strong>
+            </li>
+            <li class="py-2 border-bottom d-flex justify-content-between">
+              <span class="text-muted"><i class="bi bi-clock-history text-primary me-2"></i>Operating Hours</span>
+              <strong class="text-dark">{{ facility.openingTime }} - {{ facility.closingTime }}</strong>
+            </li>
+            <li class="py-2 border-bottom">
+              <div class="text-muted mb-1"><i class="bi bi-signpost-2 text-primary me-2"></i>Full Address</div>
+              <div class="text-dark small ps-4">{{ facility.address }}, {{ facility.locality }}, {{ facility.city }}</div>
+            </li>
+            <li class="py-2 border-bottom" *ngIf="facility.location">
+              <div class="text-muted mb-1"><i class="bi bi-geo text-primary me-2"></i>Landmark / Area</div>
+              <div class="text-dark small ps-4">{{ facility.location }}</div>
+            </li>
+            <li class="pt-2" *ngIf="facility.rules">
+              <div class="text-muted mb-1"><i class="bi bi-shield-check text-primary me-2"></i>Rules & Regulations</div>
+              <div class="p-2 bg-light rounded text-dark small">{{ facility.rules }}</div>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Amenities Section (P6-08) -->
+        <div class="card border-0 shadow-sm p-4 mb-4">
+          <h5 class="fw-bold text-dark mb-3">Available Amenities</h5>
+          <div class="d-flex flex-wrap gap-2" *ngIf="facilityAmenities.length > 0">
+            <span *ngFor="let am of facilityAmenities" class="badge bg-light text-dark border px-3 py-2 d-flex align-items-center gap-1">
+              <i class="bi bi-check2-circle text-success"></i>
+              <span>{{ am.name }}</span>
+            </span>
+          </div>
+          <p class="text-muted small mb-0" *ngIf="facilityAmenities.length === 0">
+            No amenities listed for this venue.
+          </p>
+        </div>
+
+        <!-- Customer Reviews Section (P6-39) -->
+        <div class="card border-0 shadow-sm p-4 mb-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold text-dark mb-0">Customer Reviews</h5>
+            <span *ngIf="facilityReviews.length > 0" class="badge bg-warning text-dark px-2 py-1">
+              <i class="bi bi-star-fill me-1"></i>{{ averageRating }} / 5 ({{ facilityReviews.length }})
+            </span>
           </div>
 
-          <div *ngIf="!loadingSlots && slots.length === 0" class="alert alert-warning">
-            No available slots found for the selected date. Please choose another date.
+          <div *ngIf="loadingReviews" class="text-center py-3 text-muted small">
+            <span class="spinner-border spinner-border-sm me-2"></span> Loading reviews...
           </div>
 
-          <div class="row" *ngIf="!loadingSlots && slots.length > 0">
-            <div class="col-sm-6 col-md-4 mb-3" *ngFor="let slot of slots">
-              <div class="card h-100 border text-center slot-card" 
-                   [ngClass]="{'border-success': selectedSlot?.slotId === slot.slotId, 'bg-light text-muted': slot.status !== 'AVAILABLE'}"
-                   (click)="selectSlot(slot)"
-                   [style.cursor]="slot.status === 'AVAILABLE' ? 'pointer' : 'not-allowed'">
-                <div class="card-body">
-                  <h6 class="mb-2">{{ slot.startTime }} - {{ slot.endTime }}</h6>
-                  <p class="mb-0 fw-bold">${{ slot.price }}</p>
-                  <small [ngClass]="slot.status === 'AVAILABLE' ? 'text-success' : 'text-danger'">{{ slot.status }}</small>
+          <div *ngIf="!loadingReviews && facilityReviews.length === 0" class="text-center py-3 text-muted small">
+            <i class="bi bi-chat-left-quote display-6 text-muted mb-2 d-block"></i>
+            No reviews yet for this venue.
+          </div>
+
+          <div *ngIf="!loadingReviews && facilityReviews.length > 0" class="reviews-list d-flex flex-column gap-3">
+            <div *ngFor="let rev of facilityReviews" class="review-card p-3 rounded-3 border bg-light">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <div class="d-flex text-warning gap-1">
+                  <i *ngFor="let star of [1,2,3,4,5]" class="bi" [class.bi-star-fill]="star <= rev.rating" [class.bi-star]="star > rev.rating"></i>
+                </div>
+                <small class="text-muted" *ngIf="rev.createdAt">{{ rev.createdAt | slice:0:10 }}</small>
+              </div>
+              <p class="mb-0 text-dark small">{{ rev.comment || 'No written comment provided.' }}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Progressive Booking Experience (P6-11..P6-19) -->
+      <div class="col-lg-7">
+        <div class="card border-0 shadow-sm p-4">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h4 class="fw-bold text-dark mb-0">Book a Session</h4>
+            <span class="badge bg-navy text-white px-2 py-1 small">Live Schedule</span>
+          </div>
+          <p class="text-muted small mb-4">
+            Select your preferred sport, playing area, and date to check authoritative real-time slot availability.
+          </p>
+
+          <!-- Step 1: Select Sport (P6-11) -->
+          <div class="booking-step mb-4">
+            <label class="form-label fw-bold text-dark small text-uppercase mb-2">
+              <span class="step-num me-1">1</span> Select Sport
+            </label>
+            <div class="d-flex flex-wrap gap-2" *ngIf="facilitySports.length > 0">
+              <button
+                *ngFor="let sport of facilitySports"
+                type="button"
+                class="btn sport-pill-btn"
+                [class.active-pill]="selectedSport?.turfSportId === sport.turfSportId"
+                (click)="selectSport(sport)"
+              >
+                <i class="bi bi-trophy me-1"></i>
+                <span>{{ sport.name }}</span>
+              </button>
+            </div>
+            <div *ngIf="facilitySports.length === 0" class="alert alert-warning small mb-0">
+              No active sports listed for this venue.
+            </div>
+          </div>
+
+          <!-- Step 2: Select Playing Area / Pitch (P6-12) -->
+          <div class="booking-step mb-4" *ngIf="selectedSport">
+            <label class="form-label fw-bold text-dark small text-uppercase mb-2">
+              <span class="step-num me-1">2</span> Select Pitch / Playing Area
+            </label>
+            <div class="row g-2" *ngIf="playingAreas.length > 0">
+              <div class="col-sm-6" *ngFor="let area of playingAreas">
+                <div
+                  class="playing-area-card p-3 rounded-3 border text-start"
+                  [class.active-area]="selectedPlayingArea?.playingAreaId === area.playingAreaId"
+                  (click)="selectPlayingArea(area)"
+                  role="button"
+                  tabindex="0"
+                >
+                  <div class="d-flex justify-content-between align-items-center">
+                    <strong class="text-dark">{{ area.name }}</strong>
+                    <span class="badge bg-success small">Active</span>
+                  </div>
+                  <small class="text-muted d-block mt-1" *ngIf="area.description">{{ area.description }}</small>
                 </div>
               </div>
             </div>
+            <div *ngIf="playingAreas.length === 0" class="alert alert-info small mb-0">
+              No playing areas available for the selected sport.
+            </div>
           </div>
 
-          <div class="mt-4 pt-3 border-top" *ngIf="selectedSlot">
-            <div class="d-flex justify-content-between align-items-center">
-              <div>
-                <h5>Selected Slot: {{ selectedSlot.startTime }} - {{ selectedSlot.endTime }}</h5>
-                <h4 class="text-primary mb-0">Total: ${{ selectedSlot.price }}</h4>
-              </div>
-              <button class="btn btn-success btn-lg px-5" (click)="bookSlot()" [disabled]="bookingInProgress">
-                <span *ngIf="bookingInProgress" class="spinner-border spinner-border-sm me-2"></span>
-                Confirm Booking
+          <!-- Step 3: Select Date (P6-14) -->
+          <div class="booking-step mb-4" *ngIf="selectedPlayingArea">
+            <label class="form-label fw-bold text-dark small text-uppercase mb-2">
+              <span class="step-num me-1">3</span> Select Play Date
+            </label>
+            <!-- Quick Date Chips -->
+            <div class="d-flex flex-wrap gap-2 mb-2">
+              <button
+                *ngFor="let qd of quickDates"
+                type="button"
+                class="btn btn-sm quick-date-btn"
+                [class.active-date]="selectedDate === qd.dateStr"
+                (click)="onDateChange(qd.dateStr)"
+              >
+                <span class="d-block fw-bold">{{ qd.label }}</span>
+                <small class="date-sub">{{ qd.dateStr }}</small>
               </button>
             </div>
-            <div *ngIf="bookingError" class="alert alert-danger mt-3">{{ bookingError }}</div>
-            <div *ngIf="bookingSuccess" class="alert alert-success mt-3">{{ bookingSuccess }}</div>
+            <div class="mt-2" style="max-width: 250px;">
+              <input
+                type="date"
+                class="form-control form-control-sm"
+                [min]="todayDateStr"
+                [(ngModel)]="selectedDate"
+                (change)="onDateChange(selectedDate)"
+              >
+            </div>
           </div>
-          
+
+          <!-- Step 4: Flexible Time Range Selection & Live Schedule (P6-12, P6-13, P6-14) -->
+          <div class="booking-step mb-4" *ngIf="selectedPlayingArea">
+            <div class="d-flex justify-content-between align-items-center mb-2 flex-wrap gap-2">
+              <label class="form-label fw-bold text-dark small text-uppercase mb-0">
+                <span class="step-num me-1">4</span> Select Time Range & Availability
+              </label>
+              <div class="operating-hours-badge badge bg-light text-dark border px-2 py-1 small">
+                <i class="bi bi-clock me-1 text-primary"></i>
+                Hours: {{ facility.openingTime }} - {{ facility.closingTime }}
+              </div>
+            </div>
+
+            <!-- Schedule / Occupied Intervals Bar (P6-13) -->
+            <div class="schedule-timeline-container p-3 bg-white rounded-3 border mb-3">
+              <div class="d-flex justify-content-between align-items-center mb-2">
+                <span class="small fw-semibold text-muted">
+                  <i class="bi bi-calendar-event me-1"></i> Schedule for {{ selectedPlayingArea.name }} ({{ selectedDate }})
+                </span>
+                <div class="legend d-flex gap-3 small text-muted">
+                  <span><span class="legend-dot bg-sport-lime"></span> Available</span>
+                  <span><span class="legend-dot bg-secondary"></span> Booked</span>
+                  <span><span class="legend-dot bg-danger"></span> Blocked</span>
+                </div>
+              </div>
+
+              <!-- Loading spinner -->
+              <div *ngIf="loadingSlots" class="text-center py-3">
+                <div class="spinner-border spinner-border-sm text-navy" role="status"></div>
+                <small class="text-muted ms-2">Refreshing live availability...</small>
+              </div>
+
+              <!-- Occupied Intervals Visual Badges -->
+              <div *ngIf="!loadingSlots" class="d-flex flex-wrap gap-2 pt-1">
+                <div *ngIf="occupiedIntervals.length === 0" class="small text-success d-flex align-items-center gap-1">
+                  <i class="bi bi-check-circle-fill"></i> All operating hours are currently open for booking.
+                </div>
+                <div *ngFor="let occ of occupiedIntervals" class="badge p-2 text-start d-flex align-items-center gap-2"
+                     [class.bg-light]="occ.status === 'BOOKED'"
+                     [class.text-dark]="occ.status === 'BOOKED'"
+                     [class.border]="occ.status === 'BOOKED'"
+                     [class.bg-danger-subtle]="occ.status !== 'BOOKED'"
+                     [class.text-danger]="occ.status !== 'BOOKED'">
+                  <i class="bi" [class.bi-lock-fill]="occ.status === 'BOOKED'" [class.bi-shield-exclamation]="occ.status !== 'BOOKED'"></i>
+                  <span>{{ occ.startTime.substring(0, 5) }} - {{ occ.endTime.substring(0, 5) }} ({{ occ.status }})</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Flexible Time Range Picker Card -->
+            <div class="time-range-card p-3 rounded-3 border bg-light mb-3">
+              <div class="row g-3 align-items-center">
+                <!-- Start Time Picker -->
+                <div class="col-sm-4">
+                  <label class="form-label small fw-bold text-dark mb-1">
+                    <i class="bi bi-play-circle-fill text-success me-1"></i> Start Time
+                  </label>
+                  <select
+                    class="form-select form-select-sm"
+                    [(ngModel)]="selectedStartTime"
+                    (change)="onStartTimeChange()"
+                  >
+                    <option *ngFor="let t of availableStartTimes" [value]="t">{{ t }}</option>
+                  </select>
+                </div>
+
+                <!-- End Time Picker -->
+                <div class="col-sm-4">
+                  <label class="form-label small fw-bold text-dark mb-1">
+                    <i class="bi bi-stop-circle-fill text-danger me-1"></i> End Time
+                  </label>
+                  <select
+                    class="form-select form-select-sm"
+                    [(ngModel)]="selectedEndTime"
+                    (change)="onTimeRangeChange()"
+                  >
+                    <option *ngFor="let t of availableEndTimes" [value]="t">{{ t }}</option>
+                  </select>
+                </div>
+
+                <!-- Duration Summary & Stepper -->
+                <div class="col-sm-4">
+                  <label class="form-label small fw-bold text-dark mb-1">Selected Duration</label>
+                  <div class="d-flex align-items-center gap-2">
+                    <button type="button" class="btn btn-outline-secondary btn-sm px-2 py-1"
+                            (click)="adjustDuration(-0.5)" title="Decrease by 30 mins">
+                      <i class="bi bi-dash"></i>
+                    </button>
+                    <span class="duration-display fw-bold text-navy px-2 text-nowrap">
+                      {{ durationFormatted }}
+                    </span>
+                    <button type="button" class="btn btn-outline-secondary btn-sm px-2 py-1"
+                            (click)="adjustDuration(0.5)" title="Increase by 30 mins">
+                      <i class="bi bi-plus"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Quick Duration Preset Chips -->
+              <div class="d-flex align-items-center gap-2 mt-3 flex-wrap">
+                <small class="text-muted fw-semibold me-1">Quick Presets:</small>
+                <button type="button" class="btn btn-sm duration-chip"
+                        [class.active-chip]="durationHours === 1"
+                        (click)="setQuickDuration(1)">1 hr</button>
+                <button type="button" class="btn btn-sm duration-chip"
+                        [class.active-chip]="durationHours === 1.5"
+                        (click)="setQuickDuration(1.5)">1.5 hrs</button>
+                <button type="button" class="btn btn-sm duration-chip"
+                        [class.active-chip]="durationHours === 2"
+                        (click)="setQuickDuration(2)">2 hrs</button>
+                <button type="button" class="btn btn-sm duration-chip"
+                        [class.active-chip]="durationHours === 3"
+                        (click)="setQuickDuration(3)">3 hrs</button>
+              </div>
+
+              <!-- Time Range Conflict Warning (P6-19) -->
+              <div *ngIf="timeRangeConflict" class="alert alert-danger p-2 rounded-2 small mt-3 mb-0 d-flex align-items-center gap-2">
+                <i class="bi bi-exclamation-triangle-fill text-danger fs-6 flex-shrink-0"></i>
+                <span>{{ timeRangeConflict }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Step 5: Booking Details & Authoritative Price Breakdown (P6-15, P6-16, P6-17) -->
+          <div class="booking-config card bg-light border-0 p-3 mb-3" *ngIf="selectedPlayingArea">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h6 class="fw-bold text-dark mb-0">Booking Details & Price</h6>
+              <span class="badge bg-success-subtle text-success border border-success-subtle px-2 py-1 small">
+                Authoritative Pricing
+              </span>
+            </div>
+
+            <!-- Player Profile Warning -->
+            <div *ngIf="playerProfileError" class="alert alert-danger small mb-3">
+              <i class="bi bi-shield-lock-fill me-1"></i> {{ playerProfileError }}
+            </div>
+
+            <div class="row g-3 mb-3">
+              <div class="col-sm-6">
+                <label class="form-label small fw-bold text-dark">Number of Players <span class="text-danger">*</span></label>
+                <input
+                  type="number"
+                  class="form-control"
+                  min="1"
+                  [max]="facility.capacity"
+                  [(ngModel)]="numberOfPlayers"
+                  placeholder="e.g. 10"
+                >
+                <small class="text-muted">Maximum venue capacity: {{ facility.capacity }}</small>
+              </div>
+
+              <div class="col-sm-6 d-flex align-items-center">
+                <div class="form-check form-switch mt-3">
+                  <input
+                    class="form-check-input"
+                    type="checkbox"
+                    id="needCoachSwitch"
+                    [(ngModel)]="needCoach"
+                  >
+                  <label class="form-check-label fw-semibold small text-dark" for="needCoachSwitch">
+                    Request a Coach for this match
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- Authoritative Price Breakdown -->
+            <div class="price-summary p-3 bg-white rounded-3 border mb-3">
+              <div class="d-flex justify-content-between small text-muted mb-1">
+                <span>Selected Schedule</span>
+                <span class="text-dark fw-semibold">{{ selectedStartTime }} - {{ selectedEndTime }} ({{ selectedDate }})</span>
+              </div>
+              <div class="d-flex justify-content-between small text-muted mb-1">
+                <span>Total Duration</span>
+                <span class="text-dark fw-semibold">{{ durationFormatted }} ({{ durationHours }} hrs)</span>
+              </div>
+              <div class="d-flex justify-content-between small text-muted mb-1">
+                <span>Base Rate</span>
+                <span class="text-dark fw-semibold">₹{{ facility.basePrice }} / hr</span>
+              </div>
+              <div class="d-flex justify-content-between small text-muted mb-2">
+                <span>Estimated Taxes</span>
+                <span class="text-dark fw-semibold">₹0.00</span>
+              </div>
+              <div class="d-flex justify-content-between border-top pt-2">
+                <strong class="text-dark">Authoritative Total</strong>
+                <strong class="text-primary h4 mb-0">₹{{ calculatedPrice | number:'1.2-2' }}</strong>
+              </div>
+              <small class="text-muted d-block mt-1 fst-italic">Derived authoritatively server-side: baseRate × duration</small>
+            </div>
+
+            <!-- Action CTA Button -->
+            <button
+              class="btn btn-sport-lime btn-lg w-100 py-3 fw-bold shadow-sm"
+              type="button"
+              (click)="bookSlot()"
+              [disabled]="bookingInProgress || !authenticatedPlayer || !!timeRangeConflict || durationHours <= 0 || availableStartTimes.length === 0 || isPastDateTime(selectedDate, selectedStartTime)"
+            >
+              <span *ngIf="bookingInProgress" class="spinner-border spinner-border-sm me-2"></span>
+              <span>Confirm & Book Session</span>
+            </button>
+          </div>
+
+          <!-- Conflict / Error Alert (P6-19) -->
+          <div *ngIf="bookingError" class="alert alert-danger p-3 rounded-3 shadow-sm mb-3" role="alert">
+            <div class="d-flex align-items-start gap-2">
+              <i class="bi bi-exclamation-triangle-fill text-danger fs-5 flex-shrink-0"></i>
+              <div>
+                <strong class="d-block">Booking Conflict / Failed</strong>
+                <span>{{ bookingError }}</span>
+                <small class="d-block text-muted mt-1">Live slot availability has been refreshed from the server.</small>
+              </div>
+            </div>
+          </div>
+
+          <!-- Truthful Booking Confirmation Card (P6-18) -->
+          <div *ngIf="bookingConfirmation" class="confirmation-card card border-0 p-4 bg-navy text-white rounded-4 shadow-lg mb-3">
+            <div class="text-center mb-3">
+              <div class="confirm-icon-wrap bg-sport-lime text-dark mx-auto rounded-circle d-flex align-items-center justify-content-center mb-2">
+                <i class="bi bi-check-lg display-6"></i>
+              </div>
+              <h4 class="fw-bold text-white mb-1">Booking Created Successfully!</h4>
+              <p class="text-light opacity-90 small mb-0">
+                Your reservation has been created authoritatively in the system.
+              </p>
+            </div>
+
+            <div class="bg-navy-translucent p-3 rounded-3 mb-3 border border-white-10">
+              <div class="row g-2 small">
+                <div class="col-6 text-light opacity-75">Booking ID:</div>
+                <div class="col-6 text-end text-white font-monospace">{{ bookingConfirmation.bookingId }}</div>
+
+                <div class="col-6 text-light opacity-75">Lifecycle Status:</div>
+                <div class="col-6 text-end">
+                  <span class="badge bg-warning text-dark">{{ bookingConfirmation.status }}</span>
+                </div>
+
+                <div class="col-6 text-light opacity-75">Date & Time:</div>
+                <div class="col-6 text-end text-white">{{ bookingConfirmation.bookingDate }} ({{ bookingConfirmation.startTime }} - {{ bookingConfirmation.endTime }})</div>
+
+                <div class="col-6 text-light opacity-75">Duration:</div>
+                <div class="col-6 text-end text-white">{{ durationFormatted }}</div>
+
+                <div class="col-6 text-light opacity-75">Total Amount:</div>
+                <div class="col-6 text-end text-lime fw-bold">₹{{ bookingConfirmation.totalAmount | number:'1.2-2' }}</div>
+
+                <div class="col-6 text-light opacity-75">Coach Requested:</div>
+                <div class="col-6 text-end text-white">{{ bookingConfirmation.needCoach ? 'Yes' : 'No' }}</div>
+              </div>
+            </div>
+
+            <!-- P6-21: Checkout Entry CTA -->
+            <div *ngIf="bookingConfirmation.status === 'PENDING'" class="mb-3">
+              <button
+                type="button"
+                class="btn btn-sport-lime btn-lg w-100 py-3 fw-bold shadow-sm d-flex align-items-center justify-content-center gap-2"
+                (click)="openCheckout()"
+              >
+                <i class="bi bi-credit-card-fill"></i>
+                <span>Proceed to Checkout (₹{{ bookingConfirmation.totalAmount | number:'1.2-2' }})</span>
+              </button>
+            </div>
+
+            <!-- P6-24 & P6-28: Confirmed Payment Notice -->
+            <div *ngIf="bookingConfirmation.status === 'CONFIRMED' && latestPayment" class="p-3 bg-success-subtle border border-success rounded-3 mb-3 text-start small text-dark">
+              <div class="fw-bold text-success mb-1"><i class="bi bi-shield-check me-1"></i> Payment Completed & Confirmed!</div>
+              <div>Payment ID: <span class="font-monospace fw-bold">{{ latestPayment.paymentId }}</span></div>
+              <div>Transaction Ref: <span class="font-monospace text-muted">{{ latestPayment.transactionReference }}</span></div>
+              <div>Method: <span class="badge bg-dark text-white">{{ latestPayment.paymentMethod }}</span></div>
+            </div>
+
+            <div class="d-flex gap-2">
+              <a routerLink="/player/bookings" class="btn btn-outline-light flex-grow-1 py-2">
+                <i class="bi bi-calendar-check me-1"></i> View My Bookings
+              </a>
+              <button class="btn btn-outline-light py-2" type="button" (click)="resetBookingForm()">
+                Book Another
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     </div>
   </div>
-</div>
 
-<div class="container mt-5 text-center" *ngIf="!facility && !loading">
-  <h3>Facility not found.</h3>
-  <a routerLink="/player/search" class="btn btn-primary mt-3">Back to Search</a>
+  <!-- Reusable Mock Checkout Modal (Phase 6 6C) -->
+  <app-mock-checkout-modal
+    [isVisible]="showCheckoutModal"
+    [booking]="bookingForCheckout"
+    (paymentCompleted)="onPaymentCompleted($event)"
+    (paymentFailed)="onPaymentFailed()"
+    (checkoutCancelled)="onCheckoutCancelled()"
+    (modalClosed)="onModalClosed()"
+  ></app-mock-checkout-modal>
 </div>

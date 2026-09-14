@@ -63,7 +63,7 @@ public class PaymentController {
     // =========================
 
     @GetMapping("/booking/{bookingId}")
-    public ResponseEntity<PaymentResponseDTO>
+    public ResponseEntity<List<PaymentResponseDTO>>
             getPaymentByBooking(
                     @PathVariable String bookingId) {
 
@@ -135,10 +135,11 @@ public class PaymentController {
     @PatchMapping("/{paymentId}/refund")
     public ResponseEntity<PaymentResponseDTO>
             refundPayment(
-                    @PathVariable String paymentId) {
+                    @PathVariable String paymentId,
+                    @org.springframework.web.bind.annotation.RequestParam(required = false) Double refundAmount) {
 
         return ResponseEntity.ok(
                 paymentService.refundPayment(
-                        paymentId));
+                        paymentId, refundAmount));
     }
 }

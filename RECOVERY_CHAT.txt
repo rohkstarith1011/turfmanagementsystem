@@ -1,0 +1,707 @@
+BRO, THIS IS A CONTINUATION OF MY TURF MANAGEMENT SYSTEM PROJECT.
+DO NOT START FROM SCRATCH. I AM CONTINUING FROM ANOTHER CHAT.
+
+I WILL ATTACH THE LATEST PROJECT ZIP. TREAT THAT ZIP AS THE CURRENT SOURCE OF TRUTH AND INSPECT IT FIRST.
+
+============================================================
+PROJECT
+============================================================
+
+Project: AI Turf Management System / Sports Turf & Facility Management Platform
+
+Tech stack:
+- Backend: Java 17, Spring Boot, Spring MVC, Spring Data JPA, Hibernate
+- Database: MySQL
+- Security: Spring Security + JWT
+- Frontend: Angular, TRADITIONAL MODULE-BASED ANGULAR
+- Angular MUST NOT be converted to standalone components
+- API testing: Postman
+- AI: Ollama
+- DB verification: direct MySQL
+- Browser verification: real Angular application
+- Architecture: Controller -> Service -> Repository
+- DTO-based REST APIs
+- Constructor injection
+- Bean Validation in request DTOs
+
+IMPORTANT:
+No JUnit acceptance gate.
+Real-stack testing is the primary acceptance method:
+Angular -> Spring Boot -> MySQL.
+
+============================================================
+CURRENT PROJECT STATUS
+============================================================
+
+Phase 1:
+Backend core business logic/API validation was completed and tested.
+
+Phase 2:
+Backend lifecycle integrity completed.
+
+Phase 3:
+AI/business integration completed as applicable.
+
+Phase 4:
+Frontend/backend contract alignment completed.
+
+Phase 5:
+Role-based frontend completed.
+
+Phase 6:
+PLAYER E2E UI completed.
+
+Phase 7:
+Currently working on Owner + Manager E2E UI.
+
+The latest work is Phase 7A.
+
+============================================================
+ROADMAP — DO NOT CHANGE THIS
+============================================================
+
+Phase 0 — Baseline / Contract Lock
+Phase 1 — Backend RBAC + Business Authorization + Facility Approval
+Phase 2 — Backend Core Lifecycle Integrity
+Phase 3 — AI + Core Business Integration
+Phase 4 — Frontend/Backend Contract Alignment
+Phase 5 — Role-Based Frontend
+Phase 6 — Player E2E UI
+Phase 7 — Owner + Manager E2E UI
+Phase 8 — Admin + Coach E2E UI
+Phase 9 — Notifications + Lifecycle UI
+Phase 10 — Frontend Validation + Error Handling
+Phase 11 — Full AI UI Integration
+Phase 12 — Full Frontend QA + Final Master SQL
+
+============================================================
+VERY IMPORTANT CURRENT EXECUTION STRATEGY
+============================================================
+
+I have a presentation TOMORROW.
+
+Therefore:
+
+ESSENTIAL FUNCTIONALITY ONLY.
+
+DO NOT develop unnecessary extras.
+DO NOT expand scope.
+DO NOT create enterprise-level features that are not needed.
+DO NOT spend time polishing irrelevant functionality.
+DO NOT restart completed phases.
+DO NOT redesign the architecture unnecessarily.
+
+However:
+
+SECURITY, ROLE ISOLATION, DATA ISOLATION, BACKEND AUTHORIZATION,
+IDENTITY CORRECTNESS AND REAL-STACK VERIFICATION ARE NON-NEGOTIABLE.
+
+We recently discovered a serious role-separation defect and it MUST NOT be repeated.
+
+============================================================
+CURRENT PHASE 7A
+============================================================
+
+Phase 7A = Owner/Manager Foundation & Facility Management.
+
+P7A objectives:
+- Owner E2E identity
+- Manager E2E identity
+- Owner dashboard
+- Manager dashboard
+- Owner facility list/detail
+- Manager assigned-facility list/detail
+- Owner facility create/update
+- Facility lifecycle visibility/authorized operations
+- Facility images
+- Scope/security + real-stack verification
+
+A Phase 7A corrective run is CURRENTLY IN PROGRESS.
+
+============================================================
+CRITICAL BUG THAT WAS DISCOVERED
+============================================================
+
+During manual browser testing:
+
+When logging in as:
+
+demo.owner@turfmanagement.local
+
+the application displayed:
+
+"Player Profile"
+
+with:
+
+Player ID: PLY552830
+
+This is WRONG.
+
+The Owner was also seeing Player navigation such as:
+- Find Turfs
+- My Bookings
+- Teams
+- Coaches
+- Player Profile
+
+and could access player booking/checkout/payment flows.
+
+The Manager account had similar PLAYER contamination.
+
+The root cause appeared to involve:
+- UserRole mappings
+- Owner/Manager accounts having PLAYER role
+- Player profile linked to Owner/Manager User IDs
+- Angular profile/navigation logic
+- potentially backend authorization allowing player actions to OWNER/MANAGER
+
+DO NOT merely hide the Player menu.
+
+The complete chain must be audited:
+
+JWT
+-> Spring Security roles
+-> Controller authorization
+-> Service authorization
+-> UserRole
+-> Player/TurfOwner/TurfManager/Coach/Admin relationships
+-> Angular AuthService
+-> navigation
+-> route guards
+-> Profile resolution
+
+============================================================
+INTENDED ROLE MODEL
+============================================================
+
+PLAYER:
+- Player Profile
+- Player ID
+- Find Turfs
+- flexible booking
+- My Bookings
+- teams/player operations
+- coaching discovery/registration where applicable
+- checkout/payment as player
+- player reviews
+- player AI functionality where applicable
+
+OWNER:
+- Owner/Turf Owner Profile
+- Turf Owner ID
+- Owner dashboard
+- My Facilities
+- facility management
+- facility images
+- owner operational functionality
+- owner facility-scoped operational visibility
+
+OWNER MUST NOT automatically become PLAYER.
+
+MANAGER:
+- Manager/Turf Manager Profile
+- Turf Manager ID
+- Manager dashboard
+- assigned facilities
+- operational management
+
+MANAGER MUST NOT automatically become PLAYER.
+
+COACH:
+- Coach Profile
+- Coach ID
+- Coach-specific functionality
+- no accidental Player functionality
+
+ADMIN:
+- Admin Profile / Admin identity
+- Admin dashboard
+- administration functionality
+- facility approval/rejection
+- no accidental Player functionality
+
+If an Owner or Manager intentionally needs to act as a Player, that must be through an explicitly supported Player role/profile. Do not silently give Player privileges to every Owner/Manager.
+
+============================================================
+CRITICAL SECURITY RULE FOR ALL FUTURE PHASES
+============================================================
+
+Never solve authorization problems only in Angular.
+
+Every protected operation must be considered at BOTH levels:
+
+FRONTEND:
+- navigation visibility
+- route guards
+- role-aware components
+
+BACKEND:
+- Spring Security
+- controller authorization
+- service-layer authorization
+- ownership/scope checks
+- business identity checks
+
+Direct URL access must be tested.
+
+Direct API access must be tested.
+
+Cross-scope access must be tested.
+
+Database identity mappings must be verified.
+
+Example:
+
+OWNER A must not access OWNER B's facility simply because the Angular UI hides it.
+
+MANAGER A must not access MANAGER B's facility.
+
+PLAYER must not gain Owner/Manager functionality.
+
+OWNER/MANAGER must not gain Player customer functionality merely because they can authenticate.
+
+Do NOT blindly remove OWNER/MANAGER access from all booking/payment APIs because they may have legitimate facility-scoped operational access.
+
+Distinguish:
+PLAYER CUSTOMER ACTIONS
+from
+OWNER/MANAGER OPERATIONAL ACTIONS.
+
+============================================================
+PHASE 7A CORRECTIVE PACKAGE
+============================================================
+
+A corrective package was created:
+
+Phase_7A_Role_Separation_Corrective_Package.zip
+
+It contains:
+- Phase_7A_Role_Separation_Corrective_Requirement.md
+- Phase_7A_Role_Separation_Corrective_Skill.md
+- Phase_7A_Role_Separation_Corrective_Initiation_Prompt.txt
+
+If this package is not attached, reproduce the same requirements from this continuation prompt.
+
+The corrective run must inspect:
+- Angular authentication
+- JWT role extraction
+- profile routing
+- navbar
+- route guards
+- player routes
+- Spring Security
+- booking authorization
+- payment authorization
+- team authorization
+- coaching registration
+- review authorization
+- UserRole
+- Player
+- TurfOwner
+- TurfManager
+- Coach
+- Admin
+- seed SQL
+- actual MySQL data
+
+Then fix the root cause in frontend/backend/database as necessary.
+
+============================================================
+NEXT EXECUTION PLAN — FIXED
+============================================================
+
+After Phase 7A corrective run:
+
+DO NOT create huge separate 7B/7C/7D implementations.
+
+Run:
+
+PHASE 7B + 7C + 7D COMBINED ESSENTIAL RUN.
+
+Only essential functionality.
+
+------------------------------------------------------------
+7B — Playing Area & Operational Availability
+------------------------------------------------------------
+
+Essential:
+- playing area management
+- sport association
+- operating hours
+- operational availability view
+- booked/blocked/unavailable visibility
+- Owner/Manager scope isolation
+
+IMPORTANT:
+Do NOT redesign the Player flexible booking model.
+
+Players already choose flexible start/end ranges.
+The system dynamically resolves/provisions the required slot representation.
+
+Do NOT force players into a fixed slot-grid model.
+
+------------------------------------------------------------
+7C — Slot Blocking / Booking Operations
+------------------------------------------------------------
+
+Essential:
+- operational booking visibility
+- booking status
+- slot/block visibility
+- essential maintenance/block operation
+- Owner/Manager operational control
+- correct authorization
+- correct facility scope
+
+No unnecessary booking-management features.
+
+------------------------------------------------------------
+7D — Owner/Manager Operational Views
+------------------------------------------------------------
+
+Essential:
+- bookings
+- revenue
+- occupancy/utilization
+- facility operational status
+- useful demand/usage information already supported by backend
+
+No giant analytics platform.
+
+============================================================
+PHASE 8 — COACH + ADMIN UI/UX
+============================================================
+
+ESSENTIAL E2E ONLY.
+
+Coach:
+- login
+- Coach Profile
+- Coach Dashboard
+- necessary coach functionality
+- correct navigation
+- correct authorization
+- no Player/Owner/Manager leakage
+
+Admin:
+- login
+- Admin Profile
+- Admin Dashboard
+- facility approval/rejection
+- necessary admin functionality
+- correct navigation
+- correct authorization
+- no Player leakage
+
+Do NOT build unnecessary Coach/Admin features.
+
+============================================================
+PHASE 9 — NOTIFICATIONS
+============================================================
+
+ESSENTIAL NOTIFICATIONS ONLY.
+
+Implement/test only lifecycle notifications that are actually useful and supported by the existing domain.
+
+Potential essential events:
+- booking created/confirmed
+- payment outcome
+- booking cancellation
+- booking reschedule
+- facility approval/rejection
+
+Do NOT build:
+- notification campaigns
+- notification analytics
+- elaborate preference systems
+- enterprise messaging
+- unnecessary notification features
+
+============================================================
+PHASE 10 — ESSENTIAL FIELD VALIDATION
+============================================================
+
+Implement essential frontend validation.
+
+Required:
+- required fields
+- numeric validation
+- sensible min/max
+- email/phone format where applicable
+- date/time validation
+- cross-field validation
+- opening < closing
+- start < end
+- truthful backend validation errors displayed in Angular
+
+Do NOT waste time building an enormous validation framework.
+
+============================================================
+PHASE 11 — AI UI INTEGRATION
+============================================================
+
+Connect existing AI functionality to Angular.
+
+Real flow:
+
+Angular
+-> Spring Boot
+-> AI service/Ollama
+-> response
+-> Angular UI
+
+Must test:
+- successful request
+- response rendering
+- backend integration
+- Ollama response
+- AI unavailable/error handling
+
+Do not invent unnecessary AI features.
+
+============================================================
+PHASE 12 — FINAL QA + MASTER SQL + GITHUB
+============================================================
+
+Final phase must be presentation-focused.
+
+Run essential smoke tests for:
+
+PLAYER:
+Login
+-> Find Turf
+-> flexible booking
+-> payment
+-> booking
+-> cancellation/reschedule
+-> review
+
+OWNER:
+Login
+-> Owner Profile
+-> Owner Dashboard
+-> My Facilities
+-> facility management
+-> operational views
+
+MANAGER:
+Login
+-> Manager Profile
+-> assigned facilities
+-> operational management
+-> availability/bookings
+
+COACH:
+Login
+-> Coach Profile
+-> Coach functionality
+
+ADMIN:
+Login
+-> Admin Profile
+-> Admin dashboard
+-> facility approval/rejection
+
+NOTIFICATIONS:
+Business event
+-> notification
+-> UI
+
+AI:
+Angular
+-> backend
+-> Ollama
+-> response
+
+============================================================
+MASTER SQL DATA
+============================================================
+
+After implementation is frozen, create a detailed MASTER SQL/test-data dump for migration to my WORK LAPTOP.
+
+It must be sufficient for a clean presentation environment.
+
+Include only schema/data actually required by the application.
+
+Need realistic demo data for:
+- roles
+- users
+- user roles
+- admin
+- turf owners
+- turf managers
+- coaches
+- players
+- facilities
+- facility images
+- sports
+- playing areas
+- cancellation policies
+- bookings
+- booking players
+- payments
+- teams
+- team players
+- coaching classes
+- registrations
+- notifications
+- cancellations/rescheduling
+- reviews/ratings
+- required AI configuration/data
+
+Respect all foreign keys and existing schema.
+
+Do NOT invent columns.
+
+Do NOT leave broken relationships.
+
+Ensure credentials are known and verified.
+
+============================================================
+PRESENTATION DEMO ACCOUNTS
+============================================================
+
+Known Phase 7A credentials:
+
+OWNER:
+demo.owner@turfmanagement.local
+Password@123
+
+MANAGER:
+demo.manager@turfmanagement.local
+Password@123
+
+DEDICATED 7A OWNER:
+owner.create.7a@turfmanagement.local
+Password@123
+
+DEDICATED 7A MANAGER:
+manager.create.7a@turfmanagement.local
+Password@123
+
+Foreign/security test accounts:
+demo.owner2@turfmanagement.local
+Password@123
+
+demo.manager2@turfmanagement.local
+Password@123
+
+IMPORTANT:
+Do not assume these credentials remain correct after DB changes.
+Verify them against the actual application and report exact working credentials in the final report.
+
+Never expose JWT/access/refresh tokens.
+
+============================================================
+TRACKER REQUIREMENT
+============================================================
+
+Every Phase 7+ agent run MUST locate the authoritative:
+
+Phase_7_Objective_Tracker.xlsx
+
+or the appropriate current phase tracker.
+
+Update it at runtime.
+
+Only mark objectives actually completed in that run.
+
+Include concrete evidence/status.
+
+Do not falsely mark objectives PASS.
+
+The modified tracker must remain in the project and be included in the final ZIP.
+
+============================================================
+AGENT EXECUTION RULES
+============================================================
+
+For every implementation run:
+
+1. Inspect the current ZIP/project first.
+2. Treat it as source of truth.
+3. Inspect existing architecture before changing it.
+4. Do not recreate existing functionality.
+5. Do not break existing completed phases.
+6. Implement only the requested essential scope.
+7. Check security/role isolation BEFORE claiming completion.
+8. Run real Angular + Spring Boot + MySQL.
+9. Verify DB state.
+10. Test negative authorization cases.
+11. Update tracker.
+12. Produce a detailed final report.
+13. Report exact tested credentials.
+14. Package the resulting project ZIP.
+
+Do not claim PASS because code compiles.
+
+Do not claim PASS because Angular hides a button.
+
+Do not claim PASS without real-stack verification.
+
+============================================================
+CURRENT PRIORITY
+============================================================
+
+RIGHT NOW:
+
+1. Finish Phase 7A role-separation corrective run.
+2. Audit its ZIP independently.
+3. Manually verify:
+   OWNER -> Owner Profile
+   MANAGER -> Manager Profile
+   PLAYER -> Player Profile
+   COACH -> Coach Profile
+   ADMIN -> Admin Profile
+4. Verify player operations are not exposed to non-Players.
+5. Verify backend authorization.
+6. Freeze 7A.
+7. Run essential combined 7B+7C+7D.
+8. Run essential Phase 8 Coach+Admin.
+9. Run essential Phase 9 Notifications.
+10. Run essential Phase 10 validation.
+11. Run essential Phase 11 AI UI integration/testing.
+12. Phase 12 final QA.
+13. Generate detailed master SQL/test data.
+14. Import/test on work laptop.
+15. Push complete final project + SQL/master data + required trackers/docs to GitHub.
+
+TARGET:
+COMPLETE THE PRESENTATION-READY SYSTEM TONIGHT.
+
+============================================================
+MOST IMPORTANT RULE
+============================================================
+
+DO NOT REPEAT THE ROLE/SECURITY MISTAKE WE JUST FOUND.
+
+For every future phase, explicitly verify:
+
+ROLE IDENTITY
+ROLE ISOLATION
+AUTHORIZATION
+SCOPE ISOLATION
+DATA OWNERSHIP
+FRONTEND GUARDS
+BACKEND SECURITY
+DATABASE MAPPINGS
+
+Before saying PASS.
+
+No extras.
+No scope creep.
+No unnecessary rewrites.
+No endless corrective loops.
+
+If a genuine blocker is found, fix it directly.
+If something is only cosmetic/nonessential, document it and move on.
+
+When I attach the latest ZIP, FIRST inspect the ZIP and tell me:
+- what phase/state it represents
+- what is already complete
+- what is currently being cooked
+- what the next exact action should be
+
+Then continue from there.
+DO NOT make me repeat this context.

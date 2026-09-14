@@ -2,6 +2,9 @@ package com.crimsonlogic.turfmanagementsystem.service.impl;
 
 import java.util.List;
 
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -13,6 +16,7 @@ import com.crimsonlogic.turfmanagementsystem.entity.TurfSport;
 import com.crimsonlogic.turfmanagementsystem.repository.FacilityRepository;
 import com.crimsonlogic.turfmanagementsystem.repository.PlayingAreaRepository;
 import com.crimsonlogic.turfmanagementsystem.repository.TurfSportRepository;
+import com.crimsonlogic.turfmanagementsystem.security.CustomUserDetails;
 import com.crimsonlogic.turfmanagementsystem.service.interfaces.IPlayingAreaService;
 
 @Service
@@ -42,6 +46,8 @@ public class PlayingAreaServiceImpl
                 .orElseThrow(() ->
                         new IllegalArgumentException(
                                 "Facility not found"));
+
+        verifyFacilityOwnership(facility);
 
         if (!"ACTIVE".equalsIgnoreCase(facility.getStatus())) {
             throw new IllegalArgumentException(
@@ -99,6 +105,8 @@ public class PlayingAreaServiceImpl
     @Transactional(readOnly = true)
     public List<PlayingAreaResponseDTO> getAllPlayingAreas() {
 
+        verifyAdminAccess();
+
         return playingAreaRepository.findAll()
                 .stream()
                 .map(this::mapToResponseDTO)
@@ -116,6 +124,8 @@ public class PlayingAreaServiceImpl
                                 new IllegalArgumentException(
                                         "Playing Area not found"));
 
+        verifyResourceReadAccess(playingArea.getFacility(), playingArea.getStatus());
+
         return mapToResponseDTO(playingArea);
     }
 
@@ -124,9 +134,16 @@ public class PlayingAreaServiceImpl
     public List<PlayingAreaResponseDTO>
             getPlayingAreasByFacilityId(String facilityId) {
 
+        Facility facility = facilityRepository.findById(facilityId)
+                .orElseThrow(() -> new IllegalArgumentException("Facility not found"));
+        verifyResourceReadAccess(facility, "ACTIVE"); // Facility-level check
+
+        boolean hasAccess = isOwnerOrManagerOrAdmin(facility);
+
         return playingAreaRepository
                 .findByFacilityFacilityId(facilityId)
                 .stream()
+                .filter(pa -> hasAccess || "ACTIVE".equalsIgnoreCase(pa.getStatus()))
                 .map(this::mapToResponseDTO)
                 .toList();
     }
@@ -136,9 +153,16 @@ public class PlayingAreaServiceImpl
     public List<PlayingAreaResponseDTO>
             getPlayingAreasByTurfSportId(String turfSportId) {
 
+        TurfSport turfSport = turfSportRepository.findById(turfSportId)
+                .orElseThrow(() -> new IllegalArgumentException("Turf Sport not found"));
+        verifyResourceReadAccess(turfSport.getFacility(), turfSport.getStatus());
+
+        boolean hasAccess = isOwnerOrManagerOrAdmin(turfSport.getFacility());
+
         return playingAreaRepository
                 .findByTurfSportTurfSportId(turfSportId)
                 .stream()
+                .filter(pa -> hasAccess || "ACTIVE".equalsIgnoreCase(pa.getStatus()))
                 .map(this::mapToResponseDTO)
                 .toList();
     }
@@ -159,6 +183,8 @@ public class PlayingAreaServiceImpl
                 .orElseThrow(() ->
                         new IllegalArgumentException(
                                 "Facility not found"));
+
+        verifyFacilityOwnership(facility);
 
         TurfSport turfSport = turfSportRepository
                 .findById(requestDTO.getTurfSportId())
@@ -241,13 +267,99 @@ public class PlayingAreaServiceImpl
                                 new IllegalArgumentException(
                                         "Playing Area not found"));
 
+        verifyFacilityOwnership(playingArea.getFacility());
+
         playingArea.setStatus("INACTIVE");
 
         playingAreaRepository.save(playingArea);
     }
+
+    private CustomUserDetails getAuthenticatedUserDetails() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !(auth.getPrincipal() instanceof CustomUserDetails)) {
+            throw new AccessDeniedException("Unable to verify user identity.");
+        }
+        return (CustomUserDetails) auth.getPrincipal();
+    }
+
+    private void verifyFacilityOwnership(Facility facility) {
+        CustomUserDetails userDetails = getAuthenticatedUserDetails();
+        boolean isAdmin = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        if (isAdmin) {
+            return;
+        }
+        String currentUserId = userDetails.getUser().getUserId();
+        if (facility.getOwner() == null || !facility.getOwner().getUser().getUserId().equals(currentUserId)) {
+            throw new AccessDeniedException("You do not have permission to modify resources for this facility.");
+        }
+    }
+
+    private boolean isOwnerOrManagerOrAdmin(Facility facility) {
+        CustomUserDetails userDetails = null;
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.getPrincipal() instanceof CustomUserDetails) {
+            userDetails = (CustomUserDetails) auth.getPrincipal();
+        }
+        if (userDetails == null) {
+            return false;
+        }
+        
+        boolean isAdmin = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        if (isAdmin) return true;
+
+        String currentUserId = userDetails.getUser().getUserId();
+        boolean isOwner = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_OWNER"));
+        if (isOwner && facility.getOwner() != null && facility.getOwner().getUser().getUserId().equals(currentUserId)) {
+            return true;
+        }
+
+        boolean isManager = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_MANAGER"));
+        if (isManager && facility.getManager() != null && facility.getManager().getUser().getUserId().equals(currentUserId)) {
+            return true;
+        }
+        return false;
+    }
+
+    private void verifyResourceReadAccess(Facility facility, String resourceStatus) {
+        if (isOwnerOrManagerOrAdmin(facility)) {
+            return;
+        }
+
+        CustomUserDetails userDetails = null;
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.getPrincipal() instanceof CustomUserDetails) {
+            userDetails = (CustomUserDetails) auth.getPrincipal();
+        }
+
+        boolean isPlayerOrPublic = userDetails == null || userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_PLAYER"));
+        
+        if (isPlayerOrPublic) {
+            if (!"ACTIVE".equalsIgnoreCase(facility.getStatus()) || !"ACTIVE".equalsIgnoreCase(resourceStatus)) {
+                throw new AccessDeniedException("You do not have permission to access inactive resources for this facility.");
+            }
+            return; 
+        }
+
+        throw new AccessDeniedException("You do not have permission to access resources for this facility.");
+    }
+
+    private void verifyAdminAccess() {
+        CustomUserDetails userDetails = getAuthenticatedUserDetails();
+        boolean isAdmin = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        if (!isAdmin) {
+            throw new AccessDeniedException("Only administrators can access this globally.");
+        }
+    }
     
     @Override
     public List<PlayingAreaResponseDTO> searchByName(String name) {
+        verifyAdminAccess();
         return playingAreaRepository
                 .findByNameContainingIgnoreCase(name)
                 .stream()

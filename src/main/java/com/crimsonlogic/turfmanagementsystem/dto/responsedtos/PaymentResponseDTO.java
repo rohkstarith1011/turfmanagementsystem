@@ -13,9 +13,9 @@ public class PaymentResponseDTO {
     private String bookingId;
 
     private Double amount;
-
+    private Double refundAmount;
     private String paymentMethod;
-
+    private String transactionReference;
     private LocalDateTime paymentDate;
 
     private PaymentStatus status;
@@ -68,5 +68,21 @@ public class PaymentResponseDTO {
 
     public void setStatus(PaymentStatus status) {
         this.status = status;
+    }
+
+    public Double getRefundAmount() {
+        return refundAmount;
+    }
+
+    public void setRefundAmount(Double refundAmount) {
+        this.refundAmount = refundAmount;
+    }
+
+    public String getTransactionReference() {
+        return transactionReference;
+    }
+
+    public void setTransactionReference(String transactionReference) {
+        this.transactionReference = transactionReference;
     }
 }

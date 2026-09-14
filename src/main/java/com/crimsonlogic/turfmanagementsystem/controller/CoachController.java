@@ -54,6 +54,15 @@ public class CoachController {
                 coachService.getCoachById(coachId));
     }
 
+    // Get Coach profile by User ID
+    @GetMapping("/user/{userId}")
+    public ResponseEntity<CoachResponseDTO> getCoachByUserId(
+            @PathVariable String userId) {
+
+        return ResponseEntity.ok(
+                coachService.getCoachByUserId(userId));
+    }
+
     // Get Coaches assigned to a TurfSport
     @GetMapping("/turf-sport/{turfSportId}")
     public ResponseEntity<List<CoachResponseDTO>> getCoachesByTurfSport(

@@ -1,40 +1,54 @@
+export interface FacilityImageResponseDTO {
+  imageId: string;
+  facilityId: string;
+  contentType?: string;
+  isPrimary: boolean;
+  imageUrl: string;
+}
+
 export interface FacilityRequestDTO {
-  ownerId: string;
   name: string;
-  description: string;
+  ownerId: string;
+  managerId: string;
+  location: string;
   address: string;
+  locality: string;
   city: string;
   state: string;
-  zipCode: string;
-  contactNumber: string;
+  capacity: number;
   openingTime: string; // HH:mm:ss
   closingTime: string; // HH:mm:ss
-  latitude?: number;
-  longitude?: number;
-  isActive: boolean;
+  basePrice: number;
+  rules: string;
 }
 
 export interface FacilityResponseDTO {
   facilityId: string;
-  ownerId: string;
-  ownerName: string;
   name: string;
-  description: string;
+  ownerId: string;
+  managerId: string;
+  location: string;
   address: string;
+  locality: string;
   city: string;
   state: string;
-  zipCode: string;
-  contactNumber: string;
+  capacity: number;
   openingTime: string;
   closingTime: string;
-  latitude: number;
-  longitude: number;
-  isActive: boolean;
+  basePrice: number;
+  rules: string;
+  rating?: number;
+  availability?: boolean;
   status: string;
-  averageRating: number;
-  images?: {
-    imageId: string;
-    imageUrl: string;
-    isPrimary: boolean;
-  }[];
+  images?: FacilityImageResponseDTO[];
 }
+
+/**
+ * UI-only view model for presentation components if enriched fields are needed.
+ * Strictly adheres to Phase 6 Option A: NO description field.
+ */
+export interface FacilityUiModel extends FacilityResponseDTO {
+  averageRating?: number;
+  isActive?: boolean;
+}
+

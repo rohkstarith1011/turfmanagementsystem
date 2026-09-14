@@ -135,8 +135,26 @@ public class BookingController {
         BookingResponseDTO response =
                 bookingService.rescheduleBooking(
                         bookingId,
-                        requestDTO.getNewSlotId());
+                        requestDTO);
 
         return ResponseEntity.ok(response);
+    }
+
+    // COMPLETE BOOKING
+    @PostMapping("/{bookingId}/complete")
+    public ResponseEntity<BookingResponseDTO> completeBooking(
+            @PathVariable String bookingId) {
+
+        return ResponseEntity.ok(
+                bookingService.completeBooking(bookingId));
+    }
+
+    // NO-SHOW BOOKING
+    @PostMapping("/{bookingId}/no-show")
+    public ResponseEntity<BookingResponseDTO> noShowBooking(
+            @PathVariable String bookingId) {
+
+        return ResponseEntity.ok(
+                bookingService.noShowBooking(bookingId));
     }
 }

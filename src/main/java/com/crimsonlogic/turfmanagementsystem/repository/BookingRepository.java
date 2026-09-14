@@ -33,11 +33,49 @@ public interface BookingRepository extends JpaRepository<Booking, String> {
     boolean existsBySlotSlotIdAndStatusIn(
             String slotId,
             List<BookingStatus> statuses);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT b FROM Booking b WHERE b.slot.slotId = :slotId AND b.status IN :statuses")
+    List<Booking> findBySlotSlotIdAndStatusInForUpdate(
+            @Param("slotId") String slotId,
+            @Param("statuses") List<BookingStatus> statuses);
+
+    @Query("""
+            SELECT b FROM Booking b
+            WHERE b.slot.playingArea.playingAreaId = :playingAreaId
+            AND b.bookingDate = :bookingDate
+            AND b.status IN :statuses
+            AND b.startTime < :endTime
+            AND b.endTime > :startTime
+            """)
+    List<Booking> findConflictingBookings(
+            @Param("playingAreaId") String playingAreaId,
+            @Param("bookingDate") LocalDate bookingDate,
+            @Param("startTime") LocalTime startTime,
+            @Param("endTime") LocalTime endTime,
+            @Param("statuses") List<BookingStatus> statuses);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+            SELECT b FROM Booking b
+            WHERE b.slot.playingArea.playingAreaId = :playingAreaId
+            AND b.bookingDate = :bookingDate
+            AND b.status IN :statuses
+            AND b.startTime < :endTime
+            AND b.endTime > :startTime
+            """)
+    List<Booking> findConflictingBookingsForUpdate(
+            @Param("playingAreaId") String playingAreaId,
+            @Param("bookingDate") LocalDate bookingDate,
+            @Param("startTime") LocalTime startTime,
+            @Param("endTime") LocalTime endTime,
+            @Param("statuses") List<BookingStatus> statuses);
     @Query("""
             SELECT COUNT(b)
             FROM Booking b
             WHERE b.slot.playingArea.facility.facilityId = :facilityId
             AND b.bookingDate = :bookingDate
+            AND b.status <> com.crimsonlogic.turfmanagementsystem.entity.enums.BookingStatus.CANCELLED
             """)
     Long countBookingsByFacilityAndDate(
             @Param("facilityId") String facilityId,
@@ -48,6 +86,7 @@ public interface BookingRepository extends JpaRepository<Booking, String> {
             FROM Booking b
             WHERE b.slot.playingArea.facility.facilityId = :facilityId
             AND b.bookingDate BETWEEN :startDate AND :endDate
+            AND b.status <> com.crimsonlogic.turfmanagementsystem.entity.enums.BookingStatus.CANCELLED
             """)
     Long countBookingsByFacilityAndBookingDateBetween(
             @Param("facilityId") String facilityId,
@@ -186,7 +225,7 @@ public interface BookingRepository extends JpaRepository<Booking, String> {
     @Query("""
             SELECT f.owner.name AS ownerName,
                    f.name AS facilityName,
-                   COUNT(b) AS totalBookings,
+                   COUNT(DISTINCT b) AS totalBookings,
                    COALESCE(SUM(
                        CASE
                            WHEN p.status = com.crimsonlogic.turfmanagementsystem.entity.enums.PaymentStatus.SUCCESS
@@ -198,17 +237,17 @@ public interface BookingRepository extends JpaRepository<Booking, String> {
             JOIN b.slot s
             JOIN s.playingArea pa
             JOIN pa.facility f
-            LEFT JOIN b.payment p
+            LEFT JOIN b.payments p
             WHERE b.status <> com.crimsonlogic.turfmanagementsystem.entity.enums.BookingStatus.CANCELLED
             GROUP BY f.owner.name, f.name
-            ORDER BY COUNT(b) DESC
+            ORDER BY COUNT(DISTINCT b) DESC
             """)
     List<OwnerPerformanceProjection> findOwnerPerformance();
 
     @Query("""
             SELECT f.name AS facilityName,
                    f.location AS location,
-                   COUNT(b) AS totalBookings,
+                   COUNT(DISTINCT b) AS totalBookings,
                    COALESCE(SUM(
                        CASE
                            WHEN p.status = com.crimsonlogic.turfmanagementsystem.entity.enums.PaymentStatus.SUCCESS
@@ -221,11 +260,11 @@ public interface BookingRepository extends JpaRepository<Booking, String> {
             JOIN b.slot s
             JOIN s.playingArea pa
             JOIN pa.facility f
-            LEFT JOIN b.payment p
+            LEFT JOIN b.payments p
             LEFT JOIN Review r ON r.booking.bookingId = b.bookingId
             WHERE b.status <> com.crimsonlogic.turfmanagementsystem.entity.enums.BookingStatus.CANCELLED
             GROUP BY f.name, f.location
-            ORDER BY COUNT(b) DESC
+            ORDER BY COUNT(DISTINCT b) DESC
             """)
     List<FacilityPerformanceProjection> findFacilityPerformance();
 }

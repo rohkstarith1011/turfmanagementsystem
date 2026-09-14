@@ -5,6 +5,10 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import com.crimsonlogic.turfmanagementsystem.security.CustomUserDetails;
 
 import com.crimsonlogic.turfmanagementsystem.dto.requestdtos.ReviewRequestDTO;
 import com.crimsonlogic.turfmanagementsystem.dto.responsedtos.ReviewResponseDTO;
@@ -43,12 +47,23 @@ public class ReviewServiceImpl implements IReviewService {
     @Override
     public ReviewResponseDTO createReview(ReviewRequestDTO requestDTO) {
 
+        if (requestDTO.getRating() == null || requestDTO.getRating() < 1 || requestDTO.getRating() > 5) {
+            throw new IllegalArgumentException("Rating must be between 1 and 5");
+        }
+
+        CustomUserDetails userDetails = getAuthenticatedUserDetails();
+        String currentUserId = userDetails.getUser().getUserId();
+
         Player player = playerRepository
                 .findById(requestDTO.getPlayerId())
                 .orElseThrow(() ->
                         new IllegalArgumentException(
                                 "Player not found with ID: "
                                         + requestDTO.getPlayerId()));
+
+        if (player.getUser() == null || !player.getUser().getUserId().equals(currentUserId)) {
+            throw new AccessDeniedException("Authenticated user does not match the player submitting the review");
+        }
 
         Facility facility = facilityRepository
                 .findById(requestDTO.getFacilityId())
@@ -63,13 +78,6 @@ public class ReviewServiceImpl implements IReviewService {
                         new IllegalArgumentException(
                                 "Booking not found with ID: "
                                         + requestDTO.getBookingId()));
-
-        if (reviewRepository.existsByBookingBookingId(
-                requestDTO.getBookingId())) {
-
-            throw new IllegalArgumentException(
-                    "A review already exists for this booking");
-        }
 
         if (booking.getPlayer() == null
                 || !booking.getPlayer().getPlayerId()
@@ -96,20 +104,40 @@ public class ReviewServiceImpl implements IReviewService {
                     "Review can only be submitted for a completed booking");
         }
 
+        if (reviewRepository.existsByBookingBookingId(
+                requestDTO.getBookingId())) {
+
+            throw new IllegalArgumentException(
+                    "A review already exists for this booking");
+        }
+
         Review review = new Review();
 
         review.setPlayer(player);
         review.setFacility(facility);
         review.setBooking(booking);
         review.setRating(requestDTO.getRating());
-        review.setComment(requestDTO.getComment());
+        
+        String comment = requestDTO.getComment();
+        if (comment != null) {
+            comment = comment.trim();
+            if (comment.isEmpty()) {
+                comment = null;
+            }
+        }
+        review.setComment(comment);
 
         LocalDateTime now = LocalDateTime.now();
 
         review.setCreatedAt(now);
         review.setUpdatedAt(now);
 
-        Review savedReview = reviewRepository.save(review);
+        Review savedReview;
+        try {
+            savedReview = reviewRepository.saveAndFlush(review);
+        } catch (org.springframework.dao.DataIntegrityViolationException ex) {
+            throw new IllegalArgumentException("A review already exists for this booking", ex);
+        }
 
         updateFacilityRating(facility);
 
@@ -169,26 +197,36 @@ public class ReviewServiceImpl implements IReviewService {
             String reviewId,
             ReviewRequestDTO requestDTO) {
 
+        if (requestDTO.getRating() == null || requestDTO.getRating() < 1 || requestDTO.getRating() > 5) {
+            throw new IllegalArgumentException("Rating must be between 1 and 5");
+        }
+
         Review review = reviewRepository.findById(reviewId)
                 .orElseThrow(() ->
                         new IllegalArgumentException(
                                 "Review not found with ID: " + reviewId));
 
-        if (!review.getBooking().getBookingId()
+        CustomUserDetails userDetails = getAuthenticatedUserDetails();
+        String currentUserId = userDetails.getUser().getUserId();
+        if (review.getPlayer() == null || review.getPlayer().getUser() == null || !review.getPlayer().getUser().getUserId().equals(currentUserId)) {
+            throw new AccessDeniedException("You can only modify your own reviews.");
+        }
+
+        if (requestDTO.getBookingId() == null || !review.getBooking().getBookingId()
                 .equals(requestDTO.getBookingId())) {
 
             throw new IllegalArgumentException(
                     "Booking cannot be changed for a review");
         }
 
-        if (!review.getPlayer().getPlayerId()
+        if (requestDTO.getPlayerId() == null || !review.getPlayer().getPlayerId()
                 .equals(requestDTO.getPlayerId())) {
 
             throw new IllegalArgumentException(
                     "Player cannot be changed for a review");
         }
 
-        if (!review.getFacility().getFacilityId()
+        if (requestDTO.getFacilityId() == null || !review.getFacility().getFacilityId()
                 .equals(requestDTO.getFacilityId())) {
 
             throw new IllegalArgumentException(
@@ -196,10 +234,17 @@ public class ReviewServiceImpl implements IReviewService {
         }
 
         review.setRating(requestDTO.getRating());
-        review.setComment(requestDTO.getComment());
+        String comment = requestDTO.getComment();
+        if (comment != null) {
+            comment = comment.trim();
+            if (comment.isEmpty()) {
+                comment = null;
+            }
+        }
+        review.setComment(comment);
         review.setUpdatedAt(LocalDateTime.now());
 
-        Review updatedReview = reviewRepository.save(review);
+        Review updatedReview = reviewRepository.saveAndFlush(review);
 
         updateFacilityRating(review.getFacility());
 
@@ -214,9 +259,18 @@ public class ReviewServiceImpl implements IReviewService {
                         new IllegalArgumentException(
                                 "Review not found with ID: " + reviewId));
 
+        CustomUserDetails userDetails = getAuthenticatedUserDetails();
+        boolean isAdmin = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        String currentUserId = userDetails.getUser().getUserId();
+        if (!isAdmin && (review.getPlayer() == null || review.getPlayer().getUser() == null || !review.getPlayer().getUser().getUserId().equals(currentUserId))) {
+            throw new AccessDeniedException("You can only delete your own reviews.");
+        }
+
         Facility facility = review.getFacility();
 
         reviewRepository.delete(review);
+        reviewRepository.flush();
 
         updateFacilityRating(facility);
     }
@@ -233,19 +287,30 @@ public class ReviewServiceImpl implements IReviewService {
                 review.getCreatedAt(),
                 review.getUpdatedAt());
     }
+
     private void updateFacilityRating(Facility facility) {
+        Facility targetFacility = facilityRepository.findById(facility.getFacilityId())
+                .orElse(facility);
 
         Double averageRating =
                 reviewRepository.findAverageRatingByFacilityId(
-                        facility.getFacilityId());
+                        targetFacility.getFacilityId());
 
         if (averageRating == null) {
-            facility.setRating(0.0);
+            targetFacility.setRating(0.0);
         } else {
-            facility.setRating(
+            targetFacility.setRating(
                     Math.round(averageRating * 100.0) / 100.0);
         }
 
-        facilityRepository.save(facility);
+        facilityRepository.save(targetFacility);
+    }
+
+    private CustomUserDetails getAuthenticatedUserDetails() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !(auth.getPrincipal() instanceof CustomUserDetails)) {
+            throw new AccessDeniedException("Unable to verify user identity.");
+        }
+        return (CustomUserDetails) auth.getPrincipal();
     }
 }

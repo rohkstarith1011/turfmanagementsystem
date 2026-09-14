@@ -25,9 +25,17 @@ public interface IBookingService {
             String bookingId,
             BookingRequestDTO requestDTO);
 
-    void cancelBooking(String bookingId);
+
     
     BookingResponseDTO rescheduleBooking(
             String bookingId,
             String newSlotId);
+
+    BookingResponseDTO rescheduleBooking(
+            String bookingId,
+            com.crimsonlogic.turfmanagementsystem.dto.requestdtos.RescheduleBookingRequestDTO requestDTO);
+
+    BookingResponseDTO completeBooking(String bookingId);
+
+    BookingResponseDTO noShowBooking(String bookingId);
 }

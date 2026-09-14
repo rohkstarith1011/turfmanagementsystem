@@ -1,0 +1,84 @@
+{
+  "desktop": {
+    "viewportWidth": 1280,
+    "viewportHeight": 800,
+    "togglerDisplay": "none",
+    "collapseDisplay": "flex",
+    "brandText": "TurfManager AI",
+    "brandVisible": true,
+    "adminLinks": [
+      "/admin-dashboard",
+      "/admin/users",
+      "/admin/facilities",
+      "/admin/master-data",
+      "/admin/payments"
+    ],
+    "scrollWidthHtml": 1265,
+    "scrollWidthBody": 1265,
+    "hasHorizontalOverflow": false,
+    "userGreetingPresent": true,
+    "roleBadgePresent": true,
+    "logoutPresent": true
+  },
+  "tablet": {
+    "viewportWidth": 768,
+    "viewportHeight": 1024,
+    "togglerDisplay": "block",
+    "isCollapsedBeforeClick": true,
+    "scrollWidthHtml": 753,
+    "hasHorizontalOverflow": false,
+    "isExpandedAfterClick": true,
+    "linksInExpandedMenu": [
+      "Dashboard",
+      "Users",
+      "Facility Approvals",
+      "Master Data",
+      "Payments"
+    ],
+    "userGreetingPresent": true,
+    "logoutPresent": true,
+    "closedSuccessfully": true
+  },
+  "mobile": {
+    "viewportWidth": 375,
+    "viewportHeight": 667,
+    "togglerDisplay": "block",
+    "brandText": "TurfManager AI",
+    "brandOverflow": "hidden",
+    "brandTextOverflow": "ellipsis",
+    "scrollWidthHtml": 375,
+    "hasHorizontalOverflow": false,
+    "isExpandedAfterClick": true,
+    "navLinks": [
+      {
+        "text": "Dashboard",
+        "height": 40,
+        "clientWidth": 351
+      },
+      {
+        "text": "Users",
+        "height": 40,
+        "clientWidth": 351
+      },
+      {
+        "text": "Facility Approvals",
+        "height": 40,
+        "clientWidth": 351
+      },
+      {
+        "text": "Master Data",
+        "height": 40,
+        "clientWidth": 351
+      },
+      {
+        "text": "Payments",
+        "height": 40,
+        "clientWidth": 351
+      }
+    ],
+    "userGreetingPresent": true,
+    "logoutPresent": true,
+    "scrollWidthBody": 375,
+    "closedSuccessfully": true
+  }
+}

@@ -13,7 +13,11 @@ import com.crimsonlogic.turfmanagementsystem.entity.User;
 import com.crimsonlogic.turfmanagementsystem.repository.CancellationPolicyRepository;
 import com.crimsonlogic.turfmanagementsystem.repository.FacilityRepository;
 import com.crimsonlogic.turfmanagementsystem.repository.UserRepository;
+import com.crimsonlogic.turfmanagementsystem.security.CustomUserDetails;
 import com.crimsonlogic.turfmanagementsystem.service.interfaces.ICancellationPolicyService;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 
 @Service
 public class CancellationPolicyServiceImpl
@@ -48,11 +52,10 @@ public class CancellationPolicyServiceImpl
                         new IllegalArgumentException(
                                 "Facility not found"));
 
-        User configuringUser = userRepository
-                .findById(requestDTO.getConfiguredByUserId())
-                .orElseThrow(() ->
-                        new IllegalArgumentException(
-                                "Configuring user not found"));
+        verifyFacilityOwnership(facility);
+
+        CustomUserDetails userDetails = getAuthenticatedUserDetails();
+        User configuringUser = userDetails.getUser();
 
         validateConfigurationUser(configuringUser);
 
@@ -116,13 +119,10 @@ public class CancellationPolicyServiceImpl
                                 new IllegalArgumentException(
                                         "Facility not found"));
 
-        User configuringUser =
-                userRepository
-                        .findById(
-                                requestDTO.getConfiguredByUserId())
-                        .orElseThrow(() ->
-                                new IllegalArgumentException(
-                                        "Configuring user not found"));
+        verifyFacilityOwnership(facility);
+
+        CustomUserDetails userDetails = getAuthenticatedUserDetails();
+        User configuringUser = userDetails.getUser();
 
         validateConfigurationUser(configuringUser);
 
@@ -227,6 +227,8 @@ public class CancellationPolicyServiceImpl
                         .orElseThrow(() ->
                                 new IllegalArgumentException(
                                         "Cancellation policy not found"));
+
+        verifyFacilityOwnership(policy.getFacility());
 
         if ("INACTIVE".equalsIgnoreCase(
                 policy.getStatus())) {
@@ -363,5 +365,26 @@ public class CancellationPolicyServiceImpl
                 policy.getStatus());
 
         return response;
+    }
+
+    private CustomUserDetails getAuthenticatedUserDetails() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !(auth.getPrincipal() instanceof CustomUserDetails)) {
+            throw new AccessDeniedException("Unable to verify user identity.");
+        }
+        return (CustomUserDetails) auth.getPrincipal();
+    }
+
+    private void verifyFacilityOwnership(Facility facility) {
+        CustomUserDetails userDetails = getAuthenticatedUserDetails();
+        boolean isAdmin = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        if (isAdmin) {
+            return;
+        }
+        String currentUserId = userDetails.getUser().getUserId();
+        if (facility.getOwner() == null || !facility.getOwner().getUser().getUserId().equals(currentUserId)) {
+            throw new AccessDeniedException("You do not have permission to modify cancellation policies for this facility.");
+        }
     }
 }

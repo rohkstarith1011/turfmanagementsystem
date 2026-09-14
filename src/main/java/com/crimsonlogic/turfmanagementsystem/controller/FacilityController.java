@@ -35,6 +35,44 @@ public class FacilityController {
     }
 
     // ---------------------------------------------------------
+    // GET PENDING FACILITIES
+    // ---------------------------------------------------------
+
+    @GetMapping("/pending")
+    public ResponseEntity<List<FacilityResponseDTO>> getPendingFacilities() {
+
+        return ResponseEntity.ok(
+                facilityService.getPendingFacilities()
+        );
+    }
+
+    // ---------------------------------------------------------
+    // APPROVE FACILITY
+    // ---------------------------------------------------------
+
+    @PatchMapping("/{facilityId}/approve")
+    public ResponseEntity<FacilityResponseDTO> approveFacility(
+            @PathVariable String facilityId) {
+
+        return ResponseEntity.ok(
+                facilityService.approveFacility(facilityId)
+        );
+    }
+
+    // ---------------------------------------------------------
+    // REJECT FACILITY
+    // ---------------------------------------------------------
+
+    @PatchMapping("/{facilityId}/reject")
+    public ResponseEntity<FacilityResponseDTO> rejectFacility(
+            @PathVariable String facilityId) {
+
+        return ResponseEntity.ok(
+                facilityService.rejectFacility(facilityId)
+        );
+    }
+
+    // ---------------------------------------------------------
     // GET ALL FACILITIES
     // ---------------------------------------------------------
 

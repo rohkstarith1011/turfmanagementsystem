@@ -19,8 +19,12 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.List;
+import java.util.stream.Collectors;
 
+import com.crimsonlogic.turfmanagementsystem.entity.AuditLog;
+import com.crimsonlogic.turfmanagementsystem.repository.AuditLogRepository;
 @Service
 public class FacilityServiceImpl implements IFacilityService {
 
@@ -28,15 +32,18 @@ public class FacilityServiceImpl implements IFacilityService {
     private final TurfOwnerRepository turfOwnerRepository;
     private final TurfManagerRepository turfManagerRepository;
     private final FacilityImageService facilityImageService;
+    private final AuditLogRepository auditLogRepository;
 
     public FacilityServiceImpl(FacilityRepository facilityRepository,
                                TurfOwnerRepository turfOwnerRepository,
                                TurfManagerRepository turfManagerRepository,
-                               @Lazy FacilityImageService facilityImageService) {
+                               @Lazy FacilityImageService facilityImageService,
+                               AuditLogRepository auditLogRepository) {
         this.facilityRepository = facilityRepository;
         this.turfOwnerRepository = turfOwnerRepository;
         this.turfManagerRepository = turfManagerRepository;
         this.facilityImageService = facilityImageService;
+        this.auditLogRepository = auditLogRepository;
     }
 
     @Override
@@ -47,6 +54,16 @@ public class FacilityServiceImpl implements IFacilityService {
         TurfOwner owner = turfOwnerRepository.findById(requestDTO.getOwnerId())
                 .orElseThrow(() ->
                         new IllegalArgumentException("Turf Owner not found"));
+
+        CustomUserDetails userDetails = getAuthenticatedUserDetails();
+        boolean isAdmin = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        if (!isAdmin) {
+            String currentUserId = userDetails.getUser().getUserId();
+            if (!owner.getUser().getUserId().equals(currentUserId)) {
+                throw new AccessDeniedException("Cannot create a facility for another owner.");
+            }
+        }
 
         if (owner.getStatus() != UserStatus.ACTIVE) {
             throw new IllegalArgumentException(
@@ -90,8 +107,8 @@ public class FacilityServiceImpl implements IFacilityService {
         facility.setRules(requestDTO.getRules());
 
         facility.setRating(0.0);
-        facility.setAvailability(true);
-        facility.setStatus("ACTIVE");
+        facility.setAvailability(false);
+        facility.setStatus("PENDING_APPROVAL");
 
         Facility savedFacility = facilityRepository.save(facility);
 
@@ -100,10 +117,69 @@ public class FacilityServiceImpl implements IFacilityService {
 
     @Override
     @Transactional(readOnly = true)
+    public List<FacilityResponseDTO> getPendingFacilities() {
+        return facilityRepository.findByStatusIgnoreCase("PENDING_APPROVAL")
+                .stream()
+                .map(this::mapToResponseDTO)
+                .toList();
+    }
+
+    @Override
+    @Transactional
+    public FacilityResponseDTO approveFacility(String facilityId) {
+        Facility facility = facilityRepository.findById(facilityId)
+                .orElseThrow(() -> new IllegalArgumentException("Facility not found"));
+
+        if (!"PENDING_APPROVAL".equals(facility.getStatus())) {
+            throw new IllegalStateException("Facility is not pending approval");
+        }
+
+        facility.setStatus("ACTIVE");
+        facility.setAvailability(true);
+        Facility saved = facilityRepository.save(facility);
+
+        createAuditLog("APPROVE", "FACILITY", facilityId, "PENDING_APPROVAL", "ACTIVE");
+        return mapToResponseDTO(saved);
+    }
+
+    @Override
+    @Transactional
+    public FacilityResponseDTO rejectFacility(String facilityId) {
+        Facility facility = facilityRepository.findById(facilityId)
+                .orElseThrow(() -> new IllegalArgumentException("Facility not found"));
+
+        if (!"PENDING_APPROVAL".equals(facility.getStatus())) {
+            throw new IllegalStateException("Facility is not pending approval");
+        }
+
+        facility.setStatus("REJECTED");
+        facility.setAvailability(false);
+        Facility saved = facilityRepository.save(facility);
+
+        createAuditLog("REJECT", "FACILITY", facilityId, "PENDING_APPROVAL", "REJECTED");
+        return mapToResponseDTO(saved);
+    }
+
+    private void createAuditLog(String action, String entityType, String entityId, String oldValue, String newValue) {
+        CustomUserDetails userDetails = getAuthenticatedUserDetails();
+        AuditLog log = new AuditLog();
+        log.setAction(action);
+        log.setEntityType(entityType);
+        log.setEntityId(entityId);
+        log.setOldValue(oldValue);
+        log.setNewValue(newValue);
+        log.setPerformedBy(userDetails.getUser());
+        log.setTimestamp(LocalDateTime.now());
+        auditLogRepository.save(log);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<FacilityResponseDTO> getAllFacilities() {
 
         return facilityRepository.findAll()
                 .stream()
+                .filter(f -> "ACTIVE".equals(f.getStatus()) && Boolean.TRUE.equals(f.getAvailability()))
                 .map(this::mapToResponseDTO)
                 .toList();
     }
@@ -116,6 +192,13 @@ public class FacilityServiceImpl implements IFacilityService {
                 .orElseThrow(() ->
                         new IllegalArgumentException("Facility not found"));
 
+        // Allow owner/manager/admin to see any status; public callers see only ACTIVE+available
+        if (!isOwnerOrManagerOrAdminOfFacility(facility)) {
+            if (!"ACTIVE".equals(facility.getStatus()) || !Boolean.TRUE.equals(facility.getAvailability())) {
+                throw new IllegalArgumentException("Facility not found");
+            }
+        }
+
         return mapToResponseDTO(facility);
     }
 
@@ -125,6 +208,7 @@ public class FacilityServiceImpl implements IFacilityService {
 
         return facilityRepository.findByNameIgnoreCase(name)
                 .stream()
+                .filter(f -> "ACTIVE".equals(f.getStatus()) && Boolean.TRUE.equals(f.getAvailability()))
                 .map(this::mapToResponseDTO)
                 .toList();
     }
@@ -135,6 +219,7 @@ public class FacilityServiceImpl implements IFacilityService {
 
         return facilityRepository.findByCityIgnoreCase(city)
                 .stream()
+                .filter(f -> "ACTIVE".equals(f.getStatus()) && Boolean.TRUE.equals(f.getAvailability()))
                 .map(this::mapToResponseDTO)
                 .toList();
     }
@@ -145,6 +230,7 @@ public class FacilityServiceImpl implements IFacilityService {
 
         return facilityRepository.findByStateIgnoreCase(state)
                 .stream()
+                .filter(f -> "ACTIVE".equals(f.getStatus()) && Boolean.TRUE.equals(f.getAvailability()))
                 .map(this::mapToResponseDTO)
                 .toList();
     }
@@ -155,6 +241,7 @@ public class FacilityServiceImpl implements IFacilityService {
 
         return facilityRepository.findByLocalityIgnoreCase(locality)
                 .stream()
+                .filter(f -> "ACTIVE".equals(f.getStatus()) && Boolean.TRUE.equals(f.getAvailability()))
                 .map(this::mapToResponseDTO)
                 .toList();
     }
@@ -163,6 +250,10 @@ public class FacilityServiceImpl implements IFacilityService {
     @Override
     @Transactional(readOnly = true)
     public List<FacilityResponseDTO> getFacilitiesByOwnerId(String ownerId) {
+        
+        TurfOwner owner = turfOwnerRepository.findById(ownerId)
+                .orElseThrow(() -> new IllegalArgumentException("Turf Owner not found"));
+        verifyOwnerSelfOrAdmin(owner.getUser().getUserId());
 
         return facilityRepository.findByOwnerTurfOwnerId(ownerId)
                 .stream()
@@ -173,6 +264,10 @@ public class FacilityServiceImpl implements IFacilityService {
     @Override
     @Transactional(readOnly = true)
     public List<FacilityResponseDTO> getFacilitiesByManagerId(String managerId) {
+
+        TurfManager manager = turfManagerRepository.findById(managerId)
+                .orElseThrow(() -> new IllegalArgumentException("Turf Manager not found"));
+        verifyManagerSelfOrAdmin(manager.getUser().getUserId());
 
         return facilityRepository.findByManagerTurfManagerId(managerId)
                 .stream()
@@ -193,13 +288,20 @@ public class FacilityServiceImpl implements IFacilityService {
 
         verifyOwnership(facility);
 
-        TurfOwner owner = turfOwnerRepository.findById(requestDTO.getOwnerId())
-                .orElseThrow(() ->
-                        new IllegalArgumentException("Turf Owner not found"));
+        CustomUserDetails userDetails = getAuthenticatedUserDetails();
+        boolean isAdmin = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
 
-        if (owner.getStatus() != UserStatus.ACTIVE) {
-            throw new IllegalArgumentException(
-                    "Cannot assign an inactive Turf Owner");
+        TurfOwner owner = facility.getOwner();
+        if (isAdmin && requestDTO.getOwnerId() != null && !requestDTO.getOwnerId().isBlank()) {
+            owner = turfOwnerRepository.findById(requestDTO.getOwnerId())
+                    .orElseThrow(() ->
+                            new IllegalArgumentException("Turf Owner not found"));
+
+            if (owner.getStatus() != UserStatus.ACTIVE) {
+                throw new IllegalArgumentException(
+                        "Cannot assign an inactive Turf Owner");
+            }
         }
 
         TurfManager manager = turfManagerRepository.findById(requestDTO.getManagerId())
@@ -316,20 +418,72 @@ public class FacilityServiceImpl implements IFacilityService {
     }
 
     private void verifyOwnership(Facility facility) {
+        CustomUserDetails userDetails = getAuthenticatedUserDetails();
+        boolean isAdmin = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        if (isAdmin) {
+            return;
+        }
+        String currentUserId = userDetails.getUser().getUserId();
+        if (!facility.getOwner().getUser().getUserId().equals(currentUserId)) {
+            throw new AccessDeniedException("You do not have permission to modify this facility.");
+        }
+    }
+
+    /**
+     * Extracts the authenticated CustomUserDetails or throws AccessDeniedException.
+     * Fail-closed: never silently bypasses.
+     */
+    private CustomUserDetails getAuthenticatedUserDetails() {
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth != null && auth.getPrincipal() instanceof CustomUserDetails) {
-            CustomUserDetails userDetails = (CustomUserDetails) auth.getPrincipal();
-            
-            boolean isAdmin = userDetails.getAuthorities().stream()
-                    .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
-            if (isAdmin) {
-                return; // Admin can modify
-            }
-            
-            String currentUserId = userDetails.getUser().getUserId();
-            if (!facility.getOwner().getUser().getUserId().equals(currentUserId)) {
-                throw new AccessDeniedException("You do not have permission to modify this facility.");
-            }
+        if (auth == null || !(auth.getPrincipal() instanceof CustomUserDetails)) {
+            throw new AccessDeniedException("Unable to verify user identity.");
+        }
+        return (CustomUserDetails) auth.getPrincipal();
+    }
+
+    private boolean isOwnerOrManagerOrAdminOfFacility(Facility facility) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !(auth.getPrincipal() instanceof CustomUserDetails)) {
+            return false;
+        }
+        CustomUserDetails userDetails = (CustomUserDetails) auth.getPrincipal();
+        boolean isAdmin = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        if (isAdmin) {
+            return true;
+        }
+        String currentUserId = userDetails.getUser().getUserId();
+        boolean isOwner = facility.getOwner() != null &&
+                facility.getOwner().getUser() != null &&
+                currentUserId.equals(facility.getOwner().getUser().getUserId());
+        boolean isManager = facility.getManager() != null &&
+                facility.getManager().getUser() != null &&
+                currentUserId.equals(facility.getManager().getUser().getUserId());
+        return isOwner || isManager;
+    }
+
+    private void verifyOwnerSelfOrAdmin(String targetUserId) {
+        CustomUserDetails userDetails = getAuthenticatedUserDetails();
+        boolean isAdmin = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        if (isAdmin) {
+            return;
+        }
+        if (!userDetails.getUser().getUserId().equals(targetUserId)) {
+            throw new AccessDeniedException("Access denied. You can only view your own facilities.");
+        }
+    }
+
+    private void verifyManagerSelfOrAdmin(String targetUserId) {
+        CustomUserDetails userDetails = getAuthenticatedUserDetails();
+        boolean isAdmin = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        if (isAdmin) {
+            return;
+        }
+        if (!userDetails.getUser().getUserId().equals(targetUserId)) {
+            throw new AccessDeniedException("Access denied. You can only view your own facilities.");
         }
     }
 }

@@ -23,4 +23,7 @@ public interface INotificationService {
 
     NotificationResponseDTO markNotificationAsRead(
             String notificationId);
+
+    NotificationResponseDTO markNotificationAsUnread(
+            String notificationId);
 }

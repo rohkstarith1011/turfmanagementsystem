@@ -12,6 +12,10 @@ import org.springframework.core.io.Resource;
 import org.springframework.core.io.UrlResource;
 import org.springframework.stereotype.Service;
 import org.springframework.util.StringUtils;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import com.crimsonlogic.turfmanagementsystem.security.CustomUserDetails;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
@@ -49,6 +53,8 @@ public class FacilityImageServiceImpl implements FacilityImageService {
     public FacilityImageResponseDTO uploadImage(String facilityId, MultipartFile file, Boolean isPrimary) {
         Facility facility = facilityRepository.findById(facilityId)
                 .orElseThrow(() -> new ResourceNotFoundException("Facility not found with id: " + facilityId));
+
+        verifyFacilityOwnership(facility);
 
         String originalFileName = StringUtils.cleanPath(file.getOriginalFilename());
         String fileName = UUID.randomUUID().toString() + "_" + originalFileName;
@@ -88,6 +94,15 @@ public class FacilityImageServiceImpl implements FacilityImageService {
 
     @Override
     public List<FacilityImageResponseDTO> getFacilityImages(String facilityId) {
+        Facility facility = facilityRepository.findById(facilityId)
+                .orElseThrow(() -> new ResourceNotFoundException("Facility not found with id: " + facilityId));
+
+        if (!isOwnerOrAdminOfFacility(facility)) {
+            if (!"ACTIVE".equals(facility.getStatus()) || !Boolean.TRUE.equals(facility.getAvailability())) {
+                throw new AccessDeniedException("Facility images are not publicly accessible.");
+            }
+        }
+
         return facilityImageRepository.findByFacility_FacilityId(facilityId).stream()
                 .map(this::mapToDTO)
                 .collect(Collectors.toList());
@@ -97,6 +112,13 @@ public class FacilityImageServiceImpl implements FacilityImageService {
     public Resource loadImageAsResource(String imageId) {
         FacilityImage image = facilityImageRepository.findById(imageId)
                 .orElseThrow(() -> new ResourceNotFoundException("Image not found with id: " + imageId));
+
+        Facility facility = image.getFacility();
+        if (!isOwnerOrAdminOfFacility(facility)) {
+            if (!"ACTIVE".equals(facility.getStatus()) || !Boolean.TRUE.equals(facility.getAvailability())) {
+                throw new AccessDeniedException("Facility images are not publicly accessible.");
+            }
+        }
 
         try {
             Path filePath = this.fileStorageLocation.resolve(image.getImagePath()).normalize();
@@ -116,6 +138,8 @@ public class FacilityImageServiceImpl implements FacilityImageService {
         FacilityImage image = facilityImageRepository.findById(imageId)
                 .orElseThrow(() -> new ResourceNotFoundException("Image not found with id: " + imageId));
 
+        verifyFacilityOwnership(image.getFacility());
+
         try {
             Path filePath = this.fileStorageLocation.resolve(image.getImagePath()).normalize();
             Files.deleteIfExists(filePath);
@@ -131,6 +155,8 @@ public class FacilityImageServiceImpl implements FacilityImageService {
     public FacilityImageResponseDTO setPrimaryImage(String imageId) {
         FacilityImage image = facilityImageRepository.findById(imageId)
                 .orElseThrow(() -> new ResourceNotFoundException("Image not found with id: " + imageId));
+
+        verifyFacilityOwnership(image.getFacility());
 
         List<FacilityImage> existingImages = facilityImageRepository.findByFacility_FacilityId(image.getFacility().getFacilityId());
         for(FacilityImage img : existingImages) {
@@ -158,5 +184,56 @@ public class FacilityImageServiceImpl implements FacilityImageService {
                 .toUriString();
         dto.setImageUrl(imageUrl);
         return dto;
+    }
+
+    private CustomUserDetails getAuthenticatedUserDetails() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !(auth.getPrincipal() instanceof CustomUserDetails)) {
+            throw new AccessDeniedException("Unable to verify user identity.");
+        }
+        return (CustomUserDetails) auth.getPrincipal();
+    }
+
+    private void verifyFacilityOwnership(Facility facility) {
+        CustomUserDetails userDetails = getAuthenticatedUserDetails();
+        boolean isAdmin = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        if (isAdmin) {
+            return;
+        }
+
+        String currentUserId = userDetails.getUser().getUserId();
+        boolean isOwner = facility.getOwner() != null &&
+                facility.getOwner().getUser() != null &&
+                currentUserId.equals(facility.getOwner().getUser().getUserId());
+        boolean isManager = facility.getManager() != null &&
+                facility.getManager().getUser() != null &&
+                currentUserId.equals(facility.getManager().getUser().getUserId());
+
+        if (!isOwner && !isManager) {
+            throw new AccessDeniedException("You do not have permission to modify this facility's images.");
+        }
+    }
+
+    private boolean isOwnerOrAdminOfFacility(Facility facility) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated() || !(auth.getPrincipal() instanceof CustomUserDetails)) {
+            return false;
+        }
+        CustomUserDetails userDetails = (CustomUserDetails) auth.getPrincipal();
+        boolean isAdmin = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        if (isAdmin) {
+            return true;
+        }
+        String currentUserId = userDetails.getUser().getUserId();
+        boolean isOwner = facility.getOwner() != null &&
+                facility.getOwner().getUser() != null &&
+                currentUserId.equals(facility.getOwner().getUser().getUserId());
+        boolean isManager = facility.getManager() != null &&
+                facility.getManager().getUser() != null &&
+                currentUserId.equals(facility.getManager().getUser().getUserId());
+
+        return isOwner || isManager;
     }
 }

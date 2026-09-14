@@ -5,6 +5,11 @@ package com.crimsonlogic.turfmanagementsystem.service.impl;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import com.crimsonlogic.turfmanagementsystem.security.CustomUserDetails;
+
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -97,6 +102,14 @@ public class UserServiceImpl implements IUserService {
     @Transactional(readOnly = true)
     public List<UserResponseDTO> getAllUsers() {
 
+        CustomUserDetails userDetails = getAuthenticatedUserDetails();
+        boolean isAdmin = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        
+        if (!isAdmin) {
+            throw new AccessDeniedException("Only administrators can access all users globally.");
+        }
+
         return userRepository.findAll()
                 .stream()
                 .map(this::mapToResponseDTO)
@@ -112,6 +125,8 @@ public class UserServiceImpl implements IUserService {
                         new ResourceNotFoundException(
                                 "User not found with ID: " + userId));
 
+        verifySelfOrAdmin(userId);
+
         return mapToResponseDTO(user);
     }
 
@@ -125,6 +140,8 @@ public class UserServiceImpl implements IUserService {
                 .orElseThrow(() ->
                         new ResourceNotFoundException(
                                 "User not found with ID: " + userId));
+
+        verifySelfOrAdmin(userId);
 
         if (!user.getEmail().equals(requestDTO.getEmail())
                 && userRepository.existsByEmail(requestDTO.getEmail())) {
@@ -159,6 +176,8 @@ public class UserServiceImpl implements IUserService {
                         new ResourceNotFoundException(
                                 "User not found with ID: " + userId));
 
+        verifySelfOrAdmin(userId);
+
         user.setStatus(UserStatus.INACTIVE);
 
         userRepository.save(user);
@@ -175,5 +194,26 @@ public class UserServiceImpl implements IUserService {
         responseDTO.setStatus(user.getStatus());
 
         return responseDTO;
+    }
+
+    private CustomUserDetails getAuthenticatedUserDetails() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !(auth.getPrincipal() instanceof CustomUserDetails)) {
+            throw new AccessDeniedException("Unable to verify user identity.");
+        }
+        return (CustomUserDetails) auth.getPrincipal();
+    }
+
+    private void verifySelfOrAdmin(String targetUserId) {
+        CustomUserDetails userDetails = getAuthenticatedUserDetails();
+        boolean isAdmin = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        if (isAdmin) {
+            return;
+        }
+
+        if (!userDetails.getUser().getUserId().equals(targetUserId)) {
+            throw new AccessDeniedException("You can only access or modify your own account.");
+        }
     }
 }

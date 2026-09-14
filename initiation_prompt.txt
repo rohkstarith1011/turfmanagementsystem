@@ -1,0 +1,38 @@
+Execute Phase 6 6E — Cancellation, Reschedule & Regression Closure on the provided Turf Management System project.
+
+READ THESE FILES FIRST:
+- requirement.md
+- skill.md
+- tracker.xlsx
+
+Then inspect the project itself.
+
+You are authorized to do the complete engineering work for this subphase: inspect code, modify backend/frontend, create realistic development data in the actual MySQL database, run the database, run Spring Boot, run Angular, test through a real browser, query the database, diagnose failures, fix them, rerun tests, update the tracker, and produce the final report.
+
+Do not ask me to manually perform routine development/testing steps that you can perform in the project environment.
+
+ABSOLUTE REQUIREMENT:
+Use the real application stack:
+Angular → Spring Boot → MySQL (`turfmanagementsystem`).
+
+No mock HTTP server, no fake APIs, no hardcoded business datasets, no fake booking/payment responses, and no browser interception replacing the backend.
+
+## Subphase-specific mission
+
+Complete cancellation and rescheduling, then perform full Phase 6 regression and closure.
+
+Cancellation must use real backend eligibility/policy/state.
+
+Rescheduling must use the same flexible time-range philosophy established in 6B where the backend lifecycle supports it. The player should select a valid destination date/time range from real availability rather than being forced into an invented fixed-slot UI.
+
+Validate conflicts, SlotBlocks, occupied periods, invalid ranges and partial-failure recovery.
+
+Then perform regression across all Phase 6 workflows and produce a defensible Definition of Done.
+
+Do not start Phase 7.
+
+Before coding, inspect and plan. Then execute the plan fully.
+
+At the end, do not claim success unless the evidence supports it. Clearly distinguish unit tests from real browser E2E and direct MySQL verification.
+
+Do NOT start the next Phase 6 subphase.

@@ -1,1 +1,269 @@
-<p>team-list works!</p>
+<div class="container mt-4 mb-5">
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+      <h2 class="fw-bold mb-1 text-dark">Teams & Squads</h2>
+      <p class="text-muted small mb-0">Join local squads, create your own team, and manage team rosters</p>
+    </div>
+    <a routerLink="/teams/create" class="btn btn-sport-lime fw-bold shadow-sm">
+      <i class="bi bi-plus-circle me-1"></i> Create Team
+    </a>
+  </div>
+
+  <!-- Success / Error Notifications -->
+  <div *ngIf="successMessage" class="alert alert-success alert-dismissible fade show" role="alert">
+    <i class="bi bi-check-circle-fill me-2"></i> {{ successMessage }}
+    <button type="button" class="btn-close" (click)="successMessage = ''"></button>
+  </div>
+
+  <div *ngIf="errorMessage" class="alert alert-danger alert-dismissible fade show" role="alert">
+    <i class="bi bi-exclamation-triangle-fill me-2"></i> {{ errorMessage }}
+    <button type="button" class="btn-close" (click)="errorMessage = ''"></button>
+  </div>
+
+  <!-- Navigation Tabs -->
+  <ul class="nav nav-pills mb-4">
+    <li class="nav-item">
+      <button
+        class="nav-link"
+        [class.active]="activeTab === 'my-teams'"
+        [class.btn-navy]="activeTab === 'my-teams'"
+        type="button"
+        (click)="switchTab('my-teams')"
+      >
+        <i class="bi bi-shield-shaded me-1"></i> My Teams ({{ myTeams.length }})
+      </button>
+    </li>
+    <li class="nav-item">
+      <button
+        class="nav-link"
+        [class.active]="activeTab === 'browse'"
+        [class.btn-navy]="activeTab === 'browse'"
+        type="button"
+        (click)="switchTab('browse')"
+      >
+        <i class="bi bi-compass me-1"></i> Browse & Search
+      </button>
+    </li>
+  </ul>
+
+  <!-- Tab 1: My Teams -->
+  <div *ngIf="activeTab === 'my-teams'">
+    <div *ngIf="loading" class="text-center py-5">
+      <div class="spinner-border text-primary" role="status"></div>
+      <div class="small text-muted mt-2">Loading your squads...</div>
+    </div>
+
+    <div *ngIf="!loading && myTeams.length === 0" class="text-center p-5 bg-white rounded-4 shadow-sm">
+      <i class="bi bi-people display-4 text-muted mb-3 d-block"></i>
+      <h5 class="fw-bold text-dark">You Haven't Created Any Teams Yet</h5>
+      <p class="text-muted small">Create a team to recruit players, organize sessions, and compete in community matches.</p>
+      <a routerLink="/teams/create" class="btn btn-sport-lime fw-bold mt-2">
+        <i class="bi bi-plus-circle me-1"></i> Create Your First Team
+      </a>
+    </div>
+
+    <div class="row g-3" *ngIf="!loading && myTeams.length > 0">
+      <div class="col-md-6 col-lg-4" *ngFor="let team of myTeams">
+        <div class="card h-100 border-0 shadow-sm rounded-4 p-3 bg-white team-card">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <span class="badge bg-navy text-white px-2 py-1 small">{{ getSportName(team.sportId) }}</span>
+            <span class="badge bg-success" *ngIf="team.status === 'ACTIVE'">Active</span>
+          </div>
+
+          <h5 class="fw-bold text-dark mb-1">{{ team.name }}</h5>
+          <p class="text-muted small mb-3 flex-grow-1" *ngIf="team.description">{{ team.description }}</p>
+          <p class="text-muted small mb-3 flex-grow-1 fst-italic" *ngIf="!team.description">No description provided.</p>
+
+          <div class="p-2 bg-light rounded-3 mb-3 border small">
+            <div class="d-flex justify-content-between">
+              <span class="text-muted">Captain:</span>
+              <span class="fw-bold text-dark" *ngIf="isCaptain(team)">You (Captain)</span>
+              <span class="font-monospace text-dark" *ngIf="!isCaptain(team)">{{ team.createdBy }}</span>
+            </div>
+            <div class="d-flex justify-content-between mt-1">
+              <span class="text-muted">Team ID:</span>
+              <span class="font-monospace text-primary small">{{ team.teamId }}</span>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            class="btn btn-outline-primary btn-sm w-100 fw-semibold"
+            (click)="openRoster(team)"
+          >
+            <i class="bi bi-person-lines-fill me-1"></i> View Roster & Members
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tab 2: Browse & Search Teams -->
+  <div *ngIf="activeTab === 'browse'">
+    <div class="card border-0 shadow-sm p-3 mb-4 bg-white rounded-4">
+      <div class="row g-2 align-items-center">
+        <div class="col-md-5">
+          <div class="input-group input-group-sm">
+            <span class="input-group-text bg-light"><i class="bi bi-search"></i></span>
+            <input
+              type="text"
+              class="form-control"
+              placeholder="Search teams by name..."
+              [(ngModel)]="searchQuery"
+              (keyup.enter)="searchBrowseTeams()"
+            />
+          </div>
+        </div>
+        <div class="col-md-5">
+          <select
+            class="form-select form-select-sm"
+            [(ngModel)]="selectedSportFilter"
+            (change)="searchBrowseTeams()"
+          >
+            <option value="ALL">All Sports</option>
+            <option *ngFor="let s of sports" [value]="s.sportId">{{ s.name }}</option>
+          </select>
+        </div>
+        <div class="col-md-2">
+          <button
+            type="button"
+            class="btn btn-primary btn-sm w-100 fw-semibold"
+            (click)="searchBrowseTeams()"
+          >
+            Search
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="loading" class="text-center py-4">
+      <div class="spinner-border text-primary" role="status"></div>
+    </div>
+
+    <div *ngIf="!loading && browseTeams.length === 0" class="alert alert-info text-center p-4">
+      No teams found matching your search.
+    </div>
+
+    <div class="row g-3" *ngIf="!loading && browseTeams.length > 0">
+      <div class="col-md-6 col-lg-4" *ngFor="let team of browseTeams">
+        <div class="card h-100 border-0 shadow-sm rounded-4 p-3 bg-white team-card">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <span class="badge bg-navy text-white px-2 py-1 small">{{ getSportName(team.sportId) }}</span>
+            <span class="badge bg-success" *ngIf="team.status === 'ACTIVE'">Active</span>
+          </div>
+
+          <h5 class="fw-bold text-dark mb-1">{{ team.name }}</h5>
+          <p class="text-muted small mb-3 flex-grow-1">{{ team.description || 'No description.' }}</p>
+
+          <button
+            type="button"
+            class="btn btn-outline-primary btn-sm w-100 fw-semibold"
+            (click)="openRoster(team)"
+          >
+            <i class="bi bi-person-lines-fill me-1"></i> View Roster
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Team Roster Modal (P6-35) -->
+  <div *ngIf="selectedTeam" class="receipt-backdrop d-flex align-items-center justify-content-center">
+    <div class="receipt-dialog bg-white rounded-4 shadow-lg p-4 border" style="max-width: 650px; width: 100%;">
+      <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
+        <div>
+          <h5 class="fw-bold mb-0 text-dark">{{ selectedTeam.name }}</h5>
+          <small class="text-muted">{{ getSportName(selectedTeam.sportId) }} Squad Roster</small>
+        </div>
+        <button type="button" class="btn-close" (click)="closeRoster()"></button>
+      </div>
+
+      <!-- Action feedback alert -->
+      <div *ngIf="memberActionSuccess" class="alert alert-success small py-2">
+        <i class="bi bi-check-circle-fill me-1"></i> {{ memberActionSuccess }}
+      </div>
+      <div *ngIf="memberActionError" class="alert alert-danger small py-2">
+        <i class="bi bi-exclamation-triangle-fill me-1"></i> {{ memberActionError }}
+      </div>
+
+      <!-- Loading spinner -->
+      <div *ngIf="loadingRoster" class="text-center py-4">
+        <div class="spinner-border spinner-border-sm text-primary"></div>
+        <span class="ms-2 small text-muted">Loading team members...</span>
+      </div>
+
+      <!-- Roster table -->
+      <div *ngIf="!loadingRoster">
+        <div class="table-responsive mb-3">
+          <table class="table table-sm table-hover align-middle">
+            <thead class="table-light">
+              <tr>
+                <th>Player ID</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Joined</th>
+                <th class="text-end" *ngIf="isCaptain(selectedTeam)">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let m of teamMembers">
+                <td><span class="font-monospace fw-semibold text-primary">{{ m.playerId }}</span></td>
+                <td>
+                  <span class="badge bg-primary" *ngIf="m.playerId === selectedTeam.createdBy">Captain</span>
+                  <span class="badge bg-secondary" *ngIf="m.playerId !== selectedTeam.createdBy">Member</span>
+                </td>
+                <td><span class="badge bg-success-subtle text-success border border-success-subtle">{{ m.status }}</span></td>
+                <td class="small text-muted">{{ m.joinedAt | slice:0:10 }}</td>
+                <td class="text-end" *ngIf="isCaptain(selectedTeam)">
+                  <button
+                    *ngIf="m.playerId !== selectedTeam.createdBy"
+                    type="button"
+                    class="btn btn-outline-danger btn-sm py-0 px-2"
+                    (click)="removeMember(m.teamPlayerId)"
+                  >
+                    Remove
+                  </button>
+                  <span *ngIf="m.playerId === selectedTeam.createdBy" class="text-muted small fst-italic">Creator</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Captain Only: Add Member Form (P6-34, P6-35) -->
+        <div *ngIf="isCaptain(selectedTeam)" class="p-3 bg-light rounded-3 border mb-3">
+          <h6 class="fw-bold text-dark small mb-2"><i class="bi bi-person-plus-fill text-success me-1"></i> Invite / Add Player to Squad</h6>
+          <div class="input-group input-group-sm mb-1">
+            <input
+              type="text"
+              class="form-control"
+              placeholder="Enter authentic Player ID (e.g. PLY_DEMO_PLAYER2)..."
+              [(ngModel)]="newMemberPlayerId"
+            />
+            <button
+              class="btn btn-sport-lime fw-bold"
+              type="button"
+              [disabled]="addingMember || !newMemberPlayerId.trim()"
+              (click)="addMember()"
+            >
+              <span *ngIf="addingMember" class="spinner-border spinner-border-sm me-1"></span>
+              Add Player
+            </button>
+          </div>
+          <small class="text-muted d-block">
+            * Only team captains are authorized to add members to the squad roster.
+          </small>
+        </div>
+
+        <!-- Non-Captain Note -->
+        <div *ngIf="!isCaptain(selectedTeam)" class="alert alert-light border small text-muted mb-3">
+          <i class="bi bi-info-circle me-1"></i> You are viewing this team roster as a member or player. Only the captain can manage squad memberships.
+        </div>
+      </div>
+
+      <div class="text-end border-top pt-2">
+        <button type="button" class="btn btn-secondary btn-sm" (click)="closeRoster()">Close</button>
+      </div>
+    </div>
+  </div>
+</div>

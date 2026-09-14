@@ -1,0 +1,31 @@
+# PHASE 7A INITIATION — OWNER/MANAGER FOUNDATION & FACILITY MANAGEMENT
+
+Proceed with the supplied `Phase_7A_Requirement.md` and `Phase_7A_Skill.md`.
+
+This is the FIRST subphase of Phase 7. Implement ONLY P7A-01 through P7A-10.
+
+MANDATORY:
+- Real Angular -> Spring Boot -> MySQL verification is authoritative.
+- Use the latest supplied project ZIP as the source of truth.
+- Preserve the existing module-based Angular architecture.
+- Do not implement 7B, 7C, 7D, 7E, or Phase 8+.
+- Do not weaken backend authorization to make the UI work.
+- Owner and Manager must be genuine role/profile identities.
+- If Owner/Manager E2E users are created/seeded/modified, the final report MUST contain their exact working email/login ID and password, User ID, profile ID, role, status, and E2E purpose, and the agent MUST verify those credentials by logging into the real Angular application.
+- If existing verified accounts are reused, report the exact credentials and state that they were reused.
+- Never include JWT/access/refresh tokens.
+- Update the authoritative `Phase_7_Objective_Tracker.xlsx` at runtime; if absent, create it in the project root with P7A-01..P7A-10.
+- Mark only objectives actually completed with evidence.
+- Create `final_report_phase_7_7a.md`.
+
+Focus especially on:
+1. Owner identity/dashboard/facility management.
+2. Manager identity/dashboard/assigned-facility visibility.
+3. Correct Owner vs Manager facility permissions.
+4. Facility lifecycle/status visibility.
+5. Facility image operations where applicable.
+6. Cross-scope authorization testing.
+
+Do not turn Phase 7A into slot/playing-area/blocking/booking/analytics work. Those belong to later Phase 7 subphases.
+
+Before completion, run real browser workflows and direct MySQL verification, then produce the final ZIP with the tracker and report included.

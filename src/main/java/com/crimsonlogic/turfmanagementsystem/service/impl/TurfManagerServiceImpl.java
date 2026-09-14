@@ -11,6 +11,10 @@ import com.crimsonlogic.turfmanagementsystem.repository.UserRoleRepository;
 import com.crimsonlogic.turfmanagementsystem.service.interfaces.ITurfManagerService;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import com.crimsonlogic.turfmanagementsystem.security.CustomUserDetails;
 
 import java.util.List;
 import java.util.Optional;
@@ -35,6 +39,8 @@ public class TurfManagerServiceImpl implements ITurfManagerService {
     @Override
     public TurfManagerResponseDTO createTurfManager(
             TurfManagerRequestDTO requestDTO) {
+
+        verifyManagerSelfOrAdmin(requestDTO.getUserId());
 
         User user = userRepository.findById(requestDTO.getUserId())
                 .orElseThrow(() ->
@@ -100,6 +106,8 @@ public class TurfManagerServiceImpl implements ITurfManagerService {
     @Transactional(readOnly = true)
     public List<TurfManagerResponseDTO> getAllTurfManagers() {
 
+        verifyAdminAccess();
+
         return turfManagerRepository.findAll()
                 .stream()
                 .map(this::mapToResponseDTO)
@@ -117,6 +125,8 @@ public class TurfManagerServiceImpl implements ITurfManagerService {
                                 new IllegalArgumentException(
                                         "Turf Manager not found"));
 
+        verifyManagerSelfOrAdmin(turfManager.getUser().getUserId());
+
         return mapToResponseDTO(turfManager);
     }
 
@@ -124,6 +134,8 @@ public class TurfManagerServiceImpl implements ITurfManagerService {
     @Transactional(readOnly = true)
     public TurfManagerResponseDTO getTurfManagerByUserId(
             String userId) {
+
+        verifyManagerSelfOrAdmin(userId);
 
         TurfManager turfManager =
                 turfManagerRepository.findByUserUserId(userId)
@@ -138,6 +150,8 @@ public class TurfManagerServiceImpl implements ITurfManagerService {
     @Transactional(readOnly = true)
     public List<TurfManagerResponseDTO> getTurfManagersByName(
             String name) {
+
+        verifyAdminAccess();
 
         return turfManagerRepository.findAll()
                 .stream()
@@ -158,6 +172,8 @@ public class TurfManagerServiceImpl implements ITurfManagerService {
                         .orElseThrow(() ->
                                 new IllegalArgumentException(
                                         "Turf Manager not found"));
+
+        verifyManagerSelfOrAdmin(turfManager.getUser().getUserId());
 
         User user = userRepository.findById(requestDTO.getUserId())
                 .orElseThrow(() ->
@@ -209,6 +225,8 @@ public class TurfManagerServiceImpl implements ITurfManagerService {
                                 new IllegalArgumentException(
                                         "Turf Manager not found"));
 
+        verifyManagerSelfOrAdmin(turfManager.getUser().getUserId());
+
         if (turfManager.getStatus() == UserStatus.INACTIVE) {
             throw new IllegalArgumentException(
                     "Turf Manager is already inactive");
@@ -238,6 +256,35 @@ public class TurfManagerServiceImpl implements ITurfManagerService {
                         "MANAGER".equalsIgnoreCase(
                                 userRole.getRole().getRoleName())
                         && userRole.getStatus() == UserStatus.ACTIVE);
+    }
+
+    private CustomUserDetails getAuthenticatedUserDetails() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !(auth.getPrincipal() instanceof CustomUserDetails)) {
+            throw new AccessDeniedException("Unable to verify user identity.");
+        }
+        return (CustomUserDetails) auth.getPrincipal();
+    }
+
+    private void verifyManagerSelfOrAdmin(String managerUserId) {
+        CustomUserDetails userDetails = getAuthenticatedUserDetails();
+        boolean isAdmin = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        if (isAdmin) {
+            return;
+        }
+        if (!userDetails.getUser().getUserId().equals(managerUserId)) {
+            throw new AccessDeniedException("Access denied. You can only access your own manager profile.");
+        }
+    }
+
+    private void verifyAdminAccess() {
+        CustomUserDetails userDetails = getAuthenticatedUserDetails();
+        boolean isAdmin = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        if (!isAdmin) {
+            throw new AccessDeniedException("Only administrators can access this resource globally.");
+        }
     }
 
     private TurfManagerResponseDTO mapToResponseDTO(

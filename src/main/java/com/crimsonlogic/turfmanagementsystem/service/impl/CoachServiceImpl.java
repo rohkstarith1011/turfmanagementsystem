@@ -4,6 +4,10 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import com.crimsonlogic.turfmanagementsystem.security.CustomUserDetails;
 
 import com.crimsonlogic.turfmanagementsystem.dto.requestdtos.CoachRequestDTO;
 import com.crimsonlogic.turfmanagementsystem.dto.responsedtos.CoachResponseDTO;
@@ -28,19 +32,22 @@ public class CoachServiceImpl implements ICoachService {
     private final UserRoleRepository userRoleRepository;
     private final RoleRepository roleRepository;
     private final TurfSportRepository turfSportRepository;
+    private final com.crimsonlogic.turfmanagementsystem.service.interfaces.INotificationService notificationService;
 
     public CoachServiceImpl(
             CoachRepository coachRepository,
             UserRepository userRepository,
             UserRoleRepository userRoleRepository,
             RoleRepository roleRepository,
-            TurfSportRepository turfSportRepository) {
+            TurfSportRepository turfSportRepository,
+            com.crimsonlogic.turfmanagementsystem.service.interfaces.INotificationService notificationService) {
 
         this.coachRepository = coachRepository;
         this.userRepository = userRepository;
         this.userRoleRepository = userRoleRepository;
         this.roleRepository = roleRepository;
         this.turfSportRepository = turfSportRepository;
+        this.notificationService = notificationService;
     }
 
     @Override
@@ -59,6 +66,8 @@ public class CoachServiceImpl implements ICoachService {
             throw new IllegalArgumentException(
                     "User does not have an active COACH role");
         }
+
+        verifyCoachSelfOrAdmin(user.getUserId());
 
         validateUserDetails(user, requestDTO);
 
@@ -96,7 +105,15 @@ public class CoachServiceImpl implements ICoachService {
             existingCoach.setStatus(UserStatus.ACTIVE);
 
             Coach saved = coachRepository.save(existingCoach);
-            return mapToResponseDTO(saved);
+            
+            com.crimsonlogic.turfmanagementsystem.dto.requestdtos.NotificationRequestDTO notif = new com.crimsonlogic.turfmanagementsystem.dto.requestdtos.NotificationRequestDTO();
+            notif.setUserId(user.getUserId());
+            notif.setTitle("Coaching Registration");
+            notif.setMessage("Your coach profile has been successfully registered.");
+            notif.setType("COACH_REGISTRATION");
+            notificationService.createNotification(notif);
+            
+            return mapToResponseDTO(saved, false);
         }
 
         Coach coach = new Coach();
@@ -110,8 +127,15 @@ public class CoachServiceImpl implements ICoachService {
         coach.setStatus(UserStatus.ACTIVE);
 
         Coach saved = coachRepository.save(coach);
+        
+        com.crimsonlogic.turfmanagementsystem.dto.requestdtos.NotificationRequestDTO notif = new com.crimsonlogic.turfmanagementsystem.dto.requestdtos.NotificationRequestDTO();
+        notif.setUserId(user.getUserId());
+        notif.setTitle("Coaching Registration");
+        notif.setMessage("Your coach profile has been successfully registered.");
+        notif.setType("COACH_REGISTRATION");
+        notificationService.createNotification(notif);
 
-        return mapToResponseDTO(saved);
+        return mapToResponseDTO(saved, false);
     }
 
     @Override
@@ -122,16 +146,41 @@ public class CoachServiceImpl implements ICoachService {
                 .orElseThrow(() -> new IllegalArgumentException(
                         "Coach not found"));
 
-        return mapToResponseDTO(coach);
+        verifyCoachReadAccess(coach);
+
+        boolean isSelfOrAdmin = isSelfOrAdmin(coach.getUser().getUserId());
+        return mapToResponseDTO(coach, !isSelfOrAdmin);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public CoachResponseDTO getCoachByUserId(String userId) {
+
+        verifyCoachSelfOrAdmin(userId);
+
+        Coach coach = coachRepository.findByUserUserId(userId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Coach profile not found for user: " + userId));
+
+        return mapToResponseDTO(coach, false);
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<CoachResponseDTO> getAllCoaches() {
 
+        CustomUserDetails userDetails = getAuthenticatedUserDetails();
+        boolean isAdmin = userDetails != null && userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        String currentUserId = userDetails != null ? userDetails.getUser().getUserId() : null;
+
         return coachRepository.findAll()
                 .stream()
-                .map(this::mapToResponseDTO)
+                .filter(c -> isAdmin || currentUserId != null && currentUserId.equals(c.getUser().getUserId()) || c.getStatus() == UserStatus.ACTIVE)
+                .map(c -> {
+                    boolean isSelfOrAdmin = isAdmin || (currentUserId != null && currentUserId.equals(c.getUser().getUserId()));
+                    return mapToResponseDTO(c, !isSelfOrAdmin);
+                })
                 .toList();
     }
 
@@ -143,9 +192,18 @@ public class CoachServiceImpl implements ICoachService {
             throw new IllegalArgumentException("TurfSport not found");
         }
 
+        CustomUserDetails userDetails = getAuthenticatedUserDetails();
+        boolean isAdmin = userDetails != null && userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        String currentUserId = userDetails != null ? userDetails.getUser().getUserId() : null;
+
         return coachRepository.findByTurfSportTurfSportId(turfSportId)
                 .stream()
-                .map(this::mapToResponseDTO)
+                .filter(c -> isAdmin || currentUserId != null && currentUserId.equals(c.getUser().getUserId()) || c.getStatus() == UserStatus.ACTIVE)
+                .map(c -> {
+                    boolean isSelfOrAdmin = isAdmin || (currentUserId != null && currentUserId.equals(c.getUser().getUserId()));
+                    return mapToResponseDTO(c, !isSelfOrAdmin);
+                })
                 .toList();
     }
 
@@ -157,6 +215,8 @@ public class CoachServiceImpl implements ICoachService {
         Coach coach = coachRepository.findById(coachId)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "Coach not found"));
+
+        verifyCoachSelfOrAdmin(coach.getUser().getUserId());
 
         if (!coach.getUser().getUserId()
                 .equals(requestDTO.getUserId())) {
@@ -211,7 +271,7 @@ public class CoachServiceImpl implements ICoachService {
 
         Coach saved = coachRepository.save(coach);
 
-        return mapToResponseDTO(saved);
+        return mapToResponseDTO(saved, false);
     }
 
     @Override
@@ -220,6 +280,8 @@ public class CoachServiceImpl implements ICoachService {
         Coach coach = coachRepository.findById(coachId)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "Coach not found"));
+
+        verifyCoachSelfOrAdmin(coach.getUser().getUserId());
 
         if ("INACTIVE".equalsIgnoreCase(coach.getStatus().name())) {
             throw new IllegalArgumentException(
@@ -263,6 +325,50 @@ public class CoachServiceImpl implements ICoachService {
                                 userRole.getStatus().name()));
     }
 
+    private CustomUserDetails getAuthenticatedUserDetails() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated() || "anonymousUser".equals(auth.getPrincipal())) {
+            return null;
+        }
+        if (!(auth.getPrincipal() instanceof CustomUserDetails)) {
+            return null;
+        }
+        return (CustomUserDetails) auth.getPrincipal();
+    }
+
+    private void verifyCoachSelfOrAdmin(String targetUserId) {
+        CustomUserDetails userDetails = getAuthenticatedUserDetails();
+        if (userDetails == null) {
+            throw new AccessDeniedException("Access denied. Please authenticate.");
+        }
+        boolean isAdmin = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        if (isAdmin) {
+            return;
+        }
+        if (!userDetails.getUser().getUserId().equals(targetUserId)) {
+            throw new AccessDeniedException("Access denied. You can only access your own coach profile.");
+        }
+    }
+
+    private void verifyCoachReadAccess(Coach coach) {
+        if (coach.getStatus() == UserStatus.ACTIVE) {
+            return;
+        }
+        CustomUserDetails userDetails = getAuthenticatedUserDetails();
+        if (userDetails == null) {
+            throw new AccessDeniedException("Inactive coach profiles are not publicly accessible.");
+        }
+        boolean isAdmin = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        if (isAdmin) {
+            return;
+        }
+        if (!userDetails.getUser().getUserId().equals(coach.getUser().getUserId())) {
+            throw new AccessDeniedException("Access denied to inactive coach profile.");
+        }
+    }
+
     private void validateUserDetails(
             User user,
             CoachRequestDTO requestDTO) {
@@ -276,15 +382,28 @@ public class CoachServiceImpl implements ICoachService {
         }
     }
 
-    private CoachResponseDTO mapToResponseDTO(Coach coach) {
+    private boolean isSelfOrAdmin(String targetUserId) {
+        CustomUserDetails userDetails = getAuthenticatedUserDetails();
+        if (userDetails == null) return false;
+        boolean isAdmin = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        if (isAdmin) return true;
+        return userDetails.getUser().getUserId().equals(targetUserId);
+    }
+
+    private CoachResponseDTO mapToResponseDTO(Coach coach, boolean stripPrivateFields) {
 
         CoachResponseDTO response = new CoachResponseDTO();
 
         response.setCoachId(coach.getCoachId());
-        response.setUserId(coach.getUser().getUserId());
+        
+        if (!stripPrivateFields) {
+            response.setUserId(coach.getUser().getUserId());
+            response.setEmail(coach.getEmail());
+            response.setPhone(coach.getPhone());
+        }
+
         response.setName(coach.getName());
-        response.setEmail(coach.getEmail());
-        response.setPhone(coach.getPhone());
         response.setStatus(coach.getStatus());
         response.setTurfSportId(
                 coach.getTurfSport().getTurfSportId());

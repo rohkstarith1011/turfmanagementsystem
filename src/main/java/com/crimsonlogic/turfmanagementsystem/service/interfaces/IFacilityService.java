@@ -11,6 +11,12 @@ public interface IFacilityService {
 
     List<FacilityResponseDTO> getAllFacilities();
 
+    List<FacilityResponseDTO> getPendingFacilities();
+
+    FacilityResponseDTO approveFacility(String facilityId);
+
+    FacilityResponseDTO rejectFacility(String facilityId);
+
     FacilityResponseDTO getFacilityById(String facilityId);
 
     List<FacilityResponseDTO> getFacilitiesByName(String name);

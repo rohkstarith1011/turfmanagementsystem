@@ -5,6 +5,7 @@
         <div class="card-body">
           <h3 class="card-title text-center mb-4">Login</h3>
           
+          <div *ngIf="infoMessage" class="alert alert-warning">{{ infoMessage }}</div>
           <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
 
           <form (ngSubmit)="onSubmit()" #loginForm="ngForm">

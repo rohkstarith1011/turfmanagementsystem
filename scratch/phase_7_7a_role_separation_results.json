@@ -1,0 +1,63 @@
+{
+  "databaseSanity": {
+    "ownerHasPlayerRole": false,
+    "ownerHasOwnerRole": true,
+    "ownerPlayerProfileCount": 0,
+    "managerHasPlayerRole": false,
+    "managerHasManagerRole": true,
+    "managerPlayerProfileCount": 0,
+    "dbIsolationClean": true
+  },
+  "backendAuthorization": {
+    "ownerBookingCreationBlocked403": true,
+    "ownerPlayerEndpointBlocked403": true,
+    "managerBookingCreationBlocked403": true,
+    "playerProfileRetrievalSuccess200": true
+  },
+  "frontendRoleSeparation": {
+    "owner": {
+      "landingUrl": "/owner-dashboard",
+      "hasDashboardLink": true,
+      "hasPlayerNavLinks": false,
+      "profileTitle": "Turf Owner Profile",
+      "turfOwnerId": "TFO531750",
+      "turfOwnerIdMatches": true,
+      "playerRoutesBlocked": true
+    },
+    "manager": {
+      "landingUrl": "/manager-dashboard",
+      "hasOperationsLink": true,
+      "hasPlayerNavLinks": false,
+      "profileTitle": "Turf Manager Profile",
+      "turfManagerId": "TFM487104",
+      "turfManagerIdMatches": true
+    },
+    "player": {
+      "landingUrl": "/player-home",
+      "hasPlayerNavLinks": true,
+      "profileTitle": "Player Profile",
+      "playerId": "PLY938603",
+      "playerIdMatches": true
+    },
+    "coach": {
+      "landingUrl": "/coach-dashboard",
+      "profileTitle": "Coach Profile",
+      "coachId": "COA_DEMO_01",
+      "coachIdMatches": true
+    },
+    "admin": {
+      "landingUrl": "/admin-dashboard",
+      "profileTitle": "Administrator Profile",
+      "adminId": "ADM_DEMO_01",
+      "adminIdMatches": true
+    }
+  },
+  "screenshotsCaptured": [
+    "38_owner_profile_turf_owner_id.png",
+    "43_player_route_rejection_for_owner.png",
+    "39_manager_profile_turf_manager_id.png",
+    "40_player_profile_player_id.png",
+    "41_coach_profile_coach_id.png",
+    "42_admin_profile_admin_id.png"
+  ]
+}

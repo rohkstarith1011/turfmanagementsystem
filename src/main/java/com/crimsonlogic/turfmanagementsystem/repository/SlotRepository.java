@@ -10,7 +10,15 @@ import org.springframework.data.repository.query.Param;
 
 import com.crimsonlogic.turfmanagementsystem.entity.Slot;
 
+import org.springframework.data.jpa.repository.Lock;
+import jakarta.persistence.LockModeType;
+import java.util.Optional;
+
 public interface SlotRepository extends JpaRepository<Slot, String> {
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT s FROM Slot s WHERE s.slotId = :slotId")
+    Optional<Slot> findByIdForUpdate(@Param("slotId") String slotId);
 
     List<Slot> findByPlayingAreaPlayingAreaId(String playingAreaId);
 
@@ -24,11 +32,12 @@ public interface SlotRepository extends JpaRepository<Slot, String> {
             SELECT s FROM Slot s 
             WHERE s.playingArea.facility.facilityId = :facilityId 
             AND s.slotDate = :slotDate 
-            AND s.status = 'AVAILABLE'
+            AND (UPPER(s.status) = 'AVAILABLE' OR UPPER(s.status) = 'ACTIVE')
             """)
     List<Slot> findAvailableSlotsByFacilityAndDate(
             @Param("facilityId") String facilityId, 
             @Param("slotDate") LocalDate slotDate);
+
 
     List<Slot> findByPlayingAreaPlayingAreaIdAndSlotDateAndStartTimeLessThanAndEndTimeGreaterThan(
             String playingAreaId,

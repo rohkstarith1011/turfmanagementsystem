@@ -1,0 +1,40 @@
+.receipt-backdrop {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: rgba(11, 19, 43, 0.7);
+  backdrop-filter: blur(4px);
+  z-index: 1060;
+  padding: 1rem;
+}
+
+.receipt-dialog {
+  animation: modalScaleIn 0.2s ease-out;
+}
+
+.btn-sport-lime {
+  background-color: #C7F000 !important;
+  color: #0B132B !important;
+  border: none;
+  font-weight: 700;
+  transition: all 0.2s ease-in-out;
+}
+
+.btn-sport-lime:hover:not(:disabled) {
+  background-color: #b3d900 !important;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(199, 240, 0, 0.3);
+}
+
+@keyframes modalScaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}

@@ -15,15 +15,21 @@ public class Payment {
     @Column(name = "payment_id", nullable = false, unique = true)
     private String paymentId;
  
-    @OneToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "booking_id", nullable = false, unique = true)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "booking_id", nullable = false)
     private Booking booking;
  
     @Column(name = "amount", nullable = false)
     private Double amount;
  
+    @Column(name = "refund_amount")
+    private Double refundAmount;
+
     @Column(name = "payment_method", nullable = false)
     private String paymentMethod;
+
+    @Column(name = "transaction_reference", unique = true)
+    private String transactionReference;
  
     @Column(name = "payment_date", nullable = false)
     private LocalDateTime paymentDate;
@@ -93,6 +99,23 @@ public class Payment {
     public void setStatus(PaymentStatus status) {
         this.status = status;
     }
+
+    public Double getRefundAmount() {
+        return refundAmount;
+    }
+
+    public void setRefundAmount(Double refundAmount) {
+        this.refundAmount = refundAmount;
+    }
+
+    public String getTransactionReference() {
+        return transactionReference;
+    }
+
+    public void setTransactionReference(String transactionReference) {
+        this.transactionReference = transactionReference;
+    }
+
     @PrePersist
     private void generatePaymentId() {
         if (paymentId == null || paymentId.isBlank()) {

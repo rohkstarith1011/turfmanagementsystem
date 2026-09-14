@@ -170,4 +170,59 @@ public class BookingResponseDTO {
     public void setCoachId(String coachId) {
         this.coachId = coachId;
     }
+
+    private String facilityId;
+    private String facilityName;
+    private String playingAreaId;
+    private String playingAreaName;
+    private String sportId;
+    private String sportName;
+
+    public String getFacilityId() {
+        return facilityId;
+    }
+
+    public void setFacilityId(String facilityId) {
+        this.facilityId = facilityId;
+    }
+
+    public String getFacilityName() {
+        return facilityName;
+    }
+
+    public void setFacilityName(String facilityName) {
+        this.facilityName = facilityName;
+    }
+
+    public String getPlayingAreaId() {
+        return playingAreaId;
+    }
+
+    public void setPlayingAreaId(String playingAreaId) {
+        this.playingAreaId = playingAreaId;
+    }
+
+    public String getPlayingAreaName() {
+        return playingAreaName;
+    }
+
+    public void setPlayingAreaName(String playingAreaName) {
+        this.playingAreaName = playingAreaName;
+    }
+
+    public String getSportId() {
+        return sportId;
+    }
+
+    public void setSportId(String sportId) {
+        this.sportId = sportId;
+    }
+
+    public String getSportName() {
+        return sportName;
+    }
+
+    public void setSportName(String sportName) {
+        this.sportName = sportName;
+    }
 }

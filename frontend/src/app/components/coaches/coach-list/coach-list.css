@@ -1,0 +1,31 @@
+.btn-sport-lime {
+  background-color: #C7F000;
+  color: #0B132B;
+  border: none;
+}
+.btn-sport-lime:hover {
+  background-color: #b5db00;
+  color: #0B132B;
+}
+.bg-navy {
+  background-color: #123B5D !important;
+}
+.btn-navy {
+  background-color: #123B5D !important;
+  color: #FFFFFF !important;
+}
+.text-lime {
+  color: #C7F000 !important;
+}
+.class-card, .coach-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  border-top: 4px solid #123B5D !important;
+}
+.class-card:hover, .coach-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(11, 19, 43, 0.1) !important;
+}
+.coach-avatar {
+  width: 72px;
+  height: 72px;
+}

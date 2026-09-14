@@ -5,6 +5,10 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import com.crimsonlogic.turfmanagementsystem.security.CustomUserDetails;
 
 import com.crimsonlogic.turfmanagementsystem.dto.requestdtos.NotificationRequestDTO;
 import com.crimsonlogic.turfmanagementsystem.dto.responsedtos.NotificationResponseDTO;
@@ -44,6 +48,8 @@ public class NotificationServiceImpl
                         new IllegalArgumentException(
                                 "User not found"));
 
+        verifyNotificationCreateAccess(user.getUserId());
+
         Notification notification = new Notification();
 
         notification.setUser(user);
@@ -71,6 +77,14 @@ public class NotificationServiceImpl
     public List<NotificationResponseDTO>
             getAllNotifications() {
 
+        CustomUserDetails userDetails = getAuthenticatedUserDetails();
+        boolean isAdmin = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        
+        if (!isAdmin) {
+            throw new AccessDeniedException("Only administrators can access all notifications globally.");
+        }
+
         return notificationRepository.findAll()
                 .stream()
                 .map(this::mapToResponseDTO)
@@ -93,6 +107,8 @@ public class NotificationServiceImpl
                                 new IllegalArgumentException(
                                         "Notification not found"));
 
+        verifyNotificationAccess(notification.getUser().getUserId());
+
         return mapToResponseDTO(notification);
     }
 
@@ -109,6 +125,8 @@ public class NotificationServiceImpl
             throw new IllegalArgumentException(
                     "User not found");
         }
+
+        verifyNotificationAccess(userId);
 
         return notificationRepository
                 .findByUserUserId(userId)
@@ -130,6 +148,8 @@ public class NotificationServiceImpl
             throw new IllegalArgumentException(
                     "User not found");
         }
+
+        verifyNotificationAccess(userId);
 
         return notificationRepository
                 .findByUserUserIdAndIsReadFalse(userId)
@@ -154,7 +174,35 @@ public class NotificationServiceImpl
                                 new IllegalArgumentException(
                                         "Notification not found"));
 
+        verifyNotificationAccess(notification.getUser().getUserId());
+
         notification.setIsRead(true);
+
+        Notification updatedNotification =
+                notificationRepository.save(notification);
+
+        return mapToResponseDTO(updatedNotification);
+    }
+
+    // ============================================================
+    // MARK AS UNREAD
+    // ============================================================
+
+    @Override
+    @Transactional
+    public NotificationResponseDTO markNotificationAsUnread(
+            String notificationId) {
+
+        Notification notification =
+                notificationRepository
+                        .findById(notificationId)
+                        .orElseThrow(() ->
+                                new IllegalArgumentException(
+                                        "Notification not found"));
+
+        verifyNotificationAccess(notification.getUser().getUserId());
+
+        notification.setIsRead(false);
 
         Notification updatedNotification =
                 notificationRepository.save(notification);
@@ -196,5 +244,47 @@ public class NotificationServiceImpl
                 notification.getCreatedAt());
 
         return responseDTO;
+    }
+
+    private CustomUserDetails getAuthenticatedUserDetails() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !(auth.getPrincipal() instanceof CustomUserDetails)) {
+            throw new AccessDeniedException("Unable to verify user identity.");
+        }
+        return (CustomUserDetails) auth.getPrincipal();
+    }
+
+    private void verifyNotificationAccess(String userId) {
+        CustomUserDetails userDetails = getAuthenticatedUserDetails();
+        boolean isAdmin = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        if (isAdmin) {
+            return;
+        }
+
+        if (!userDetails.getUser().getUserId().equals(userId)) {
+            throw new AccessDeniedException("You do not have permission to access these notifications.");
+        }
+    }
+
+    private void verifyNotificationCreateAccess(String targetUserId) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !(auth.getPrincipal() instanceof CustomUserDetails)) {
+            // Internal system calls or tests without security context can emit notifications
+            return;
+        }
+        CustomUserDetails userDetails = (CustomUserDetails) auth.getPrincipal();
+        boolean isStaffOrAdmin = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN")
+                        || a.getAuthority().equals("ROLE_OWNER")
+                        || a.getAuthority().equals("ROLE_MANAGER")
+                        || a.getAuthority().equals("ROLE_COACH"));
+        if (isStaffOrAdmin) {
+            return;
+        }
+        // Regular players can only create notifications for themselves (reject cross-user notification spoofing)
+        if (!userDetails.getUser().getUserId().equals(targetUserId)) {
+            throw new AccessDeniedException("You do not have permission to create notifications for other users.");
+        }
     }
 }

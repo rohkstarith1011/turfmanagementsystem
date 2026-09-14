@@ -18,4 +18,6 @@ public interface ICoachService {
     CoachResponseDTO updateCoach(String coachId, CoachRequestDTO requestDTO);
 
     void deactivateCoach(String coachId);
+
+    CoachResponseDTO getCoachByUserId(String userId);
 }

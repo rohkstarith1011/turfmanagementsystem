@@ -1,0 +1,88 @@
+You are executing a targeted corrective run on the Turf Management System.
+
+CRITICAL DEFECT TO FIX:
+When `demo.owner@turfmanagement.local` logs in, the application shows a Player Profile with Player ID `PLY552830`. The Owner/Manager accounts are also receiving Player navigation and player booking/checkout/payment operations. This is unacceptable.
+
+The intended product behaviour is:
+- Owner login -> Owner/Turf Owner identity + Turf Owner ID + Owner navigation.
+- Manager login -> Manager/Turf Manager identity + Turf Manager ID + Manager navigation.
+- Player login -> Player identity + Player ID + player navigation/booking/checkout.
+- Coach login -> Coach identity + Coach profile/identity.
+- Admin login -> Admin identity + Admin profile/identity.
+
+If an Owner or Manager wants to act as a Player, that must require an explicitly supported Player role/profile. Do NOT silently turn every Owner/Manager into a Player.
+
+READ THESE FIRST:
+1. `Phase_7A_Role_Separation_Corrective_Requirement.md`
+2. `Phase_7A_Role_Separation_Corrective_Skill.md`
+3. The latest Phase 7A project source ZIP / current project files.
+4. The authoritative `Phase_7_Objective_Tracker.xlsx`.
+
+DO NOT START CODING UNTIL YOU HAVE TRACED THE ROOT CAUSE.
+
+You must inspect BOTH frontend and backend:
+- Angular auth/JWT role extraction
+- navbar/profile routing
+- Profile component/service/template
+- route guards
+- all player-facing routes
+- Spring Security matchers
+- controller annotations
+- service-layer player identity checks
+- UserRole/User/Player/TurfOwner/TurfManager/Coach/Admin relationships
+- seed SQL and actual MySQL state
+
+Do not fix only the screenshot.
+
+IMPORTANT SECURITY RULE:
+Do not solve this by merely hiding Player menu items. A non-Player must also be blocked from direct player URLs AND backend player-only actions.
+
+IMPORTANT BUSINESS RULE:
+Do not blindly remove all OWNER/MANAGER access from booking/payment APIs. They may have legitimate facility-scoped operational access. Distinguish customer/player actions from facility operational actions. Preserve legitimate Owner/Manager operations.
+
+At minimum, player-only actions must be audited for:
+- booking creation
+- player booking flow
+- player checkout/payment initiation
+- team/player operations
+- coaching-class player registration
+- player review/rating actions
+- player-specific routes and UI
+
+Correct accidental demo-data contamination:
+- `demo.owner@turfmanagement.local` should be an Owner, not a Player.
+- `demo.manager@turfmanagement.local` should be a Manager, not a Player.
+Inspect first and only remove Player mappings/profile links if they are accidental test contamination. Do not destroy a genuinely required Player account.
+
+Also audit the generic Profile navigation. It must NOT always point to `/player/profile`.
+
+After changes:
+1. Compile backend.
+2. Compile frontend.
+3. Start MySQL + Spring Boot + Angular.
+4. Verify Owner, Manager, Player, Coach and Admin role behaviour through the real app.
+5. Verify direct unauthorized URLs.
+6. Verify backend negative tests.
+7. Verify actual MySQL role/profile mappings.
+8. Update `Phase_7_Objective_Tracker.xlsx` with only evidence-backed objectives.
+9. Create `final_report_phase_7a_role_separation.md`.
+10. Include exact tested credentials for every created/reused role account: email, password, role, user ID, profile ID, status and E2E purpose. Never include JWT/access/refresh tokens.
+11. Package the corrected project as the final ZIP.
+
+Do NOT implement Phase 7B, 7C, 7D, 7E or Phase 8+.
+
+Do NOT claim PASS unless:
+- Owner sees Owner/Turf Owner Profile + Turf Owner ID.
+- Manager sees Manager/Turf Manager Profile + Turf Manager ID.
+- Player sees Player Profile + Player ID.
+- Coach sees Coach Profile.
+- Admin sees Admin Profile.
+- Player navigation is absent from non-Player roles.
+- Player routes are blocked for non-Players.
+- Owner/Manager/Coach/Admin cannot perform player-only booking/checkout/payment actions merely by logging in.
+- Legitimate Owner/Manager facility operations remain functional.
+- Backend independently enforces the separation.
+- MySQL role/profile mappings are correct.
+- Real-stack verification passes.
+
+This is a targeted corrective run, not a rewrite. Make the smallest production-quality changes necessary, but fix every occurrence of the root cause across frontend and backend.

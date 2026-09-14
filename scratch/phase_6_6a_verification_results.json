@@ -1,0 +1,298 @@
+{
+  "subphase": "6A",
+  "timestamp": "2026-09-14T10:23:30.343Z",
+  "tests": [
+    {
+      "name": "Player Authentication via Real Spring Boot Stack",
+      "status": "PASS",
+      "user": {
+        "token": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJkZW1vLnBsYXllckB0dXJmbWFuYWdlbWVudC5sb2NhbCIsImlhdCI6MTc4OTM4MTQxMywiZXhwIjoxNzg5NDY3ODEzfQ.P2fIUI8hDvjisgl3gs9M6jreN-Z3jmFd2t2aHjNC5VI",
+        "userId": "USR701950",
+        "name": "Demo Player",
+        "email": "demo.player@turfmanagement.local",
+        "roles": [
+          "ROLE_PLAYER"
+        ]
+      }
+    },
+    {
+      "name": "P6-01: Player discovery route accessible from shell",
+      "status": "PASS",
+      "url": "http://localhost:4200/player/search"
+    },
+    {
+      "name": "P6-02: Player discovery data loading from real DB",
+      "status": "PASS",
+      "cardCount": 4,
+      "venues": [
+        "Whitefield Sports Hub",
+        "Koramangala Champions Turf",
+        "Demo Sports Arena",
+        "HSR Layout Premier Arena"
+      ]
+    },
+    {
+      "name": "P6-04: Search results integrity (authoritative server DTO fields)",
+      "status": "PASS",
+      "details": [
+        {
+          "title": "Whitefield Sports Hub",
+          "location": "Whitefield, Bangalore",
+          "hours": "06:00:00 - 23:00:00",
+          "capacity": "Up to 22",
+          "price": "₹1800",
+          "rating": "4.9",
+          "status": "ACTIVE",
+          "hasImage": false,
+          "imgSrc": null,
+          "hasPlaceholder": true,
+          "bookLink": "/player/facilities/FAC_WHITEFIELD_01?date=2026-09-14"
+        },
+        {
+          "title": "Koramangala Champions Turf",
+          "location": "Koramangala, Bangalore",
+          "hours": "06:00:00 - 23:00:00",
+          "capacity": "Up to 16",
+          "price": "₹1500",
+          "rating": "4.8",
+          "status": "ACTIVE",
+          "hasImage": true,
+          "imgSrc": "http://localhost:8080/api/facilities/images/IMG_KOR_01",
+          "hasPlaceholder": false,
+          "bookLink": "/player/facilities/FAC_KORAMANGALA_01?date=2026-09-14"
+        },
+        {
+          "title": "Demo Sports Arena",
+          "location": "Indiranagar, Bangalore",
+          "hours": "06:00:00 - 23:00:00",
+          "capacity": "Up to 20",
+          "price": "₹1200",
+          "rating": "4.7",
+          "status": "ACTIVE",
+          "hasImage": true,
+          "imgSrc": "http://localhost:8080/api/facilities/images/IMG_FAC909967_01",
+          "hasPlaceholder": false,
+          "bookLink": "/player/facilities/FAC909967?date=2026-09-14"
+        },
+        {
+          "title": "HSR Layout Premier Arena",
+          "location": "HSR Layout, Bangalore",
+          "hours": "07:00:00 - 22:00:00",
+          "capacity": "Up to 14",
+          "price": "₹900",
+          "rating": "4.3",
+          "status": "ACTIVE",
+          "hasImage": true,
+          "imgSrc": "http://localhost:8080/api/facilities/images/IMG_HSR_01",
+          "hasPlaceholder": false,
+          "bookLink": "/player/facilities/FAC_HSR_01?date=2026-09-14"
+        }
+      ]
+    },
+    {
+      "name": "P6-03: Search by core criteria (name/locality query)",
+      "status": "PASS",
+      "results": [
+        "Koramangala Champions Turf"
+      ]
+    },
+    {
+      "name": "P6-05: Search filters (locality and max price)",
+      "status": "PASS",
+      "results": {
+        "localityResult": [
+          "Demo Sports Arena"
+        ],
+        "priceResult": [
+          "HSR Layout Premier Arena"
+        ]
+      }
+    },
+    {
+      "name": "P6-06: Search sorting (priceAsc, priceDesc, rating)",
+      "status": "PASS",
+      "priceAsc": [
+        {
+          "name": "HSR Layout Premier Arena",
+          "price": "₹900"
+        },
+        {
+          "name": "Demo Sports Arena",
+          "price": "₹1200"
+        },
+        {
+          "name": "Koramangala Champions Turf",
+          "price": "₹1500"
+        },
+        {
+          "name": "Whitefield Sports Hub",
+          "price": "₹1800"
+        }
+      ],
+      "priceDesc": [
+        {
+          "name": "Whitefield Sports Hub",
+          "price": "₹1800"
+        },
+        {
+          "name": "Koramangala Champions Turf",
+          "price": "₹1500"
+        },
+        {
+          "name": "Demo Sports Arena",
+          "price": "₹1200"
+        },
+        {
+          "name": "HSR Layout Premier Arena",
+          "price": "₹900"
+        }
+      ]
+    },
+    {
+      "name": "P6-09: Discovery failure states (honest empty search result)",
+      "status": "PASS",
+      "details": {
+        "hasEmptyCard": true,
+        "heading": "No Venues Found",
+        "cardCount": 0
+      }
+    },
+    {
+      "name": "P6-07: Turf/facility detail with authoritative Option A info",
+      "status": "PASS",
+      "details": {
+        "title": "Demo Sports Arena",
+        "locality": "Indiranagar, Bangalore, Karnataka•Hours: 06:00:00 - 23:00:00",
+        "baseRate": "₹1200",
+        "rating": "4.7",
+        "status": "ACTIVE",
+        "infoItems": [
+          "Capacity20 players",
+          "Base Rate₹1200 / slot",
+          "Operating Hours06:00:00 - 23:00:00",
+          "Full Address100 Feet Road, Indiranagar, Bangalore, Karnataka, Indiranagar, Bangalore",
+          "Landmark / AreaIndiranagar, Bangalore",
+          "Rules & RegulationsPlayers must arrive 10 minutes before the slot. Proper sports footwear is required. No outside food or drinks."
+        ],
+        "hasDescriptionField": false
+      }
+    },
+    {
+      "name": "P6-08: Facility images gallery, carousel navigation & amenities",
+      "status": "PASS",
+      "details": {
+        "initial": {
+          "mainImgSrc": "http://localhost:8080/api/facilities/images/IMG_FAC909967_01",
+          "countText": "1 of 2",
+          "thumbCount": 2,
+          "hasNextBtn": true,
+          "hasPrevBtn": true,
+          "amenities": [
+            "Available for Booking",
+            "Changing Rooms",
+            "Floodlights",
+            "Parking",
+            "Drinking Water"
+          ]
+        },
+        "afterNext": {
+          "mainImgSrc": "http://localhost:8080/api/facilities/images/IMG_FAC909967_02",
+          "countText": "2 of 2"
+        }
+      }
+    },
+    {
+      "name": "P6-08: Honest neutral fallback for facility with zero images",
+      "status": "PASS",
+      "details": {
+        "hasPlaceholder": true,
+        "heading": "No Photos Uploaded",
+        "subtitle": "The facility owner has not yet uploaded runtime venue photography."
+      }
+    },
+    {
+      "name": "P6-10: Complete 6A checkpoint (responsive viewports, 0 overflow)",
+      "status": "PASS",
+      "overflowResults": [
+        {
+          "viewport": "1280x800",
+          "name": "Desktop",
+          "hasHorizontalOverflow": false,
+          "metrics": {
+            "scrollWidth": 1265,
+            "clientWidth": 1265,
+            "innerWidth": 1280,
+            "hasHorizontalOverflow": false
+          }
+        },
+        {
+          "viewport": "768x1024",
+          "name": "Tablet",
+          "hasHorizontalOverflow": false,
+          "metrics": {
+            "scrollWidth": 753,
+            "clientWidth": 753,
+            "innerWidth": 768,
+            "hasHorizontalOverflow": false
+          }
+        },
+        {
+          "viewport": "375x667",
+          "name": "Mobile",
+          "hasHorizontalOverflow": false,
+          "metrics": {
+            "scrollWidth": 375,
+            "clientWidth": 375,
+            "innerWidth": 375,
+            "hasHorizontalOverflow": false
+          }
+        }
+      ]
+    }
+  ],
+  "overflowChecks": [
+    {
+      "viewport": "1280x800",
+      "name": "Desktop",
+      "hasHorizontalOverflow": false,
+      "metrics": {
+        "scrollWidth": 1265,
+        "clientWidth": 1265,
+        "innerWidth": 1280,
+        "hasHorizontalOverflow": false
+      }
+    },
+    {
+      "viewport": "768x1024",
+      "name": "Tablet",
+      "hasHorizontalOverflow": false,
+      "metrics": {
+        "scrollWidth": 753,
+        "clientWidth": 753,
+        "innerWidth": 768,
+        "hasHorizontalOverflow": false
+      }
+    },
+    {
+      "viewport": "375x667",
+      "name": "Mobile",
+      "hasHorizontalOverflow": false,
+      "metrics": {
+        "scrollWidth": 375,
+        "clientWidth": 375,
+        "innerWidth": 375,
+        "hasHorizontalOverflow": false
+      }
+    }
+  ],
+  "screenshots": [
+    "G:\\turfmanagementsystem-1\\scratch\\evidence\\01_player_home.png",
+    "G:\\turfmanagementsystem-1\\scratch\\evidence\\02_discovery_grid_1280.png",
+    "G:\\turfmanagementsystem-1\\scratch\\evidence\\03_empty_state.png",
+    "G:\\turfmanagementsystem-1\\scratch\\evidence\\04_facility_detail_fac909967.png",
+    "G:\\turfmanagementsystem-1\\scratch\\evidence\\05_neutral_image_fallback.png",
+    "G:\\turfmanagementsystem-1\\scratch\\evidence\\06_responsive_search_1280x800.png",
+    "G:\\turfmanagementsystem-1\\scratch\\evidence\\06_responsive_search_768x1024.png",
+    "G:\\turfmanagementsystem-1\\scratch\\evidence\\06_responsive_search_375x667.png"
+  ]
+}

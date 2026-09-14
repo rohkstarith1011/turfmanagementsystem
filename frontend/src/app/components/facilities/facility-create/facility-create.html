@@ -2,7 +2,7 @@
   <div class="row justify-content-center">
     <div class="col-lg-8">
       <div class="d-flex justify-content-between align-items-center mb-4">
-        <h2>Add New Facility</h2>
+        <h2>{{ isEditMode ? 'Edit Facility' : 'Add New Facility' }}</h2>
         <a routerLink="/facilities" class="btn btn-outline-secondary">Back to List</a>
       </div>
 
@@ -21,11 +21,15 @@
               </div>
             </div>
 
-            <div class="mb-3">
-              <label for="description" class="form-label">Description</label>
-              <textarea class="form-control" id="description" rows="3" required [(ngModel)]="model.description" name="description" #descInput="ngModel"
-                        [ngClass]="{ 'is-invalid': descInput.invalid && (descInput.dirty || descInput.touched) }"></textarea>
-              <div *ngIf="descInput.invalid && (descInput.dirty || descInput.touched)" class="invalid-feedback">Description is required.</div>
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="managerId" class="form-label">Manager ID</label>
+                <input type="text" class="form-control" id="managerId" required [(ngModel)]="model.managerId" name="managerId" #managerInput="ngModel">
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="location" class="form-label">Location</label>
+                <input type="text" class="form-control" id="location" required [(ngModel)]="model.location" name="location" #locationInput="ngModel">
+              </div>
             </div>
 
             <div class="row">
@@ -36,23 +40,30 @@
                 <div *ngIf="addrInput.invalid && (addrInput.dirty || addrInput.touched)" class="invalid-feedback">Address is required.</div>
               </div>
               <div class="col-md-6 mb-3">
-                <label for="city" class="form-label">City</label>
-                <input type="text" class="form-control" id="city" required [(ngModel)]="model.city" name="city" #city="ngModel">
+                <label for="locality" class="form-label">Locality</label>
+                <input type="text" class="form-control" id="locality" required [(ngModel)]="model.locality" name="locality" #locality="ngModel">
               </div>
             </div>
 
             <div class="row">
-              <div class="col-md-4 mb-3">
+              <div class="col-md-6 mb-3">
+                <label for="city" class="form-label">City</label>
+                <input type="text" class="form-control" id="city" required [(ngModel)]="model.city" name="city" #city="ngModel">
+              </div>
+              <div class="col-md-6 mb-3">
                 <label for="state" class="form-label">State</label>
                 <input type="text" class="form-control" id="state" required [(ngModel)]="model.state" name="state" #state="ngModel">
               </div>
-              <div class="col-md-4 mb-3">
-                <label for="zipCode" class="form-label">Zip Code</label>
-                <input type="text" class="form-control" id="zipCode" required [(ngModel)]="model.zipCode" name="zipCode" #zipCode="ngModel">
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label for="capacity" class="form-label">Capacity</label>
+                <input type="number" class="form-control" id="capacity" required min="1" [(ngModel)]="model.capacity" name="capacity" #capInput="ngModel">
               </div>
-              <div class="col-md-4 mb-3">
-                <label for="contactNumber" class="form-label">Contact Number</label>
-                <input type="tel" class="form-control" id="contactNumber" required [(ngModel)]="model.contactNumber" name="contactNumber" #contact="ngModel">
+              <div class="col-md-6 mb-3">
+                <label for="basePrice" class="form-label">Base Price ($)</label>
+                <input type="number" class="form-control" id="basePrice" required min="1" [(ngModel)]="model.basePrice" name="basePrice" #priceInput="ngModel">
               </div>
             </div>
 
@@ -67,14 +78,16 @@
               </div>
             </div>
 
-            <div class="form-check form-switch mb-4">
-              <input class="form-check-input" type="checkbox" id="isActive" [(ngModel)]="model.isActive" name="isActive">
-              <label class="form-check-label" for="isActive">Facility is currently active</label>
+            <div class="mb-4">
+              <label for="rules" class="form-label">Facility Rules</label>
+              <textarea class="form-control" id="rules" rows="4" required [(ngModel)]="model.rules" name="rules" #rulesInput="ngModel"
+                        [ngClass]="{ 'is-invalid': rulesInput.invalid && (rulesInput.dirty || rulesInput.touched) }"></textarea>
+              <div *ngIf="rulesInput.invalid && (rulesInput.dirty || rulesInput.touched)" class="invalid-feedback">Facility rules are required.</div>
             </div>
 
             <button type="submit" class="btn btn-primary w-100" [disabled]="!facilityForm.form.valid || loading">
               <span *ngIf="loading" class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>
-              Create Facility
+              {{ isEditMode ? 'Update Facility' : 'Create Facility' }}
             </button>
           </form>
         </div>

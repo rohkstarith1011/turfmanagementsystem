@@ -11,12 +11,15 @@ public interface IPaymentService {
     PaymentResponseDTO createPayment(
             PaymentRequestDTO requestDTO);
 
+    PaymentResponseDTO createPaymentInternal(
+            PaymentRequestDTO requestDTO);
+
     PaymentResponseDTO getPaymentById(
             String paymentId);
 
     List<PaymentResponseDTO> getAllPayments();
 
-    PaymentResponseDTO getPaymentByBooking(
+    List<PaymentResponseDTO> getPaymentByBooking(
             String bookingId);
 
     List<PaymentResponseDTO> getPaymentsByStatus(
@@ -29,5 +32,5 @@ public interface IPaymentService {
             String paymentId);
 
     PaymentResponseDTO refundPayment(
-            String paymentId);
+            String paymentId, Double refundAmount);
 }

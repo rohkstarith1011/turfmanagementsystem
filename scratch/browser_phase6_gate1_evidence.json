@@ -1,0 +1,126 @@
+{
+  "timestamp": "2026-09-14T06:26:43.047Z",
+  "discovery": {
+    "desktop": {
+      "viewport": "desktop",
+      "width": 1280,
+      "height": 800,
+      "scrollWidth": 1265,
+      "hasHorizontalOverflow": false,
+      "venueCardCount": 3,
+      "titles": [
+        "Indiranagar Sports Arena",
+        "Green Valley Turf Arena",
+        "Urban Kickers Turf Hub"
+      ],
+      "primaryImages": [
+        null,
+        "/api/facilities/images/img-1",
+        "/api/facilities/images/img-3"
+      ],
+      "fallbackPresentForVenueWithoutImage": false,
+      "hasSearchAndFilterControls": true
+    },
+    "tablet": {
+      "viewport": "tablet",
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 753,
+      "hasHorizontalOverflow": false,
+      "venueCardCount": 3,
+      "titles": [
+        "Indiranagar Sports Arena",
+        "Green Valley Turf Arena",
+        "Urban Kickers Turf Hub"
+      ],
+      "primaryImages": [
+        null,
+        "/api/facilities/images/img-1",
+        "/api/facilities/images/img-3"
+      ],
+      "fallbackPresentForVenueWithoutImage": false,
+      "hasSearchAndFilterControls": true
+    },
+    "mobile": {
+      "viewport": "mobile",
+      "width": 375,
+      "height": 667,
+      "scrollWidth": 375,
+      "hasHorizontalOverflow": false,
+      "venueCardCount": 3,
+      "titles": [
+        "Indiranagar Sports Arena",
+        "Green Valley Turf Arena",
+        "Urban Kickers Turf Hub"
+      ],
+      "primaryImages": [
+        null,
+        "/api/facilities/images/img-1",
+        "/api/facilities/images/img-3"
+      ],
+      "fallbackPresentForVenueWithoutImage": false,
+      "hasSearchAndFilterControls": true
+    }
+  },
+  "facilityDetail": {
+    "desktop": {
+      "viewport": "desktop",
+      "width": 1280,
+      "height": 800,
+      "scrollWidth": 1265,
+      "hasHorizontalOverflow": false,
+      "title": "Green Valley Turf Arena",
+      "address": "HSR Layout, Bangalore, Karnataka•Hours: 06:00:00 - 23:00:00",
+      "mainImagePresent": true,
+      "carouselControlsPresent": true,
+      "thumbnailCount": 2,
+      "amenitiesCount": 5,
+      "sportsCount": 2,
+      "optionA_Compliant": true
+    },
+    "tablet": {
+      "viewport": "tablet",
+      "width": 768,
+      "height": 1024,
+      "scrollWidth": 753,
+      "hasHorizontalOverflow": false,
+      "title": "Green Valley Turf Arena",
+      "address": "HSR Layout, Bangalore, Karnataka•Hours: 06:00:00 - 23:00:00",
+      "mainImagePresent": true,
+      "carouselControlsPresent": true,
+      "thumbnailCount": 2,
+      "amenitiesCount": 5,
+      "sportsCount": 2,
+      "optionA_Compliant": true
+    },
+    "mobile": {
+      "viewport": "mobile",
+      "width": 375,
+      "height": 667,
+      "scrollWidth": 375,
+      "hasHorizontalOverflow": false,
+      "title": "Green Valley Turf Arena",
+      "address": "HSR Layout, Bangalore, Karnataka•Hours: 06:00:00 - 23:00:00",
+      "mainImagePresent": true,
+      "carouselControlsPresent": true,
+      "thumbnailCount": 2,
+      "amenitiesCount": 5,
+      "sportsCount": 2,
+      "optionA_Compliant": true
+    }
+  },
+  "progressiveBooking": {
+    "step1_SportSelected": "Football",
+    "step2_AreaCardsCount": 2,
+    "step2_AreaSelected": "Pitch A - 7v7 Artificial Turf",
+    "step3_SlotCount": 3,
+    "availableSlotPresent": true,
+    "bookedSlotDisabled": true,
+    "step4_BookingConfigVisible": true,
+    "playerInputValue": "2",
+    "coachSwitchPresent": true,
+    "totalAmountText": "₹1200",
+    "bookingConfirmationShown": true
+  },
+  "overallPass": true
+}

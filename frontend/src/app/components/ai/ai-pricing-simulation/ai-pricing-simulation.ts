@@ -4,6 +4,7 @@ import { PricingSimulationRequestDTO, AiPricingSimulationResponseDTO, PricingApp
 import { AiService } from '../../../services/ai';
 import { Facility } from '../../../services/facility';
 import { FacilityResponseDTO } from '../../../models/facility.model';
+import { extractErrorMessage } from '../../../models/error.model';
 
 @Component({
   selector: 'app-ai-pricing-simulation',
@@ -18,10 +19,13 @@ export class AiPricingSimulation implements OnInit {
   
   request: PricingSimulationRequestDTO = {
     facilityId: '',
-    simulationDate: ''
+    minimumPrice: 500,
+    maximumPrice: 2000,
+    targetDate: ''
   };
 
   simulationResult: AiPricingSimulationResponseDTO | null = null;
+  approvalStatus: 'PENDING' | 'APPROVED' | 'REJECTED' = 'PENDING';
   isLoading = false;
   hasSearched = false;
   error = '';
@@ -39,7 +43,7 @@ export class AiPricingSimulation implements OnInit {
   ngOnInit(): void {
     const tomorrow = new Date();
     tomorrow.setDate(tomorrow.getDate() + 1);
-    this.request.simulationDate = tomorrow.toISOString().split('T')[0];
+    this.request.targetDate = tomorrow.toISOString().split('T')[0];
 
     this.route.queryParams.subscribe(params => {
       if (params['facilityId']) {
@@ -56,9 +60,13 @@ export class AiPricingSimulation implements OnInit {
     this.facilityService.getFacilityById(this.facilityId).subscribe({
       next: (res) => {
         this.facility = res;
+        if (res.basePrice) {
+          this.request.minimumPrice = Math.max(0, Math.floor(res.basePrice * 0.7));
+          this.request.maximumPrice = Math.ceil(res.basePrice * 1.5);
+        }
       },
       error: (err) => {
-        this.error = 'Failed to load facility details.';
+        this.error = 'Failed to load facility details: ' + extractErrorMessage(err);
       }
     });
   }
@@ -72,21 +80,30 @@ export class AiPricingSimulation implements OnInit {
     this.approvalSuccess = '';
     this.approvalError = '';
     this.simulationResult = null;
+    this.approvalStatus = 'PENDING';
+
+    const submitReq: PricingSimulationRequestDTO = {
+      facilityId: this.request.facilityId,
+      minimumPrice: Number(this.request.minimumPrice),
+      maximumPrice: Number(this.request.maximumPrice),
+      targetDate: this.request.targetDate || undefined,
+      targetTime: this.request.targetTime ? (this.request.targetTime.length === 5 ? `${this.request.targetTime}:00` : this.request.targetTime) : undefined
+    };
     
-    this.aiService.simulatePricing(this.request).subscribe({
+    this.aiService.simulatePricing(submitReq).subscribe({
       next: (res) => {
         this.simulationResult = res;
         this.isLoading = false;
       },
       error: (err) => {
-        this.error = 'Failed to run AI pricing simulation: ' + (err.error?.message || err.message);
+        this.error = 'Failed to run AI pricing simulation: ' + extractErrorMessage(err);
         this.isLoading = false;
       }
     });
   }
 
   approvePrice() {
-    if (!this.simulationResult) return;
+    if (!this.simulationResult || !this.simulationResult.recommendedPrice) return;
 
     this.isApproving = true;
     this.approvalError = '';
@@ -94,29 +111,26 @@ export class AiPricingSimulation implements OnInit {
 
     const approvalReq: PricingApprovalRequestDTO = {
       facilityId: this.facilityId,
-      simulationDate: this.request.simulationDate,
-      approvedPrice: this.simulationResult.recommendedPrice
+      approvedPrice: Number(this.simulationResult.recommendedPrice),
+      minimumPrice: Number(this.request.minimumPrice),
+      maximumPrice: Number(this.request.maximumPrice)
     };
 
     this.aiService.approvePricing(approvalReq).subscribe({
       next: (res) => {
-        this.approvalSuccess = 'Pricing approved and updated successfully!';
+        this.approvalSuccess = res || 'Pricing approved and updated successfully!';
         this.isApproving = false;
-        if (this.simulationResult) {
-          this.simulationResult.approvalStatus = 'APPROVED';
-        }
+        this.approvalStatus = 'APPROVED';
         this.loadFacility(); // reload to get new base price
       },
       error: (err) => {
-        this.approvalError = 'Failed to approve pricing: ' + (err.error?.message || err.message);
+        this.approvalError = 'Failed to approve pricing: ' + extractErrorMessage(err);
         this.isApproving = false;
       }
     });
   }
 
   rejectPrice() {
-    if (this.simulationResult) {
-      this.simulationResult.approvalStatus = 'REJECTED';
-    }
+    this.approvalStatus = 'REJECTED';
   }
 }

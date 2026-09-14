@@ -5,6 +5,10 @@ import java.util.List;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import com.crimsonlogic.turfmanagementsystem.security.CustomUserDetails;
 
 import com.crimsonlogic.turfmanagementsystem.dto.requestdtos.TeamPlayerRequestDTO;
 import com.crimsonlogic.turfmanagementsystem.dto.responsedtos.TeamPlayerResponseDTO;
@@ -23,15 +27,18 @@ public class TeamPlayerServiceImpl implements ITeamPlayerService {
     private final TeamPlayerRepository teamPlayerRepository;
     private final TeamRepository teamRepository;
     private final PlayerRepository playerRepository;
+    private final com.crimsonlogic.turfmanagementsystem.repository.AuditLogRepository auditLogRepository;
 
     public TeamPlayerServiceImpl(
             TeamPlayerRepository teamPlayerRepository,
             TeamRepository teamRepository,
-            PlayerRepository playerRepository) {
+            PlayerRepository playerRepository,
+            com.crimsonlogic.turfmanagementsystem.repository.AuditLogRepository auditLogRepository) {
 
         this.teamPlayerRepository = teamPlayerRepository;
         this.teamRepository = teamRepository;
         this.playerRepository = playerRepository;
+        this.auditLogRepository = auditLogRepository;
     }
 
     @Override
@@ -42,14 +49,18 @@ public class TeamPlayerServiceImpl implements ITeamPlayerService {
                 .orElseThrow(() ->
                         new IllegalArgumentException("Team not found"));
 
+        Player targetPlayer = playerRepository.findById(requestDTO.getPlayerId())
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Player not found"));
+
+        verifyCaptainMutationAccess(team);
+
         if (!"ACTIVE".equalsIgnoreCase(team.getStatus())) {
             throw new IllegalArgumentException(
                     "Cannot add player to an inactive Team");
         }
 
-        Player player = playerRepository.findById(requestDTO.getPlayerId())
-                .orElseThrow(() ->
-                        new IllegalArgumentException("Player not found"));
+        Player player = targetPlayer;
 
         if (player.getStatus() == null
                 || !player.getStatus().name().equalsIgnoreCase("ACTIVE")) {
@@ -81,6 +92,7 @@ public class TeamPlayerServiceImpl implements ITeamPlayerService {
 
             TeamPlayer saved =
                     teamPlayerRepository.save(existing);
+            logAudit("TEAM_PLAYER", saved.getTeamPlayerId(), "REACTIVATE", "INACTIVE", "ACTIVE");
 
             return mapToResponseDTO(saved);
         }
@@ -92,8 +104,14 @@ public class TeamPlayerServiceImpl implements ITeamPlayerService {
         teamPlayer.setJoinedAt(LocalDateTime.now());
         teamPlayer.setStatus("ACTIVE");
 
-        TeamPlayer saved =
-                teamPlayerRepository.save(teamPlayer);
+        TeamPlayer saved;
+        try {
+            saved = teamPlayerRepository.saveAndFlush(teamPlayer);
+        } catch (org.springframework.dao.DataIntegrityViolationException ex) {
+            throw new IllegalArgumentException("Player is already a member of this Team", ex);
+        }
+
+        logAudit("TEAM_PLAYER", saved.getTeamPlayerId(), "ADD", null, "ACTIVE");
 
         return mapToResponseDTO(saved);
     }
@@ -115,6 +133,14 @@ public class TeamPlayerServiceImpl implements ITeamPlayerService {
     @Override
     @Transactional(readOnly = true)
     public List<TeamPlayerResponseDTO> getAllTeamPlayers() {
+
+        CustomUserDetails userDetails = getAuthenticatedUserDetails();
+        boolean isAdmin = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        
+        if (!isAdmin) {
+            throw new AccessDeniedException("Only administrators can access all team players globally.");
+        }
 
         return teamPlayerRepository.findAll()
                 .stream()
@@ -164,6 +190,14 @@ public class TeamPlayerServiceImpl implements ITeamPlayerService {
                                 new IllegalArgumentException(
                                         "TeamPlayer membership not found"));
 
+        verifyCaptainOrSelfMutationAccess(teamPlayer.getTeam(), teamPlayer.getPlayer());
+
+        if (teamPlayer.getTeam().getCreatedBy().getPlayerId()
+                .equals(teamPlayer.getPlayer().getPlayerId())) {
+            throw new IllegalArgumentException(
+                    "The team captain cannot be removed from the team");
+        }
+
         if ("INACTIVE".equalsIgnoreCase(
                 teamPlayer.getStatus())) {
 
@@ -173,7 +207,8 @@ public class TeamPlayerServiceImpl implements ITeamPlayerService {
 
         teamPlayer.setStatus("INACTIVE");
 
-        teamPlayerRepository.save(teamPlayer);
+        TeamPlayer saved = teamPlayerRepository.save(teamPlayer);
+        logAudit("TEAM_PLAYER", saved.getTeamPlayerId(), "REMOVE", "ACTIVE", "INACTIVE");
     }
 
     private TeamPlayerResponseDTO mapToResponseDTO(
@@ -198,5 +233,76 @@ public class TeamPlayerServiceImpl implements ITeamPlayerService {
                 teamPlayer.getStatus());
 
         return response;
+    }
+
+    private CustomUserDetails getAuthenticatedUserDetails() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !(auth.getPrincipal() instanceof CustomUserDetails)) {
+            throw new AccessDeniedException("Unable to verify user identity.");
+        }
+        return (CustomUserDetails) auth.getPrincipal();
+    }
+
+    private void verifyCaptainMutationAccess(Team team) {
+        CustomUserDetails userDetails = getAuthenticatedUserDetails();
+        boolean isAdmin = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        if (isAdmin) {
+            return;
+        }
+
+        String currentUserId = userDetails.getUser().getUserId();
+        
+        if (team.getCreatedBy().getUser().getUserId().equals(currentUserId)) {
+            return;
+        }
+
+        throw new AccessDeniedException("Only the team captain can add players to the team.");
+    }
+
+    private void verifyCaptainOrSelfMutationAccess(Team team, Player targetPlayer) {
+        CustomUserDetails userDetails = getAuthenticatedUserDetails();
+        boolean isAdmin = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        if (isAdmin) {
+            return;
+        }
+
+        String currentUserId = userDetails.getUser().getUserId();
+        
+        // Captain can modify
+        if (team.getCreatedBy().getUser().getUserId().equals(currentUserId)) {
+            return;
+        }
+        
+        // The player themselves can leave
+        if (targetPlayer.getUser().getUserId().equals(currentUserId)) {
+            return;
+        }
+
+        throw new AccessDeniedException("Only the team captain or the player themselves can perform this action.");
+    }
+
+    private void logAudit(String entityType, String entityId, String action, String details) {
+        logAudit(entityType, entityId, action, null, details);
+    }
+
+    private void logAudit(String entityType, String entityId, String action, String oldValue, String newValue) {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        com.crimsonlogic.turfmanagementsystem.entity.User actor = null;
+        if (auth != null && auth.getPrincipal() instanceof CustomUserDetails) {
+            actor = ((CustomUserDetails) auth.getPrincipal()).getUser();
+        }
+        com.crimsonlogic.turfmanagementsystem.entity.AuditLog log = new com.crimsonlogic.turfmanagementsystem.entity.AuditLog();
+        log.setEntityType(entityType);
+        log.setEntityId(entityId);
+        log.setAction(action);
+        log.setOldValue(oldValue);
+        log.setNewValue(newValue);
+        if (actor != null) {
+            log.setPerformedBy(actor);
+        }
+        log.setTimestamp(LocalDateTime.now());
+        auditLogRepository.save(log);
     }
 }

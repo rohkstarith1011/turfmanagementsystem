@@ -1,0 +1,25 @@
+.btn-sport-lime {
+  background-color: #C7F000;
+  color: #0B132B;
+  border: none;
+}
+.btn-sport-lime:hover {
+  background-color: #b5db00;
+  color: #0B132B;
+}
+.bg-navy {
+  background-color: #123B5D !important;
+}
+.bg-navy-light {
+  background-color: #f0f4f8;
+}
+.text-lime {
+  color: #C7F000 !important;
+}
+.bg-sport-lime-bar {
+  background-color: #C7F000;
+}
+.coach-sm-avatar {
+  width: 50px;
+  height: 50px;
+}

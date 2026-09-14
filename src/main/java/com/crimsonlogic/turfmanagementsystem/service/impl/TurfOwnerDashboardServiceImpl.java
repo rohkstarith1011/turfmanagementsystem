@@ -11,6 +11,10 @@ import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import com.crimsonlogic.turfmanagementsystem.security.CustomUserDetails;
 
 import com.crimsonlogic.turfmanagementsystem.dto.responsedtos.TurfOwnerDashboardResponseDTO;
 import com.crimsonlogic.turfmanagementsystem.entity.Booking;
@@ -56,6 +60,8 @@ public class TurfOwnerDashboardServiceImpl implements ITurfOwnerDashboardService
         TurfOwner owner = turfOwnerRepository.findById(ownerId)
                 .orElseThrow(() ->
                 new ResourceNotFoundException("Turf owner not found: " + ownerId));
+
+        verifyOwnerSelfOrAdmin(owner.getUser().getUserId());
 
         Facility facility = facilityRepository
                 .findByOwnerTurfOwnerId(owner.getTurfOwnerId())
@@ -240,5 +246,28 @@ public class TurfOwnerDashboardServiceImpl implements ITurfOwnerDashboardService
     private Double roundToTwoDecimals(Double value) {
 
         return Math.round(value * 100.0) / 100.0;
+    }
+
+    private CustomUserDetails getAuthenticatedUserDetails() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated() || "anonymousUser".equals(auth.getPrincipal())) {
+            throw new AccessDeniedException("Access denied. Please authenticate.");
+        }
+        if (!(auth.getPrincipal() instanceof CustomUserDetails)) {
+            throw new AccessDeniedException("Access denied. Invalid authentication.");
+        }
+        return (CustomUserDetails) auth.getPrincipal();
+    }
+
+    private void verifyOwnerSelfOrAdmin(String ownerUserId) {
+        CustomUserDetails userDetails = getAuthenticatedUserDetails();
+        boolean isAdmin = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        if (isAdmin) {
+            return;
+        }
+        if (!userDetails.getUser().getUserId().equals(ownerUserId)) {
+            throw new AccessDeniedException("Access denied. You can only view your own dashboard.");
+        }
     }
 }

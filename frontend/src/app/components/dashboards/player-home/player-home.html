@@ -1,21 +1,185 @@
-<div class="container mt-5">
+<div class="container mt-4">
+  <!-- Welcome and Search Banner -->
   <div class="row">
-    <div class="col-12 text-center mb-5">
-      <h1 class="display-4">Find Your Perfect Turf</h1>
-      <p class="lead text-muted">Search, compare, and book the best sports facilities around you.</p>
+    <div class="col-12 text-center mb-4">
+      <h1 class="display-5 fw-bold text-dark">Welcome to TurfManager AI</h1>
+      <p class="lead text-muted" *ngIf="currentUser">
+        Hello, {{ currentUser.name }}! Find, book, and play at premium sports venues near you.
+      </p>
+      <p class="lead text-muted" *ngIf="!currentUser">
+        Search, compare, and book the best sports facilities around you.
+      </p>
       
-      <div class="input-group input-group-lg mt-4 mx-auto" style="max-width: 600px;">
-        <input type="text" class="form-control" placeholder="Search by turf name, city or sport...">
-        <button class="btn btn-primary" type="button">Search</button>
+      <div class="input-group input-group-lg mt-4 mx-auto shadow-sm" style="max-width: 680px;">
+        <input 
+          type="text" 
+          class="form-control" 
+          placeholder="Search by turf name, city or locality..." 
+          [(ngModel)]="searchQuery" 
+          (keyup.enter)="onSearch()"
+          aria-label="Search turfs"
+        >
+        <button class="btn btn-primary px-4" type="button" (click)="onSearch()">
+          Search
+        </button>
       </div>
     </div>
   </div>
 
-  <div class="row mt-5">
+  <!-- Player Profile Account Summary Card -->
+  <div class="row justify-content-center mb-4" *ngIf="currentUser">
+    <div class="col-lg-10">
+      <div class="card border-0 shadow-sm bg-white p-3">
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+          <div class="d-flex align-items-center gap-3">
+            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold" style="width: 48px; height: 48px; font-size: 1.25rem;">
+              {{ currentUser.name.charAt(0).toUpperCase() }}
+            </div>
+            <div>
+              <h5 class="mb-0 fw-bold">{{ currentUser.name }}</h5>
+              <small class="text-muted">{{ currentUser.email }}</small>
+            </div>
+          </div>
+          <div class="d-flex align-items-center gap-2">
+            <span class="badge bg-success px-3 py-2">Role: Player</span>
+            <a routerLink="/player/profile" class="btn btn-outline-primary btn-sm">My Profile</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dynamic Featured Venues in Bangalore (Phase 6 Dynamic Discovery) -->
+  <div class="row justify-content-center mb-5" *ngIf="!loadingFeatured && featuredBangaloreFacilities.length > 0">
     <div class="col-12">
-      <h3 class="mb-4">Recommended for You <span class="badge bg-warning text-dark"><i class="bi bi-stars"></i> AI Powered</span></h3>
-      <div class="alert alert-info">
-        AI recommendations will appear here soon...
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div>
+          <h4 class="fw-bold text-dark mb-0">Popular Venues in Bangalore</h4>
+          <small class="text-muted">Top-rated sports facilities with live availability</small>
+        </div>
+        <a routerLink="/player/search" class="btn btn-outline-primary btn-sm">View All Venues</a>
+      </div>
+
+      <div class="row g-3">
+        <div class="col-md-4" *ngFor="let venue of featuredBangaloreFacilities">
+          <div class="card h-100 border-0 shadow-sm overflow-hidden">
+            <div style="height: 160px; background-color: #0B132B;" class="position-relative">
+              <img
+                *ngIf="getPrimaryImageUrl(venue) as imgUrl"
+                [src]="imgUrl"
+                class="w-100 h-100 object-fit-cover"
+                [alt]="venue.name"
+              >
+              <div *ngIf="!getPrimaryImageUrl(venue)" class="w-100 h-100 d-flex align-items-center justify-content-center bg-light text-muted">
+                <i class="bi bi-camera me-1"></i>
+                <small>Photo Pending Upload</small>
+              </div>
+              <span class="badge badge-lime position-absolute top-0 start-0 m-2 shadow-sm">
+                <i class="bi bi-star-fill small"></i> {{ (venue.rating != null && venue.rating > 0) ? (venue.rating | number:'1.1-1') : 'New' }}
+              </span>
+            </div>
+            <div class="card-body d-flex flex-column p-3">
+              <h6 class="fw-bold text-dark mb-1 text-truncate">{{ venue.name }}</h6>
+              <small class="text-muted mb-2"><i class="bi bi-geo-alt text-danger"></i> {{ venue.locality }}, {{ venue.city }}</small>
+              <div class="mt-auto d-flex justify-content-between align-items-center pt-2 border-top">
+                <span class="fw-bold text-dark">₹{{ venue.basePrice }} <small class="text-muted fw-normal">/ slot</small></span>
+                <a [routerLink]="['/player/facilities', venue.facilityId]" class="btn btn-sm btn-primary">Book</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Core Player Capability Entry Points Grid -->
+  <div class="row g-3 mb-4 justify-content-center">
+    <div class="col-md-6 col-lg-4">
+      <div class="card h-100 shadow-sm border-0 text-center p-3">
+        <div class="card-body d-flex flex-column">
+          <div class="text-primary mb-3">
+            <i class="bi bi-geo-alt display-6"></i>
+          </div>
+          <h5 class="card-title fw-bold">Explore Turfs</h5>
+          <p class="card-text text-muted small flex-grow-1">
+            Browse verified sports facilities, check available surfaces, amenities, and slot schedules.
+          </p>
+          <a routerLink="/player/search" class="btn btn-outline-primary btn-sm mt-2">Find Facilities</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <div class="card h-100 shadow-sm border-0 text-center p-3">
+        <div class="card-body d-flex flex-column">
+          <div class="text-success mb-3">
+            <i class="bi bi-calendar-check display-6"></i>
+          </div>
+          <h5 class="card-title fw-bold">My Bookings</h5>
+          <p class="card-text text-muted small flex-grow-1">
+            View upcoming match bookings, past reservations, confirmation statuses, and payment receipts.
+          </p>
+          <a routerLink="/player/bookings" class="btn btn-outline-success btn-sm mt-2">View Bookings</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <div class="card h-100 shadow-sm border-0 text-center p-3">
+        <div class="card-body d-flex flex-column">
+          <div class="text-info mb-3">
+            <i class="bi bi-people display-6"></i>
+          </div>
+          <h5 class="card-title fw-bold">Teams & Squads</h5>
+          <p class="card-text text-muted small flex-grow-1">
+            Join or organize community teams, manage squad rosters, and coordinate team match bookings.
+          </p>
+          <a routerLink="/teams" class="btn btn-outline-info btn-sm mt-2">Manage Teams</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <div class="card h-100 shadow-sm border-0 text-center p-3">
+        <div class="card-body d-flex flex-column">
+          <div class="text-warning mb-3">
+            <i class="bi bi-mortarboard display-6"></i>
+          </div>
+          <h5 class="card-title fw-bold">Coaching Programs</h5>
+          <p class="card-text text-muted small flex-grow-1">
+            Connect with certified sports coaches and enroll in professional training classes.
+          </p>
+          <a routerLink="/coaches" class="btn btn-outline-warning btn-sm mt-2">Browse Coaches</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="col-md-6 col-lg-4">
+      <div class="card h-100 shadow-sm border-0 text-center p-3">
+        <div class="card-body d-flex flex-column">
+          <div class="text-secondary mb-3">
+            <i class="bi bi-person-badge display-6"></i>
+          </div>
+          <h5 class="card-title fw-bold">Player Profile</h5>
+          <p class="card-text text-muted small flex-grow-1">
+            Manage your personal profile, skill level, contact numbers, and preferred sports.
+          </p>
+          <a routerLink="/player/profile" class="btn btn-outline-secondary btn-sm mt-2">View Profile</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Smart Recommendations Banner -->
+  <div class="row justify-content-center mb-5">
+    <div class="col-lg-10">
+      <div class="card bg-light border-0 shadow-sm p-4 text-center">
+        <h4 class="mb-2 text-dark">Need Smart Recommendations?</h4>
+        <p class="text-muted mb-3">Let our AI find the best turf and slot based on your preferred time, sport, and budget.</p>
+        <div>
+          <a routerLink="/ai/turf-recommendation" class="btn btn-warning me-2">AI Turf Recommendation</a>
+          <a routerLink="/ai/slot-recommendation" class="btn btn-outline-secondary">Slot Recommendation</a>
+        </div>
       </div>
     </div>
   </div>

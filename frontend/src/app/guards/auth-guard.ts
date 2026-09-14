@@ -14,7 +14,9 @@ export class AuthGuard implements CanActivate {
       if (route.data['roles']) {
         const userRoles = this.authService.currentUserValue?.roles || [];
         const requiredRoles: string[] = route.data['roles'];
-        const hasRole = requiredRoles.some(role => userRoles.includes(role));
+        const normalizedUserRoles = userRoles.map(r => r.startsWith('ROLE_') ? r : `ROLE_${r}`);
+        const normalizedRequiredRoles = requiredRoles.map(r => r.startsWith('ROLE_') ? r : `ROLE_${r}`);
+        const hasRole = normalizedRequiredRoles.some(role => normalizedUserRoles.includes(role));
         
         if (!hasRole) {
           this.router.navigate(['/']);

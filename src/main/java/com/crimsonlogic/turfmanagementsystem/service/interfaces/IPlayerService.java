@@ -19,4 +19,5 @@ public interface IPlayerService {
 
     void deactivatePlayer(String playerId);
     List<PlayerResponseDTO> getPlayersByName(String name);
+    PlayerResponseDTO getPlayerByUserId(String userId);
 }

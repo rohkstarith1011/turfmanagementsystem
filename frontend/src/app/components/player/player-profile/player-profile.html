@@ -1,0 +1,99 @@
+<div class="container mt-4">
+  <div class="row justify-content-center">
+    <div class="col-lg-8">
+      
+      <!-- Header -->
+      <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+        <div>
+          <h2 class="fw-bold mb-1">Player Profile</h2>
+          <p class="text-muted mb-0">Manage your player identity, contact details, and sports preferences</p>
+        </div>
+        <a routerLink="/player-home" class="btn btn-outline-secondary btn-sm">
+          &larr; Back to Home
+        </a>
+      </div>
+
+      <!-- Error State -->
+      <div *ngIf="errorMessage" class="alert alert-warning shadow-sm" role="alert">
+        <h5 class="alert-heading fw-bold mb-2">Profile Notice</h5>
+        <p class="mb-0">{{ errorMessage }}</p>
+      </div>
+
+      <!-- Loading State -->
+      <div *ngIf="loading" class="text-center py-5">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Loading player profile...</span>
+        </div>
+        <p class="text-muted mt-2">Retrieving profile information...</p>
+      </div>
+
+      <!-- Populated State -->
+      <div *ngIf="!loading && player" class="card border-0 shadow-sm">
+        <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center py-3">
+          <div class="d-flex align-items-center gap-3">
+            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold" style="width: 48px; height: 48px; font-size: 1.25rem;">
+              {{ player.name ? player.name.charAt(0).toUpperCase() : 'P' }}
+            </div>
+            <div>
+              <h5 class="mb-0 fw-bold">{{ player.name }}</h5>
+              <small class="text-white-50">Player ID: {{ player.playerId }}</small>
+            </div>
+          </div>
+          <span class="badge" [ngClass]="{
+            'bg-success': player.status === 'ACTIVE',
+            'bg-secondary': player.status === 'INACTIVE'
+          }">{{ player.status || 'Status Unavailable' }}</span>
+        </div>
+
+        <div class="card-body p-4">
+          <div class="row g-4">
+            <!-- Contact Details -->
+            <div class="col-md-6">
+              <h6 class="fw-bold text-secondary text-uppercase small mb-3">Contact Information</h6>
+              <div class="mb-3">
+                <label class="form-label text-muted small mb-0">Email Address</label>
+                <p class="fw-semibold mb-0">{{ player.email }}</p>
+              </div>
+              <div class="mb-3">
+                <label class="form-label text-muted small mb-0">Phone Number</label>
+                <p class="fw-semibold mb-0">{{ player.phone }}</p>
+              </div>
+              <div class="mb-3">
+                <label class="form-label text-muted small mb-0">Locality / Zone</label>
+                <p class="fw-semibold mb-0">{{ player.locality || 'Not specified' }}</p>
+              </div>
+            </div>
+
+            <!-- Sports & Skill Details -->
+            <div class="col-md-6">
+              <h6 class="fw-bold text-secondary text-uppercase small mb-3">Player Attributes</h6>
+              <div class="mb-3">
+                <label class="form-label text-muted small mb-0">Skill Level</label>
+                <p class="fw-semibold mb-0">
+                  <span class="badge bg-info text-dark px-2 py-1">{{ player.skillLevel || 'Not specified' }}</span>
+                </p>
+              </div>
+              <div class="mb-3">
+                <label class="form-label text-muted small mb-0">Preferred Sports</label>
+                <p class="fw-semibold mb-0">{{ player.preferredSports || 'None recorded' }}</p>
+              </div>
+              <div class="mb-3">
+                <label class="form-label text-muted small mb-0">Linked User ID</label>
+                <p class="text-muted small mb-0">{{ player.userId }}</p>
+              </div>
+            </div>
+          </div>
+
+          <hr class="my-4">
+
+          <!-- Quick Navigation Actions -->
+          <div class="d-flex justify-content-end gap-2">
+            <a routerLink="/player/search" class="btn btn-outline-primary btn-sm">Find Turfs</a>
+            <a routerLink="/player/bookings" class="btn btn-primary btn-sm">My Bookings</a>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>

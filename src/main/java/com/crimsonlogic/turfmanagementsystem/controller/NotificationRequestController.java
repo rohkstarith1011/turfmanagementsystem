@@ -11,6 +11,7 @@ import com.crimsonlogic.turfmanagementsystem.dto.responsedtos.NotificationReques
 import com.crimsonlogic.turfmanagementsystem.service.interfaces.INotificationRequestService;
 
 import jakarta.validation.Valid;
+import org.springframework.security.access.prepost.PreAuthorize;
 
 @RestController
 @RequestMapping("/api/notification-requests")
@@ -150,6 +151,7 @@ public class NotificationRequestController {
     // ============================================================
 
     @PatchMapping("/{notificationRequestId}/accept-coach")
+    @PreAuthorize("hasAnyRole('COACH', 'ADMIN')")
     public ResponseEntity<NotificationRequestResponseDTO>
             acceptCoachRequest(
                     @PathVariable String notificationRequestId,
@@ -167,6 +169,7 @@ public class NotificationRequestController {
     // ============================================================
 
     @PatchMapping("/{notificationRequestId}/reject-coach")
+    @PreAuthorize("hasAnyRole('COACH', 'ADMIN')")
     public ResponseEntity<NotificationRequestResponseDTO>
             rejectCoachRequest(
                     @PathVariable String notificationRequestId,

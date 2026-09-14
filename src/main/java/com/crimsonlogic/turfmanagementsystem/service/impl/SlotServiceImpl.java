@@ -7,6 +7,10 @@ import java.util.stream.Collectors;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
+import com.crimsonlogic.turfmanagementsystem.security.CustomUserDetails;
 
 import com.crimsonlogic.turfmanagementsystem.dto.requestdtos.SlotRequestDTO;
 import com.crimsonlogic.turfmanagementsystem.dto.responsedtos.SlotResponseDTO;
@@ -14,6 +18,7 @@ import com.crimsonlogic.turfmanagementsystem.entity.Facility;
 import com.crimsonlogic.turfmanagementsystem.entity.PlayingArea;
 import com.crimsonlogic.turfmanagementsystem.entity.Slot;
 import com.crimsonlogic.turfmanagementsystem.entity.SlotBlock;
+import com.crimsonlogic.turfmanagementsystem.entity.enums.BookingStatus;
 import com.crimsonlogic.turfmanagementsystem.repository.PlayingAreaRepository;
 import com.crimsonlogic.turfmanagementsystem.repository.SlotBlockRepository;
 import com.crimsonlogic.turfmanagementsystem.repository.SlotRepository;
@@ -26,15 +31,18 @@ public class SlotServiceImpl implements ISlotService {
     private final SlotRepository slotRepository;
     private final PlayingAreaRepository playingAreaRepository;
     private final SlotBlockRepository slotBlockRepository;
+    private final com.crimsonlogic.turfmanagementsystem.repository.BookingRepository bookingRepository;
 
     public SlotServiceImpl(
             SlotRepository slotRepository,
             PlayingAreaRepository playingAreaRepository,
-            SlotBlockRepository slotBlockRepository) {
+            SlotBlockRepository slotBlockRepository,
+            com.crimsonlogic.turfmanagementsystem.repository.BookingRepository bookingRepository) {
 
         this.slotRepository = slotRepository;
         this.playingAreaRepository = playingAreaRepository;
         this.slotBlockRepository = slotBlockRepository;
+        this.bookingRepository = bookingRepository;
     }
 
     @Override
@@ -42,6 +50,8 @@ public class SlotServiceImpl implements ISlotService {
 
         PlayingArea playingArea = getActivePlayingArea(
                 requestDTO.getPlayingAreaId());
+
+        verifySlotMutationAccess(playingArea);
 
         validateSlotDate(requestDTO.getSlotDate());
         validateTime(requestDTO.getStartTime(), requestDTO.getEndTime());
@@ -85,12 +95,16 @@ public class SlotServiceImpl implements ISlotService {
                 .orElseThrow(() ->
                         new IllegalArgumentException("Slot not found"));
 
+        verifyResourceReadAccess(slot.getPlayingArea().getFacility(), slot.getStatus());
+
         return mapToResponseDTO(slot);
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<SlotResponseDTO> getAllSlots() {
+
+        verifyAdminAccess();
 
         return slotRepository.findAll()
                 .stream()
@@ -103,9 +117,16 @@ public class SlotServiceImpl implements ISlotService {
     public List<SlotResponseDTO> getSlotsByPlayingArea(
             String playingAreaId) {
 
+        PlayingArea playingArea = playingAreaRepository.findById(playingAreaId)
+                .orElseThrow(() -> new IllegalArgumentException("Playing area not found"));
+        verifyResourceReadAccess(playingArea.getFacility(), "ACTIVE");
+
+        boolean hasAccess = isOwnerOrManagerOrAdmin(playingArea.getFacility());
+
         return slotRepository
                 .findByPlayingAreaPlayingAreaId(playingAreaId)
                 .stream()
+                .filter(s -> hasAccess || "ACTIVE".equalsIgnoreCase(s.getStatus()))
                 .map(this::mapToResponseDTO)
                 .collect(Collectors.toList());
     }
@@ -113,6 +134,8 @@ public class SlotServiceImpl implements ISlotService {
     @Override
     @Transactional(readOnly = true)
     public List<SlotResponseDTO> getSlotsByDate(LocalDate slotDate) {
+
+        verifyAdminAccess();
 
         return slotRepository.findBySlotDate(slotDate)
                 .stream()
@@ -126,12 +149,19 @@ public class SlotServiceImpl implements ISlotService {
             String playingAreaId,
             LocalDate slotDate) {
 
+        PlayingArea playingArea = playingAreaRepository.findById(playingAreaId)
+                .orElseThrow(() -> new IllegalArgumentException("Playing area not found"));
+        verifyResourceReadAccess(playingArea.getFacility(), "ACTIVE");
+
+        boolean hasAccess = isOwnerOrManagerOrAdmin(playingArea.getFacility());
+
         return slotRepository
                 .findByPlayingAreaPlayingAreaIdAndSlotDate(
                         playingAreaId,
                         slotDate)
                 .stream()
-                .map(this::mapToResponseDTO)
+                .filter(s -> hasAccess || "ACTIVE".equalsIgnoreCase(s.getStatus()))
+                .map(this::mapToLiveResponseDTO)
                 .collect(Collectors.toList());
     }
 
@@ -140,12 +170,12 @@ public class SlotServiceImpl implements ISlotService {
             String slotId,
             SlotRequestDTO requestDTO) {
 
-        Slot slot = slotRepository.findById(slotId)
+        Slot slot = slotRepository.findByIdForUpdate(slotId)
                 .orElseThrow(() ->
                         new IllegalArgumentException("Slot not found"));
 
         PlayingArea playingArea = playingAreaRepository
-                .findById(requestDTO.getPlayingAreaId())
+                .findByIdForUpdate(requestDTO.getPlayingAreaId())
                 .orElseThrow(() ->
                         new IllegalArgumentException(
                                 "Playing area not found"));
@@ -159,6 +189,8 @@ public class SlotServiceImpl implements ISlotService {
         }
 
         validateActivePlayingArea(playingArea);
+
+        verifySlotMutationAccess(playingArea);
 
         validateSlotDate(requestDTO.getSlotDate());
         validateTime(requestDTO.getStartTime(), requestDTO.getEndTime());
@@ -183,6 +215,21 @@ public class SlotServiceImpl implements ISlotService {
                 requestDTO.getStartTime(),
                 requestDTO.getEndTime());
 
+        if (!slot.getSlotDate().equals(requestDTO.getSlotDate()) ||
+            !slot.getStartTime().equals(requestDTO.getStartTime()) ||
+            !slot.getEndTime().equals(requestDTO.getEndTime())) {
+            
+            boolean hasActiveBooking = bookingRepository.findBySlotSlotId(slotId).stream()
+                .anyMatch(b -> List.of(com.crimsonlogic.turfmanagementsystem.entity.enums.BookingStatus.PENDING,
+                                       com.crimsonlogic.turfmanagementsystem.entity.enums.BookingStatus.CONFIRMED,
+                                       com.crimsonlogic.turfmanagementsystem.entity.enums.BookingStatus.RESCHEDULED,
+                                       com.crimsonlogic.turfmanagementsystem.entity.enums.BookingStatus.COMPLETED).contains(b.getStatus()));
+            
+            if (hasActiveBooking) {
+                throw new IllegalArgumentException("Cannot change date/time of a slot that has an active booking");
+            }
+        }
+
         slot.setSlotDate(requestDTO.getSlotDate());
         slot.setStartTime(requestDTO.getStartTime());
         slot.setEndTime(requestDTO.getEndTime());
@@ -197,13 +244,35 @@ public class SlotServiceImpl implements ISlotService {
     @Override
     public void deactivateSlot(String slotId) {
 
-        Slot slot = slotRepository.findById(slotId)
+        Slot slot = slotRepository.findByIdForUpdate(slotId)
                 .orElseThrow(() ->
                         new IllegalArgumentException("Slot not found"));
+
+        PlayingArea playingArea = playingAreaRepository
+                .findByIdForUpdate(slot.getPlayingArea().getPlayingAreaId())
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Playing area not found"));
+
+        Facility facility = playingArea.getFacility();
+        if (facility == null || !"ACTIVE".equalsIgnoreCase(facility.getStatus()) || Boolean.FALSE.equals(facility.getAvailability())) {
+            throw new IllegalStateException("Cannot deactivate slot for an inactive or unavailable facility");
+        }
+
+        verifySlotMutationAccess(playingArea);
 
         if ("INACTIVE".equalsIgnoreCase(slot.getStatus())) {
             throw new IllegalArgumentException(
                     "Slot is already inactive");
+        }
+
+        boolean hasActiveBooking = bookingRepository.findBySlotSlotId(slotId).stream()
+            .anyMatch(b -> List.of(com.crimsonlogic.turfmanagementsystem.entity.enums.BookingStatus.PENDING,
+                                   com.crimsonlogic.turfmanagementsystem.entity.enums.BookingStatus.CONFIRMED,
+                                   com.crimsonlogic.turfmanagementsystem.entity.enums.BookingStatus.RESCHEDULED,
+                                   com.crimsonlogic.turfmanagementsystem.entity.enums.BookingStatus.COMPLETED).contains(b.getStatus()));
+        
+        if (hasActiveBooking) {
+            throw new IllegalStateException("Cannot deactivate a slot that has an active booking");
         }
 
         slot.setStatus("INACTIVE");
@@ -214,7 +283,7 @@ public class SlotServiceImpl implements ISlotService {
     private PlayingArea getActivePlayingArea(String playingAreaId) {
 
         PlayingArea playingArea = playingAreaRepository
-                .findById(playingAreaId)
+                .findByIdForUpdate(playingAreaId)
                 .orElseThrow(() ->
                         new IllegalArgumentException(
                                 "Playing area not found"));
@@ -241,9 +310,9 @@ public class SlotServiceImpl implements ISlotService {
                     "Facility not found for playing area");
         }
 
-        if (!"ACTIVE".equalsIgnoreCase(facility.getStatus())) {
+        if (!"ACTIVE".equalsIgnoreCase(facility.getStatus()) || Boolean.FALSE.equals(facility.getAvailability())) {
             throw new IllegalArgumentException(
-                    "Facility is inactive");
+                    "Facility is inactive or unavailable");
         }
 
         return facility;
@@ -347,5 +416,134 @@ public class SlotServiceImpl implements ISlotService {
         responseDTO.setStatus(slot.getStatus());
 
         return responseDTO;
+    }
+
+    private SlotResponseDTO mapToLiveResponseDTO(Slot slot) {
+        SlotResponseDTO responseDTO = mapToResponseDTO(slot);
+        if (!"ACTIVE".equalsIgnoreCase(slot.getStatus())) {
+            responseDTO.setStatus("UNAVAILABLE");
+            return responseDTO;
+        }
+
+        // Check if blocked by active SlotBlock
+        List<SlotBlock> blocks = slotBlockRepository
+                .findByPlayingAreaPlayingAreaIdAndBlockDateAndStartTimeLessThanAndEndTimeGreaterThan(
+                        slot.getPlayingArea().getPlayingAreaId(),
+                        slot.getSlotDate(),
+                        slot.getEndTime(),
+                        slot.getStartTime());
+        boolean isBlocked = blocks.stream().anyMatch(b -> "ACTIVE".equalsIgnoreCase(b.getStatus()));
+        if (isBlocked) {
+            responseDTO.setStatus("BLOCKED");
+            return responseDTO;
+        }
+
+        // Check if booked by active Booking
+        boolean isBooked = bookingRepository.existsBySlotSlotIdAndStatusIn(
+                slot.getSlotId(),
+                List.of(BookingStatus.PENDING, BookingStatus.CONFIRMED, BookingStatus.RESCHEDULED, BookingStatus.COMPLETED));
+        if (isBooked) {
+            responseDTO.setStatus("BOOKED");
+            return responseDTO;
+        }
+
+        responseDTO.setStatus("AVAILABLE");
+        return responseDTO;
+    }
+
+    private CustomUserDetails getAuthenticatedUserDetails() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !(auth.getPrincipal() instanceof CustomUserDetails)) {
+            throw new AccessDeniedException("Unable to verify user identity.");
+        }
+        return (CustomUserDetails) auth.getPrincipal();
+    }
+
+    private void verifySlotMutationAccess(PlayingArea playingArea) {
+        CustomUserDetails userDetails = getAuthenticatedUserDetails();
+        boolean isAdmin = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        if (isAdmin) {
+            return;
+        }
+
+        String currentUserId = userDetails.getUser().getUserId();
+        Facility facility = playingArea.getFacility();
+        
+        boolean isOwner = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_OWNER"));
+        if (isOwner && facility.getOwner() != null && facility.getOwner().getUser().getUserId().equals(currentUserId)) {
+            return;
+        }
+
+        boolean isManager = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_MANAGER"));
+        if (isManager && facility.getManager() != null && facility.getManager().getUser().getUserId().equals(currentUserId)) {
+            return;
+        }
+
+        throw new AccessDeniedException("Only the facility owner or manager can mutate slots.");
+    }
+
+    private boolean isOwnerOrManagerOrAdmin(Facility facility) {
+        CustomUserDetails userDetails = null;
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.getPrincipal() instanceof CustomUserDetails) {
+            userDetails = (CustomUserDetails) auth.getPrincipal();
+        }
+        if (userDetails == null) {
+            return false;
+        }
+        
+        boolean isAdmin = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        if (isAdmin) return true;
+
+        String currentUserId = userDetails.getUser().getUserId();
+        boolean isOwner = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_OWNER"));
+        if (isOwner && facility.getOwner() != null && facility.getOwner().getUser().getUserId().equals(currentUserId)) {
+            return true;
+        }
+
+        boolean isManager = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_MANAGER"));
+        if (isManager && facility.getManager() != null && facility.getManager().getUser().getUserId().equals(currentUserId)) {
+            return true;
+        }
+        return false;
+    }
+
+    private void verifyResourceReadAccess(Facility facility, String resourceStatus) {
+        if (isOwnerOrManagerOrAdmin(facility)) {
+            return;
+        }
+
+        CustomUserDetails userDetails = null;
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth != null && auth.getPrincipal() instanceof CustomUserDetails) {
+            userDetails = (CustomUserDetails) auth.getPrincipal();
+        }
+
+        boolean isPlayerOrPublic = userDetails == null || userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_PLAYER"));
+        
+        if (isPlayerOrPublic) {
+            if (!"ACTIVE".equalsIgnoreCase(facility.getStatus()) || !"ACTIVE".equalsIgnoreCase(resourceStatus)) {
+                throw new AccessDeniedException("You do not have permission to access inactive resources for this facility.");
+            }
+            return; 
+        }
+
+        throw new AccessDeniedException("You do not have permission to access resources for this facility.");
+    }
+
+    private void verifyAdminAccess() {
+        CustomUserDetails userDetails = getAuthenticatedUserDetails();
+        boolean isAdmin = userDetails.getAuthorities().stream()
+                .anyMatch(a -> a.getAuthority().equals("ROLE_ADMIN"));
+        if (!isAdmin) {
+            throw new AccessDeniedException("Only administrators can access this globally.");
+        }
     }
 }

@@ -66,6 +66,16 @@ public class NotificationRequest {
     @Column(name = "created_at", nullable = false)
     private LocalDateTime createdAt;
 
+    /*
+     * Concurrency-safe uniqueness token for pending invitations.
+     * When status is PENDING for PLAYER_INVITATION: format is "INV:teamId:userId".
+     * Cleared to null upon acceptance, rejection, or terminal state.
+     * In SQL/MySQL, NULL values are exempt from unique constraints, ensuring that
+     * historical accepted/rejected invitations do not block future invitations.
+     */
+    @Column(name = "pending_invitation_token", unique = true)
+    private String pendingInvitationToken;
+
     public NotificationRequest() {
     }
 
@@ -161,6 +171,14 @@ public class NotificationRequest {
 
     public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
+    }
+
+    public String getPendingInvitationToken() {
+        return pendingInvitationToken;
+    }
+
+    public void setPendingInvitationToken(String pendingInvitationToken) {
+        this.pendingInvitationToken = pendingInvitationToken;
     }
 
     @PrePersist
