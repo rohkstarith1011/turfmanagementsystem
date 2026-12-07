@@ -75,6 +75,9 @@ public class Booking {
  
     @Column(nullable = false)
     private LocalDateTime updatedAt;
+
+    @Column(name = "hold_expires_at")
+    private LocalDateTime holdExpiresAt;
  
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "coach_id")
@@ -251,6 +254,14 @@ public class Booking {
  
     public void setUpdatedAt(LocalDateTime updatedAt) {
         this.updatedAt = updatedAt;
+    }
+
+    public LocalDateTime getHoldExpiresAt() {
+        return holdExpiresAt;
+    }
+
+    public void setHoldExpiresAt(LocalDateTime holdExpiresAt) {
+        this.holdExpiresAt = holdExpiresAt;
     }
     
     

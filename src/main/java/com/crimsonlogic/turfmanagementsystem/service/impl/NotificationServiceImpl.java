@@ -211,6 +211,58 @@ public class NotificationServiceImpl
     }
 
     // ============================================================
+    // UNREAD COUNT
+    // ============================================================
+
+    @Override
+    @Transactional(readOnly = true)
+    public long getUnreadNotificationCount(
+            String userId) {
+
+        if (!userRepository.existsById(userId)) {
+            throw new IllegalArgumentException(
+                    "User not found");
+        }
+
+        verifyNotificationAccess(userId);
+
+        return notificationRepository
+                .countByUserUserIdAndIsReadFalse(userId);
+    }
+
+    // ============================================================
+    // MARK ALL AS READ
+    // ============================================================
+
+    @Override
+    @Transactional
+    public int markAllNotificationsAsRead(
+            String userId) {
+
+        if (!userRepository.existsById(userId)) {
+            throw new IllegalArgumentException(
+                    "User not found");
+        }
+
+        verifyNotificationAccess(userId);
+
+        List<Notification> unreadNotifications =
+                notificationRepository
+                        .findByUserUserIdAndIsReadFalse(userId);
+
+        if (unreadNotifications.isEmpty()) {
+            return 0;
+        }
+
+        unreadNotifications.forEach(
+                notification -> notification.setIsRead(true));
+
+        notificationRepository.saveAll(unreadNotifications);
+
+        return unreadNotifications.size();
+    }
+
+    // ============================================================
     // MAPPER
     // ============================================================
 

@@ -1,0 +1,193 @@
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+      <h2>Audit Logs</h2>
+      <p class="text-muted mb-0">Read-only trail of critical system actions</p>
+    </div>
+    <div class="d-flex gap-2">
+      <button type="button" class="btn btn-outline-success btn-sm" (click)="exportCsv()" [disabled]="logs.length === 0">
+        <i class="bi bi-filetype-csv"></i> Export page CSV
+      </button>
+      <a routerLink="/admin-dashboard" class="btn btn-outline-secondary btn-sm">
+        <i class="bi bi-arrow-left"></i> Back to Dashboard
+      </a>
+    </div>
+  </div>
+
+  <div class="card shadow-sm mb-3">
+    <div class="card-body">
+      <div class="row g-3 align-items-end">
+        <div class="col-md-3">
+          <label class="form-label small text-muted mb-1" for="entityTypeFilter">Entity type</label>
+          <select id="entityTypeFilter" class="form-select form-select-sm" [(ngModel)]="entityTypeFilter">
+            <option value="">All entities</option>
+            <option *ngFor="let entityType of entityTypes" [value]="entityType">{{ entityType }}</option>
+          </select>
+        </div>
+        <div class="col-md-3">
+          <label class="form-label small text-muted mb-1" for="actionFilter">Action</label>
+          <select id="actionFilter" class="form-select form-select-sm" [(ngModel)]="actionFilter">
+            <option value="">All actions</option>
+            <option *ngFor="let action of actions" [value]="action">{{ action }}</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label small text-muted mb-1" for="searchFilter">Search</label>
+          <input
+            id="searchFilter"
+            type="text"
+            class="form-control form-control-sm"
+            placeholder="Entity ID, user, old/new value..."
+            [(ngModel)]="searchFilter"
+            (keyup.enter)="applyFilters()"
+          />
+        </div>
+        <div class="col-md-2 d-flex gap-2">
+          <button type="button" class="btn btn-primary btn-sm flex-grow-1" (click)="applyFilters()">
+            <i class="bi bi-funnel"></i> Filter
+          </button>
+          <button type="button" class="btn btn-outline-secondary btn-sm" (click)="clearFilters()" title="Clear filters">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm">
+    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center">
+      <h5 class="mb-0">Activity Trail</h5>
+      <span class="badge bg-info text-dark" *ngIf="!loading">{{ totalElements }} entries</span>
+    </div>
+    <div class="card-body p-0">
+      <div *ngIf="loading" class="text-center py-5">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Loading audit logs...</span>
+        </div>
+      </div>
+
+      <div *ngIf="!loading && errorMessage" class="alert alert-warning m-3 d-flex justify-content-between align-items-center">
+        <span>{{ errorMessage }}</span>
+        <button class="btn btn-sm btn-outline-dark" (click)="loadAuditLogs()">Retry</button>
+      </div>
+
+      <div *ngIf="!loading && !errorMessage && logs.length === 0" class="text-center py-5">
+        <i class="bi bi-journal-x display-5 text-muted d-block mb-2"></i>
+        <p class="text-muted mb-0">No audit log entries match the current filters.</p>
+      </div>
+
+      <div class="table-responsive" *ngIf="!loading && !errorMessage && logs.length > 0">
+        <table class="table table-hover align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Timestamp</th>
+              <th>Entity</th>
+              <th>Action</th>
+              <th>Performed by</th>
+              <th>Change</th>
+              <th class="text-end">Details</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let log of logs; trackBy: trackByAuditLogId">
+              <td class="small text-nowrap">{{ log.timestamp | date: 'medium' }}</td>
+              <td>
+                <div class="fw-semibold">{{ log.entityType }}</div>
+                <div class="small text-muted font-monospace">{{ log.entityId }}</div>
+              </td>
+              <td>
+                <span class="badge" [ngClass]="getActionBadgeClass(log.action)">{{ log.action }}</span>
+              </td>
+              <td>
+                <div class="small">{{ log.performedByName || 'System' }}</div>
+                <div class="small text-muted font-monospace" *ngIf="log.performedByUserId">
+                  {{ log.performedByUserId }}
+                </div>
+              </td>
+              <td class="small change-cell">
+                <div class="text-truncate" [title]="log.oldValue || ''">
+                  <span class="text-muted">Old:</span> {{ truncate(log.oldValue, 40) }}
+                </div>
+                <div class="text-truncate" [title]="log.newValue || ''">
+                  <span class="text-muted">New:</span> {{ truncate(log.newValue, 40) }}
+                </div>
+              </td>
+              <td class="text-end">
+                <button type="button" class="btn btn-sm btn-outline-primary" (click)="openDetail(log)">
+                  <i class="bi bi-search"></i> View
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card-footer d-flex justify-content-between align-items-center flex-wrap gap-2" *ngIf="!loading && totalPages > 0">
+      <span class="small text-muted">
+        Page {{ page + 1 }} of {{ totalPages }} · {{ totalElements }} total entries
+      </span>
+      <div class="btn-group btn-group-sm">
+        <button type="button" class="btn btn-outline-secondary" (click)="goToPage(page - 1)" [disabled]="page === 0">
+          <i class="bi bi-chevron-left"></i> Previous
+        </button>
+        <button
+          type="button"
+          class="btn btn-outline-secondary"
+          (click)="goToPage(page + 1)"
+          [disabled]="page >= totalPages - 1"
+        >
+          Next <i class="bi bi-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Audit log detail modal -->
+<div class="modal d-block" tabindex="-1" *ngIf="showDetailModal && selectedLog" (click)="closeDetail()">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable" (click)="$event.stopPropagation()">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">Audit Entry {{ selectedLog.auditLogId }}</h5>
+        <button type="button" class="btn-close" aria-label="Close" (click)="closeDetail()"></button>
+      </div>
+      <div class="modal-body">
+        <dl class="row mb-0">
+          <dt class="col-sm-3">Timestamp</dt>
+          <dd class="col-sm-9">{{ selectedLog.timestamp | date: 'medium' }}</dd>
+
+          <dt class="col-sm-3">Entity</dt>
+          <dd class="col-sm-9">{{ selectedLog.entityType }} / <span class="font-monospace">{{ selectedLog.entityId }}</span></dd>
+
+          <dt class="col-sm-3">Action</dt>
+          <dd class="col-sm-9">
+            <span class="badge" [ngClass]="getActionBadgeClass(selectedLog.action)">{{ selectedLog.action }}</span>
+          </dd>
+
+          <dt class="col-sm-3">Performed by</dt>
+          <dd class="col-sm-9">
+            {{ selectedLog.performedByName || 'System' }}
+            <span class="text-muted font-monospace" *ngIf="selectedLog.performedByUserId">
+              ({{ selectedLog.performedByUserId }})
+            </span>
+          </dd>
+
+          <dt class="col-sm-3">Old value</dt>
+          <dd class="col-sm-9">
+            <pre class="audit-value mb-0">{{ selectedLog.oldValue || '—' }}</pre>
+          </dd>
+
+          <dt class="col-sm-3">New value</dt>
+          <dd class="col-sm-9">
+            <pre class="audit-value mb-0">{{ selectedLog.newValue || '—' }}</pre>
+          </dd>
+        </dl>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" (click)="closeDetail()">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop show" *ngIf="showDetailModal"></div>

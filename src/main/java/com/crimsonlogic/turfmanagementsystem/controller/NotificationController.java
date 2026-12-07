@@ -83,6 +83,32 @@ public class NotificationController {
     }
 
     // ============================================================
+    // GET UNREAD COUNT BY USER
+    // ============================================================
+
+    @GetMapping("/user/{userId}/unread/count")
+    public ResponseEntity<Long> getUnreadNotificationCount(
+            @PathVariable String userId) {
+
+        return ResponseEntity.ok(
+                notificationService
+                        .getUnreadNotificationCount(userId));
+    }
+
+    // ============================================================
+    // MARK ALL AS READ FOR USER
+    // ============================================================
+
+    @PatchMapping("/user/{userId}/read-all")
+    public ResponseEntity<Integer> markAllNotificationsAsRead(
+            @PathVariable String userId) {
+
+        return ResponseEntity.ok(
+                notificationService
+                        .markAllNotificationsAsRead(userId));
+    }
+
+    // ============================================================
     // GET NOTIFICATION BY ID
     // ============================================================
 

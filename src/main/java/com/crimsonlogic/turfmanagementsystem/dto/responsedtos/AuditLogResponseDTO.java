@@ -1,7 +1,5 @@
 package com.crimsonlogic.turfmanagementsystem.dto.responsedtos;
 
-
-
 import java.time.LocalDateTime;
 
 public class AuditLogResponseDTO {
@@ -12,7 +10,8 @@ public class AuditLogResponseDTO {
     private String entityId;
     private String oldValue;
     private String newValue;
-    private String performedBy;
+    private String performedByUserId;
+    private String performedByName;
     private LocalDateTime timestamp;
 
     public AuditLogResponseDTO() {
@@ -66,12 +65,20 @@ public class AuditLogResponseDTO {
         this.newValue = newValue;
     }
 
-    public String getPerformedBy() {
-        return performedBy;
+    public String getPerformedByUserId() {
+        return performedByUserId;
     }
 
-    public void setPerformedBy(String performedBy) {
-        this.performedBy = performedBy;
+    public void setPerformedByUserId(String performedByUserId) {
+        this.performedByUserId = performedByUserId;
+    }
+
+    public String getPerformedByName() {
+        return performedByName;
+    }
+
+    public void setPerformedByName(String performedByName) {
+        this.performedByName = performedByName;
     }
 
     public LocalDateTime getTimestamp() {

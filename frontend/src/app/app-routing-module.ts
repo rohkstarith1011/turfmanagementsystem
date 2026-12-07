@@ -29,6 +29,8 @@ import { UserList } from './components/admin/user-list/user-list';
 import { AdminFacilityList } from './components/admin/admin-facility-list/admin-facility-list';
 import { AdminMasterData } from './components/admin/admin-master-data/admin-master-data';
 import { AdminPayments } from './components/admin/admin-payments/admin-payments';
+import { AuditLogList } from './components/admin/audit-log-list/audit-log-list';
+import { NotificationCenter } from './components/notifications/notification-center/notification-center';
 import { PlayerProfile } from './components/player/player-profile/player-profile';
 import { Profile } from './components/profile/profile';
 
@@ -135,6 +137,11 @@ const routes: Routes = [
     component: Profile,
     canActivate: [AuthGuard]
   },
+  {
+    path: 'notifications',
+    component: NotificationCenter,
+    canActivate: [AuthGuard]
+  },
 
   // AI Routes
   { 
@@ -178,6 +185,7 @@ const routes: Routes = [
   { path: 'admin/facilities', component: AdminFacilityList, canActivate: [AuthGuard], data: { roles: ['ROLE_ADMIN'] } },
   { path: 'admin/master-data', component: AdminMasterData, canActivate: [AuthGuard], data: { roles: ['ROLE_ADMIN'] } },
   { path: 'admin/payments', component: AdminPayments, canActivate: [AuthGuard], data: { roles: ['ROLE_ADMIN'] } },
+  { path: 'admin/audit-logs', component: AuditLogList, canActivate: [AuthGuard], data: { roles: ['ROLE_ADMIN'] } },
 
   // Role landing route
   { path: '', component: RoleLanding, pathMatch: 'full' },

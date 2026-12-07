@@ -1,0 +1,117 @@
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+    <div>
+      <h2>Notifications</h2>
+      <p class="text-muted mb-0">Booking updates, payment alerts, and system messages</p>
+    </div>
+    <div class="d-flex gap-2">
+      <button
+        type="button"
+        class="btn btn-outline-secondary btn-sm"
+        (click)="loadNotifications()"
+        [disabled]="loading"
+      >
+        <i class="bi bi-arrow-clockwise"></i> Refresh
+      </button>
+      <button
+        type="button"
+        class="btn btn-primary btn-sm"
+        (click)="markAllRead()"
+        [disabled]="unreadCount === 0"
+      >
+        <i class="bi bi-check2-all"></i> Mark all read
+      </button>
+    </div>
+  </div>
+
+  <div class="alert alert-info d-flex justify-content-between align-items-center" *ngIf="actionMessage">
+    <span>{{ actionMessage }}</span>
+    <button type="button" class="btn-close" (click)="actionMessage = ''" aria-label="Close"></button>
+  </div>
+
+  <div class="card shadow-sm">
+    <div class="card-header bg-dark text-white d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <div class="btn-group btn-group-sm" role="group" aria-label="Notification filter">
+        <button
+          type="button"
+          class="btn"
+          [ngClass]="filter === 'ALL' ? 'btn-light' : 'btn-outline-light'"
+          (click)="setFilter('ALL')"
+        >
+          All ({{ notifications.length }})
+        </button>
+        <button
+          type="button"
+          class="btn"
+          [ngClass]="filter === 'UNREAD' ? 'btn-light' : 'btn-outline-light'"
+          (click)="setFilter('UNREAD')"
+        >
+          Unread ({{ unreadCount }})
+        </button>
+      </div>
+      <span class="badge bg-info text-dark" *ngIf="!loading">{{ unreadCount }} unread</span>
+    </div>
+
+    <div class="card-body p-0">
+      <div *ngIf="loading" class="text-center py-5">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Loading notifications...</span>
+        </div>
+      </div>
+
+      <div *ngIf="!loading && errorMessage" class="alert alert-warning m-3 d-flex justify-content-between align-items-center">
+        <span>{{ errorMessage }}</span>
+        <button class="btn btn-sm btn-outline-dark" (click)="loadNotifications()">Retry</button>
+      </div>
+
+      <div *ngIf="!loading && !errorMessage && filteredNotifications.length === 0" class="text-center py-5">
+        <i class="bi bi-bell-slash display-5 text-muted d-block mb-2"></i>
+        <p class="text-muted mb-0">
+          {{ filter === 'UNREAD' ? 'You have no unread notifications.' : 'You have no notifications yet.' }}
+        </p>
+      </div>
+
+      <ul class="list-group list-group-flush" *ngIf="!loading && !errorMessage && filteredNotifications.length > 0">
+        <li
+          class="list-group-item notification-row"
+          *ngFor="let notification of filteredNotifications"
+          [class.notification-unread]="!notification.isRead"
+        >
+          <div class="d-flex gap-3 align-items-start">
+            <i class="bi fs-4" [ngClass]="getIconClass(notification.type)"></i>
+            <div class="flex-grow-1">
+              <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+                <div>
+                  <div class="fw-semibold">{{ notification.title }}</div>
+                  <div class="small text-muted">
+                    <span class="badge bg-light text-dark border me-1">{{ getTypeLabel(notification.type) }}</span>
+                    {{ notification.createdAt | date: 'medium' }}
+                  </div>
+                </div>
+                <div class="d-flex gap-2">
+                  <button
+                    *ngIf="!notification.isRead"
+                    type="button"
+                    class="btn btn-sm btn-outline-primary"
+                    (click)="markRead(notification)"
+                  >
+                    <i class="bi bi-check2"></i> Mark read
+                  </button>
+                  <button
+                    *ngIf="notification.isRead"
+                    type="button"
+                    class="btn btn-sm btn-outline-secondary"
+                    (click)="markUnread(notification)"
+                  >
+                    <i class="bi bi-envelope"></i> Mark unread
+                  </button>
+                </div>
+              </div>
+              <p class="mb-0 mt-2">{{ notification.message }}</p>
+            </div>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </div>
+</div>

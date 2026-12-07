@@ -438,10 +438,23 @@ public class SlotServiceImpl implements ISlotService {
             return responseDTO;
         }
 
-        // Check if booked by active Booking
-        boolean isBooked = bookingRepository.existsBySlotSlotIdAndStatusIn(
-                slot.getSlotId(),
-                List.of(BookingStatus.PENDING, BookingStatus.CONFIRMED, BookingStatus.RESCHEDULED, BookingStatus.COMPLETED));
+        // Check if booked by active Booking.
+        // PENDING bookings only block the slot while their 1-minute payment hold is still active.
+        // Expired unpaid PENDING holds are treated as released (lazy-expired elsewhere).
+        java.time.LocalDateTime now = java.time.LocalDateTime.now();
+        List<com.crimsonlogic.turfmanagementsystem.entity.Booking> slotBookings =
+                bookingRepository.findBySlotSlotId(slot.getSlotId());
+        boolean isBooked = slotBookings.stream().anyMatch(b -> {
+            BookingStatus st = b.getStatus();
+            if (st == BookingStatus.CONFIRMED || st == BookingStatus.RESCHEDULED || st == BookingStatus.COMPLETED) {
+                return true;
+            }
+            if (st == BookingStatus.PENDING) {
+                // Legacy pending bookings without a hold expiry are treated as active.
+                return b.getHoldExpiresAt() == null || b.getHoldExpiresAt().isAfter(now);
+            }
+            return false;
+        });
         if (isBooked) {
             responseDTO.setStatus("BOOKED");
             return responseDTO;

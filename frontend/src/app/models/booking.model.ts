@@ -67,6 +67,7 @@ export interface BookingResponseDTO {
   status: BookingStatus | string;
   createdAt: string;
   updatedAt: string;
+  holdExpiresAt?: string;
   needCoach?: boolean;
   coachId?: string;
   facilityId?: string;

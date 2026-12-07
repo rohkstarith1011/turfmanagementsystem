@@ -34,6 +34,8 @@ import { UserList } from './components/admin/user-list/user-list';
 import { AdminFacilityList } from './components/admin/admin-facility-list/admin-facility-list';
 import { AdminMasterData } from './components/admin/admin-master-data/admin-master-data';
 import { AdminPayments } from './components/admin/admin-payments/admin-payments';
+import { AuditLogList } from './components/admin/audit-log-list/audit-log-list';
+import { NotificationCenter } from './components/notifications/notification-center/notification-center';
 import { RoleLanding } from './components/dashboards/role-landing/role-landing';
 import { ManagerDashboard } from './components/dashboards/manager-dashboard/manager-dashboard';
 import { CoachDashboard } from './components/dashboards/coach-dashboard/coach-dashboard';
@@ -75,7 +77,9 @@ import { Profile } from './components/profile/profile';
     UserList,
     AdminFacilityList,
     AdminMasterData,
-    AdminPayments
+    AdminPayments,
+    AuditLogList,
+    NotificationCenter
   ],
   imports: [
     BrowserModule,

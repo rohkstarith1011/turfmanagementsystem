@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
@@ -43,7 +43,7 @@ export interface QuickDateOption {
   styleUrls: ['./facility-view.css'],
   standalone: false
 })
-export class FacilityView implements OnInit {
+export class FacilityView implements OnInit, OnDestroy {
   facilityId: string = '';
   facility: FacilityResponseDTO | null = null;
   facilityImages: FacilityImageResponseDTO[] = [];
@@ -95,6 +95,10 @@ export class FacilityView implements OnInit {
   showCheckoutModal: boolean = false;
   bookingForCheckout: BookingResponseDTO | null = null;
   latestPayment: PaymentResponseDTO | null = null;
+
+  // 1-minute hold countdown for newly created PENDING booking
+  bookingHoldRemainingSeconds: number = 0;
+  private holdCountdownTimer: any = null;
 
   // Page States
   loading: boolean = true;
@@ -538,11 +542,20 @@ export class FacilityView implements OnInit {
     const basePrice = this.facility?.basePrice || 0;
     this.calculatedPrice = Math.round(basePrice * this.durationHours * 100) / 100;
 
+    // If the user just created a pending hold for this exact selection, don't flag it as a conflict.
+    const hasActiveOwnHold = this.bookingConfirmation?.status === 'PENDING'
+      && this.bookingHoldRemainingSeconds > 0
+      && this.bookingConfirmation.bookingDate === this.selectedDate
+      && this.bookingConfirmation.startTime?.substring(0, 5) === this.selectedStartTime
+      && this.bookingConfirmation.endTime?.substring(0, 5) === this.selectedEndTime
+      && (!this.bookingConfirmation.playingAreaId || !this.selectedPlayingArea?.playingAreaId
+        || this.bookingConfirmation.playingAreaId === this.selectedPlayingArea.playingAreaId);
+
     // Check interval overlap against occupied intervals (bookings or slot blocks)
     const selectedStartSec = this.toSeconds(this.selectedStartTime);
     const selectedEndSec = this.toSeconds(this.selectedEndTime);
 
-    const conflict = this.occupiedIntervals.find(occ => {
+    const conflict = hasActiveOwnHold ? undefined : this.occupiedIntervals.find(occ => {
       const occStart = this.toSeconds(occ.startTime);
       const occEnd = this.toSeconds(occ.endTime);
       return occStart < selectedEndSec && occEnd > selectedStartSec;
@@ -671,6 +684,9 @@ export class FacilityView implements OnInit {
         this.bookingError = '';
         this.selectedSlot = null;
 
+        // Start 1-minute hold countdown (server provides holdExpiresAt)
+        this.startHoldCountdown(response.holdExpiresAt);
+
         // Refresh live slot availability so newly booked interval is reflected immediately
         this.loadSlots();
       },
@@ -687,6 +703,7 @@ export class FacilityView implements OnInit {
   }
 
   resetBookingForm(): void {
+    this.clearHoldCountdown();
     this.bookingConfirmation = null;
     this.selectedSlot = null;
     this.bookingError = '';
@@ -696,12 +713,66 @@ export class FacilityView implements OnInit {
     this.loadSlots();
   }
 
+  private clearHoldCountdown(): void {
+    if (this.holdCountdownTimer) {
+      clearInterval(this.holdCountdownTimer);
+      this.holdCountdownTimer = null;
+    }
+    this.bookingHoldRemainingSeconds = 0;
+  }
+
+  private startHoldCountdown(holdExpiresAt?: string): void {
+    this.clearHoldCountdown();
+    if (!holdExpiresAt) {
+      return;
+    }
+    const expiresMs = new Date(holdExpiresAt).getTime();
+    if (Number.isNaN(expiresMs)) {
+      return;
+    }
+
+    const tick = () => {
+      const diffMs = expiresMs - Date.now();
+      this.bookingHoldRemainingSeconds = Math.max(0, Math.ceil(diffMs / 1000));
+      if (diffMs <= 0) {
+        if (this.holdCountdownTimer) {
+          clearInterval(this.holdCountdownTimer);
+          this.holdCountdownTimer = null;
+        }
+        // Hold expired: refresh slots and inform user so they can rebook.
+        if (this.bookingConfirmation?.status === 'PENDING') {
+          this.bookingError = 'Payment hold expired (1 minute). The slot has been released. Please book again.';
+          this.loadSlots();
+        }
+      }
+    };
+
+    tick();
+    this.holdCountdownTimer = setInterval(tick, 1000);
+  }
+
+  ngOnDestroy(): void {
+    this.clearHoldCountdown();
+  }
+
   // Phase 6 6C Checkout Modal handlers
   openCheckout(): void {
-    if (this.bookingConfirmation) {
-      this.bookingForCheckout = this.bookingConfirmation;
-      this.showCheckoutModal = true;
+    if (!this.bookingConfirmation) {
+      return;
     }
+    if (this.bookingConfirmation.status !== 'PENDING') {
+      this.bookingError = 'This booking is no longer pending payment.';
+      return;
+    }
+    if (this.bookingHoldRemainingSeconds <= 0) {
+      this.bookingError = 'Payment hold expired (1 minute). The slot has been released. Please book again.';
+      this.bookingConfirmation = null;
+      this.showCheckoutModal = false;
+      this.loadSlots();
+      return;
+    }
+    this.bookingForCheckout = this.bookingConfirmation;
+    this.showCheckoutModal = true;
   }
 
   onPaymentCompleted(payment: PaymentResponseDTO): void {

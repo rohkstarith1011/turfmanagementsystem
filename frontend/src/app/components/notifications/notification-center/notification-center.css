@@ -1,0 +1,16 @@
+.notification-row {
+  transition: background-color 0.15s ease-in-out;
+}
+
+.notification-row:hover {
+  background-color: rgba(13, 110, 253, 0.04);
+}
+
+.notification-unread {
+  background-color: rgba(13, 110, 253, 0.06);
+  border-left: 4px solid #0d6efd;
+}
+
+.notification-row p {
+  white-space: pre-line;
+}

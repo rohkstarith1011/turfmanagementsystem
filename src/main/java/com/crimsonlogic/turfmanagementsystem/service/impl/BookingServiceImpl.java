@@ -18,6 +18,7 @@ import com.crimsonlogic.turfmanagementsystem.entity.PlayingArea;
 import com.crimsonlogic.turfmanagementsystem.entity.TurfSport;
 import com.crimsonlogic.turfmanagementsystem.entity.SlotBlock;
 import com.crimsonlogic.turfmanagementsystem.repository.SlotBlockRepository;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -47,6 +48,9 @@ public class BookingServiceImpl implements IBookingService {
     private final com.crimsonlogic.turfmanagementsystem.repository.AuditLogRepository auditLogRepository;
     private final com.crimsonlogic.turfmanagementsystem.repository.PlayingAreaRepository playingAreaRepository;
     private final com.crimsonlogic.turfmanagementsystem.repository.BookingPlayerRepository bookingPlayerRepository;
+
+    @Value("${booking.hold.minutes:1}")
+    private long bookingHoldMinutes;
 
 	public BookingServiceImpl(
 	        BookingRepository bookingRepository,
@@ -174,6 +178,9 @@ public class BookingServiceImpl implements IBookingService {
         }
 
         // Validate Booking interval overlap
+        // Expire stale PENDING holds for this time window before checking conflicts (1-minute hold rule)
+        expireStalePendingHolds(playingArea.getPlayingAreaId(), bookingDate, startTime, endTime);
+
         List<BookingStatus> activeStatuses = List.of(
                 BookingStatus.PENDING,
                 BookingStatus.CONFIRMED,
@@ -187,13 +194,51 @@ public class BookingServiceImpl implements IBookingService {
                 endTime,
                 activeStatuses);
 
-        if (!conflictingBookings.isEmpty()) {
+        // Only non-expired PENDING bookings (or non-pending active statuses) block the slot.
+        // Legacy PENDING bookings with no holdExpiresAt are treated as active for backward compatibility.
+        // If the only blocking conflict is the same player's own active PENDING hold for the same window,
+        // return it idempotently (prevents false "conflict" on duplicate/immediate re-submit).
+        LocalDateTime nowForConflict = LocalDateTime.now();
+        final LocalDate requestedDate = bookingDate;
+        final LocalTime requestedStart = startTime;
+        final LocalTime requestedEnd = endTime;
+        final String requestedPlayingAreaId = playingArea.getPlayingAreaId();
+
+        java.util.List<Booking> activeConflicts = conflictingBookings.stream().filter(b -> {
+            if (b.getStatus() != BookingStatus.PENDING) {
+                return true;
+            }
+            return b.getHoldExpiresAt() == null || b.getHoldExpiresAt().isAfter(nowForConflict);
+        }).collect(java.util.stream.Collectors.toList());
+
+        if (!activeConflicts.isEmpty()) {
+            boolean allOwnActivePendingHoldForSameWindow = activeConflicts.stream().allMatch(b ->
+                    b.getStatus() == BookingStatus.PENDING
+                            && b.getPlayer() != null
+                            && player.getPlayerId().equals(b.getPlayer().getPlayerId())
+                            && b.getHoldExpiresAt() != null
+                            && b.getHoldExpiresAt().isAfter(nowForConflict)
+                            && requestedDate.equals(b.getBookingDate())
+                            && requestedStart.equals(b.getStartTime())
+                            && requestedEnd.equals(b.getEndTime())
+                            && b.getSlot() != null
+                            && b.getSlot().getPlayingArea() != null
+                            && requestedPlayingAreaId.equals(b.getSlot().getPlayingArea().getPlayingAreaId()));
+
+            if (allOwnActivePendingHoldForSameWindow) {
+                return mapToResponseDTO(activeConflicts.get(0));
+            }
+
             throw new IllegalArgumentException("Selected time range conflicts with an existing booking");
         }
 
         if (slot != null) {
-            boolean slotAlreadyBooked = bookingRepository.existsBySlotSlotIdAndStatusIn(slot.getSlotId(), activeStatuses)
-                    || !bookingRepository.findBySlotSlotIdAndStatusInForUpdate(slot.getSlotId(), activeStatuses).isEmpty();
+            LocalDateTime nowSlotCheck = LocalDateTime.now();
+            List<Booking> slotBookings = bookingRepository.findBySlotSlotIdAndStatusInForUpdate(slot.getSlotId(), activeStatuses);
+            boolean slotAlreadyBooked = slotBookings.stream().anyMatch(b -> {
+                if (b.getStatus() != BookingStatus.PENDING) return true;
+                return b.getHoldExpiresAt() == null || b.getHoldExpiresAt().isAfter(nowSlotCheck);
+            });
             if (slotAlreadyBooked) {
                 throw new IllegalArgumentException("Slot is already booked");
             }
@@ -248,13 +293,26 @@ public class BookingServiceImpl implements IBookingService {
 
         booking.setCreatedAt(now);
         booking.setUpdatedAt(now);
+        // Hold the slot for the configured payment window; auto-releases if unpaid.
+        booking.setHoldExpiresAt(now.plusMinutes(bookingHoldMinutes));
 
-        return mapToResponseDTO(
-                bookingRepository.save(booking));
+        Booking savedBooking = bookingRepository.save(booking);
+
+        com.crimsonlogic.turfmanagementsystem.dto.requestdtos.NotificationRequestDTO notification =
+                new com.crimsonlogic.turfmanagementsystem.dto.requestdtos.NotificationRequestDTO();
+        notification.setUserId(savedBooking.getPlayer().getUser().getUserId());
+        notification.setTitle("Booking held - complete payment");
+        notification.setMessage("Your slot on " + savedBooking.getBookingDate() + " ("
+                + savedBooking.getStartTime() + " - " + savedBooking.getEndTime()
+                + ") is held until " + savedBooking.getHoldExpiresAt()
+                + ". Complete payment before the hold expires.");
+        notification.setType("BOOKING_PENDING");
+        notificationService.createNotification(notification);
+
+        return mapToResponseDTO(savedBooking);
     }
 
     @Override
-    @Transactional(readOnly = true)
     public BookingResponseDTO getBookingById(String bookingId) {
 
         Booking booking = bookingRepository.findById(bookingId)
@@ -263,6 +321,7 @@ public class BookingServiceImpl implements IBookingService {
                                 "Booking not found with ID: " + bookingId));
 
         verifyBookingReadAccess(booking);
+        booking = expireIfHoldElapsed(booking);
 
         return mapToResponseDTO(booking);
     }
@@ -610,6 +669,9 @@ public class BookingServiceImpl implements IBookingService {
         response.setUpdatedAt(
                 booking.getUpdatedAt());
 
+        response.setHoldExpiresAt(
+                booking.getHoldExpiresAt());
+
         response.setNeedCoach(
                 booking.getNeedCoach());
 
@@ -633,6 +695,68 @@ public class BookingServiceImpl implements IBookingService {
         }
 
         return response;
+    }
+
+    /**
+     * Releases stale PENDING bookings (hold expired, no successful payment) so the slot becomes available.
+     * This enforces the 1-minute post-booking payment hold.
+     */
+    private int expireStalePendingHolds(String playingAreaId, LocalDate bookingDate, LocalTime startTime, LocalTime endTime) {
+        List<Booking> candidates = bookingRepository.findConflictingBookingsForUpdate(
+                playingAreaId,
+                bookingDate,
+                startTime,
+                endTime,
+                List.of(BookingStatus.PENDING));
+
+        LocalDateTime now = LocalDateTime.now();
+        int expiredCount = 0;
+        for (Booking b : candidates) {
+            if (b.getHoldExpiresAt() != null && !b.getHoldExpiresAt().isAfter(now)) {
+                boolean hasSuccessfulPayment = b.getPayments() != null && b.getPayments().stream()
+                        .anyMatch(p -> p.getStatus() == com.crimsonlogic.turfmanagementsystem.entity.enums.PaymentStatus.SUCCESS);
+                if (!hasSuccessfulPayment) {
+                    b.setStatus(BookingStatus.CANCELLED);
+                    b.setUpdatedAt(now);
+                    bookingRepository.save(b);
+                    logAudit("BOOKING", b.getBookingId(), "HOLD_EXPIRED", "PENDING", "CANCELLED");
+                    expiredCount++;
+                }
+            }
+        }
+        return expiredCount;
+    }
+
+    /**
+     * Expires a single pending booking if its hold window has passed and no payment succeeded.
+     * Returns the refreshed booking (possibly cancelled).
+     */
+    private Booking expireIfHoldElapsed(Booking booking) {
+        if (booking.getStatus() != BookingStatus.PENDING || booking.getHoldExpiresAt() == null) {
+            return booking;
+        }
+        LocalDateTime now = LocalDateTime.now();
+        if (booking.getHoldExpiresAt().isAfter(now)) {
+            return booking;
+        }
+        boolean hasSuccessfulPayment = booking.getPayments() != null && booking.getPayments().stream()
+                .anyMatch(p -> p.getStatus() == com.crimsonlogic.turfmanagementsystem.entity.enums.PaymentStatus.SUCCESS);
+        if (hasSuccessfulPayment) {
+            return booking;
+        }
+        Booking locked = bookingRepository.findByBookingIdForUpdate(booking.getBookingId()).orElse(booking);
+        if (locked.getStatus() == BookingStatus.PENDING) {
+            boolean paid = locked.getPayments() != null && locked.getPayments().stream()
+                    .anyMatch(p -> p.getStatus() == com.crimsonlogic.turfmanagementsystem.entity.enums.PaymentStatus.SUCCESS);
+            if (!paid) {
+                locked.setStatus(BookingStatus.CANCELLED);
+                locked.setUpdatedAt(now);
+                bookingRepository.save(locked);
+                logAudit("BOOKING", locked.getBookingId(), "HOLD_EXPIRED", "PENDING", "CANCELLED");
+                return locked;
+            }
+        }
+        return locked;
     }
 
     @Override
@@ -853,12 +977,16 @@ public class BookingServiceImpl implements IBookingService {
             }
 
             // Validate booking overlap (excluding current booking being rescheduled!)
+            // Expire stale pending holds in the destination window first
+            expireStalePendingHolds(newPlayingArea.getPlayingAreaId(), destDate, destStart, destEnd);
+
             List<BookingStatus> activeStatuses = List.of(
                     BookingStatus.PENDING,
                     BookingStatus.CONFIRMED,
                     BookingStatus.RESCHEDULED,
                     BookingStatus.COMPLETED);
 
+            LocalDateTime nowForConflict = LocalDateTime.now();
             List<Booking> conflicts = bookingRepository.findConflictingBookingsForUpdate(
                     newPlayingArea.getPlayingAreaId(),
                     destDate,
@@ -867,6 +995,9 @@ public class BookingServiceImpl implements IBookingService {
                     activeStatuses)
                     .stream()
                     .filter(b -> !b.getBookingId().equals(booking.getBookingId()))
+                    .filter(b -> b.getStatus() != BookingStatus.PENDING
+                            || b.getHoldExpiresAt() == null
+                            || b.getHoldExpiresAt().isAfter(nowForConflict))
                     .toList();
 
             if (!conflicts.isEmpty()) {

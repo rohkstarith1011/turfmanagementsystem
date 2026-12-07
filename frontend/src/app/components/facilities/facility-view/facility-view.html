@@ -520,6 +520,12 @@
               <p class="text-light opacity-90 small mb-0">
                 Your reservation has been created authoritatively in the system.
               </p>
+              <div *ngIf="bookingConfirmation.status === 'PENDING'" class="alert alert-warning text-dark small mt-3 mb-0 py-2">
+                <i class="bi bi-clock-history me-1"></i>
+                This slot is held for <strong>1 minute</strong>. Complete payment before the hold expires or the slot will be released.
+                <span *ngIf="bookingHoldRemainingSeconds > 0" class="d-block mt-1 fw-semibold">Time remaining: {{ bookingHoldRemainingSeconds }}s</span>
+                <span *ngIf="bookingHoldRemainingSeconds === 0" class="d-block mt-1 fw-semibold text-danger">Hold expired. Please book again.</span>
+              </div>
             </div>
 
             <div class="bg-navy-translucent p-3 rounded-3 mb-3 border border-white-10">
@@ -549,6 +555,7 @@
             <!-- P6-21: Checkout Entry CTA -->
             <div *ngIf="bookingConfirmation.status === 'PENDING'" class="mb-3">
               <button
+                *ngIf="bookingHoldRemainingSeconds > 0"
                 type="button"
                 class="btn btn-sport-lime btn-lg w-100 py-3 fw-bold shadow-sm d-flex align-items-center justify-content-center gap-2"
                 (click)="openCheckout()"
@@ -556,6 +563,10 @@
                 <i class="bi bi-credit-card-fill"></i>
                 <span>Proceed to Checkout (₹{{ bookingConfirmation.totalAmount | number:'1.2-2' }})</span>
               </button>
+              <div *ngIf="bookingHoldRemainingSeconds === 0" class="alert alert-danger mb-0 py-2 small text-center">
+                <i class="bi bi-hourglass-bottom me-1"></i>
+                Payment window expired. This slot hold was released.
+              </div>
             </div>
 
             <!-- P6-24 & P6-28: Confirmed Payment Notice -->

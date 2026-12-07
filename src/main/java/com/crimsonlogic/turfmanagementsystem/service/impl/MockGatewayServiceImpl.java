@@ -50,6 +50,20 @@ public class MockGatewayServiceImpl implements IMockGatewayService {
                 
         verifyOrderAccess(booking.getPlayer().getPlayerId());
 
+        // Enforce 1-minute booking hold: release if expired and unpaid
+        if (booking.getStatus() == BookingStatus.PENDING
+                && booking.getHoldExpiresAt() != null
+                && !booking.getHoldExpiresAt().isAfter(java.time.LocalDateTime.now())) {
+            boolean hasSuccessfulPayment = paymentRepository.findByBookingBookingId(booking.getBookingId()).stream()
+                    .anyMatch(p -> p.getStatus() == com.crimsonlogic.turfmanagementsystem.entity.enums.PaymentStatus.SUCCESS);
+            if (!hasSuccessfulPayment) {
+                booking.setStatus(BookingStatus.CANCELLED);
+                booking.setUpdatedAt(java.time.LocalDateTime.now());
+                bookingRepository.save(booking);
+                throw new IllegalArgumentException("Booking hold expired. Please create a new booking to proceed with payment.");
+            }
+        }
+
         if (booking.getStatus() == BookingStatus.CONFIRMED ||
             booking.getStatus() == BookingStatus.CANCELLED ||
             booking.getStatus() == BookingStatus.COMPLETED ||
@@ -108,6 +122,35 @@ public class MockGatewayServiceImpl implements IMockGatewayService {
                 .orElseThrow(() -> new IllegalArgumentException("Mock Order not found"));
 
         verifyOrderAccess(order.getPlayerId());
+
+        // Enforce 1-minute booking hold before processing a successful checkout.
+        // If hold expired and no successful payment exists, release booking and reject payment.
+        if ("SUCCESS".equalsIgnoreCase(requestDTO.getOutcome())) {
+            Booking bookingForHold = bookingRepository.findByBookingIdForUpdate(order.getBookingId())
+                    .orElseThrow(() -> new IllegalArgumentException("Booking not found"));
+            if (bookingForHold.getStatus() == BookingStatus.PENDING
+                    && bookingForHold.getHoldExpiresAt() != null
+                    && !bookingForHold.getHoldExpiresAt().isAfter(java.time.LocalDateTime.now())) {
+                boolean hasSuccessfulPayment = paymentRepository.findByBookingBookingId(bookingForHold.getBookingId()).stream()
+                        .anyMatch(p -> p.getStatus() == com.crimsonlogic.turfmanagementsystem.entity.enums.PaymentStatus.SUCCESS);
+                if (!hasSuccessfulPayment) {
+                    bookingForHold.setStatus(BookingStatus.CANCELLED);
+                    bookingForHold.setUpdatedAt(java.time.LocalDateTime.now());
+                    bookingRepository.save(bookingForHold);
+                    order.setStatus("CANCELLED");
+                    mockOrderRepository.save(order);
+                    logAudit("MOCK_ORDER", order.getOrderId(), "HOLD_EXPIRED", "CREATED", "CANCELLED");
+                    throw new IllegalArgumentException("Booking hold expired. Payment cannot be processed; the slot has been released.");
+                }
+            }
+            if (bookingForHold.getStatus() == BookingStatus.CANCELLED
+                    || bookingForHold.getStatus() == BookingStatus.COMPLETED
+                    || bookingForHold.getStatus() == BookingStatus.NO_SHOW) {
+                order.setStatus("CANCELLED");
+                mockOrderRepository.save(order);
+                throw new IllegalArgumentException("Booking is no longer payable. Payment cannot be processed.");
+            }
+        }
 
         if ("SUCCESS".equals(order.getStatus()) || "FAILED".equals(order.getStatus()) || "CANCELLED".equals(order.getStatus())) {
             if ("SUCCESS".equalsIgnoreCase(requestDTO.getOutcome()) && !"SUCCESS".equals(order.getStatus())) {

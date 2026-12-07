@@ -152,6 +152,7 @@ public class SecurityConfig {
                 // Teams and Notifications
                 .requestMatchers("/api/teams/**", "/api/team-players/**").hasAnyRole("PLAYER", "ADMIN")
                 .requestMatchers("/api/notifications/**").authenticated()
+                .requestMatchers("/api/audit-logs/**").hasRole("ADMIN")
                 .requestMatchers(HttpMethod.GET, "/api/notification-requests", "/api/notification-requests/").hasRole("ADMIN")
                 .requestMatchers("/api/notification-requests/**").hasAnyRole("PLAYER", "COACH", "ADMIN")
                 

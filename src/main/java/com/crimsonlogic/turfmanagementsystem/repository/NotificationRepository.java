@@ -11,4 +11,6 @@ public interface NotificationRepository extends JpaRepository<Notification, Stri
     List<Notification> findByUserUserId(String userId);
 
     List<Notification> findByUserUserIdAndIsReadFalse(String userId);
+
+    long countByUserUserIdAndIsReadFalse(String userId);
 }

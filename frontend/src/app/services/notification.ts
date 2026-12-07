@@ -37,6 +37,14 @@ export class NotificationService {
     return this.http.get<NotificationResponseDTO[]>(`${this.notificationsUrl}/user/${userId}/unread`);
   }
 
+  getUnreadNotificationCount(userId: string): Observable<number> {
+    return this.http.get<number>(`${this.notificationsUrl}/user/${userId}/unread/count`);
+  }
+
+  markAllNotificationsAsRead(userId: string): Observable<number> {
+    return this.http.patch<number>(`${this.notificationsUrl}/user/${userId}/read-all`, {});
+  }
+
   getNotificationById(notificationId: string): Observable<NotificationResponseDTO> {
     return this.http.get<NotificationResponseDTO>(`${this.notificationsUrl}/${notificationId}`);
   }

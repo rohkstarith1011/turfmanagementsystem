@@ -76,6 +76,20 @@ public class PaymentServiceImpl implements IPaymentService {
                         new IllegalArgumentException(
                                 "Booking not found"));
 
+        // Enforce 1-minute hold: if PENDING booking hold has expired and no payment succeeded, release it.
+        if (booking.getStatus() == BookingStatus.PENDING
+                && booking.getHoldExpiresAt() != null
+                && !booking.getHoldExpiresAt().isAfter(LocalDateTime.now())) {
+            boolean hasSuccessfulPayment = paymentRepository.findByBookingBookingId(booking.getBookingId()).stream()
+                    .anyMatch(p -> p.getStatus() == PaymentStatus.SUCCESS);
+            if (!hasSuccessfulPayment) {
+                booking.setStatus(BookingStatus.CANCELLED);
+                booking.setUpdatedAt(LocalDateTime.now());
+                bookingRepository.save(booking);
+                throw new IllegalArgumentException("Booking hold expired. Please create a new booking to proceed with payment.");
+            }
+        }
+
         if (booking.getStatus() == BookingStatus.CANCELLED ||
             booking.getStatus() == BookingStatus.COMPLETED ||
             booking.getStatus() == BookingStatus.NO_SHOW ||
@@ -231,6 +245,22 @@ public class PaymentServiceImpl implements IPaymentService {
 
         Booking booking = bookingRepository.findByBookingIdForUpdate(payment.getBooking().getBookingId())
                 .orElseThrow(() -> new IllegalArgumentException("Booking not found"));
+
+        // Enforce 1-minute hold at confirmation time as well
+        if (booking.getStatus() == BookingStatus.PENDING
+                && booking.getHoldExpiresAt() != null
+                && !booking.getHoldExpiresAt().isAfter(LocalDateTime.now())) {
+            boolean hasSuccessfulPayment = paymentRepository.findByBookingBookingId(booking.getBookingId()).stream()
+                    .anyMatch(p -> p.getStatus() == PaymentStatus.SUCCESS && !p.getPaymentId().equals(paymentId));
+            if (!hasSuccessfulPayment) {
+                payment.setStatus(PaymentStatus.FAILED);
+                paymentRepository.save(payment);
+                booking.setStatus(BookingStatus.CANCELLED);
+                booking.setUpdatedAt(LocalDateTime.now());
+                bookingRepository.save(booking);
+                throw new IllegalArgumentException("Booking hold expired. Payment cannot be confirmed; the slot has been released.");
+            }
+        }
         
         // Ensure no other payment succeeded
         boolean alreadySuccess = paymentRepository.findByBookingBookingId(booking.getBookingId()).stream()

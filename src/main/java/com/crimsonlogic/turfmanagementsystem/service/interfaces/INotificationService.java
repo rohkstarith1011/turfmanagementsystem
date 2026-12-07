@@ -26,4 +26,10 @@ public interface INotificationService {
 
     NotificationResponseDTO markNotificationAsUnread(
             String notificationId);
+
+    long getUnreadNotificationCount(
+            String userId);
+
+    int markAllNotificationsAsRead(
+            String userId);
 }
